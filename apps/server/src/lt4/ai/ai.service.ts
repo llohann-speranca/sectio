@@ -30,6 +30,7 @@ import {
   DEFAULT_MODELS,
   encryptApiKey,
   isProvider,
+  LEONARDO_ALLOWED_PROVIDERS,
   maskKey,
   SYSTEM_PROMPT,
 } from './ai.util';
@@ -96,11 +97,26 @@ export class AiService {
 
   private keyFor(settings: StoredSettings, provider: AiProvider) {
     const stored = settings.apiKeys[provider];
-    if (!stored) return null;
-    try {
-      return decryptApiKey(stored, this.environmentService.getAppSecret());
-    } catch {
-      return null;
+    if (stored) {
+      try {
+        return decryptApiKey(stored, this.environmentService.getAppSecret());
+      } catch {
+        // fall through to env
+      }
+    }
+    // Leonardo: Claude key from env when no DB key is set (secrets file / compose).
+    if (provider === 'anthropic') {
+      const fromEnv = process.env.ANTHROPIC_API_KEY?.trim();
+      if (fromEnv) return fromEnv;
+    }
+    return null;
+  }
+
+  private assertAllowedProvider(provider: AiProvider) {
+    if (!LEONARDO_ALLOWED_PROVIDERS.includes(provider)) {
+      throw new BadRequestException(
+        'Leonardo Wiki only supports the Claude (anthropic) provider.',
+      );
     }
   }
 
@@ -148,20 +164,30 @@ export class AiService {
     const keys = {} as Record<AiProvider, string | null>;
     const models = {} as Record<AiProvider, string>;
     for (const p of AI_PROVIDERS) {
+      if (!LEONARDO_ALLOWED_PROVIDERS.includes(p)) {
+        keys[p] = null;
+        models[p] = DEFAULT_MODELS[p];
+        continue;
+      }
       const key = this.keyFor(settings, p);
       keys[p] = key ? maskKey(key) : null;
       models[p] = this.modelFor(settings, p);
     }
     const lists = await this.resolveAccessLists(workspace.id, settings);
+    const provider = LEONARDO_ALLOWED_PROVIDERS.includes(settings.provider)
+      ? settings.provider
+      : 'anthropic';
     return {
       enabled: this.isEnabled(workspace),
-      provider: settings.provider,
+      provider,
       access: settings.access,
       allowedGroups: lists.groups,
       allowedUsers: lists.users,
       models,
       defaultModels: DEFAULT_MODELS,
       keys,
+      keyFromEnv: provider === 'anthropic' && !!process.env.ANTHROPIC_API_KEY?.trim(),
+      allowedProviders: [...LEONARDO_ALLOWED_PROVIDERS],
     };
   }
 
@@ -191,6 +217,12 @@ export class AiService {
     const models = { ...current.models };
     const apiKeys = { ...current.apiKeys };
     for (const p of AI_PROVIDERS) {
+      if (!LEONARDO_ALLOWED_PROVIDERS.includes(p)) {
+        // Drop any stored non-Claude keys/models so they cannot be used.
+        delete models[p];
+        delete apiKeys[p];
+        continue;
+      }
       const model = dto.models?.[p];
       if (typeof model === 'string') {
         const trimmed = model.trim();
@@ -209,6 +241,7 @@ export class AiService {
       }
     }
     const provider = dto.provider ?? current.provider;
+    this.assertAllowedProvider(provider);
     const access = dto.access ?? current.access;
     // Nur IDs aus diesem Workspace übernehmen
     let allowedGroupIds = current.allowedGroupIds;
@@ -275,9 +308,14 @@ export class AiService {
   /** Listet verfügbare Modelle beim Anbieter – dient gleichzeitig als Schlüsseltest. */
   async listModels(user: User, workspace: Workspace, provider: AiProvider) {
     this.assertAdmin(user, workspace);
+    this.assertAllowedProvider(provider);
     const settings = await this.load(workspace.id);
     const key = this.keyFor(settings, provider);
-    if (!key) throw new BadRequestException('No API key saved for this provider');
+    if (!key) {
+      throw new BadRequestException(
+        'No API key configured. Set ANTHROPIC_API_KEY in the secrets file or paste a key here.',
+      );
+    }
 
     try {
       if (provider === 'anthropic') {
@@ -355,9 +393,12 @@ export class AiService {
       throw new ForbiddenException('You are not allowed to use the AI assistant.');
     }
     const provider = settings.provider;
+    this.assertAllowedProvider(provider);
     const key = this.keyFor(settings, provider);
     if (!key) {
-      throw new BadRequestException('No API key configured for the AI assistant.');
+      throw new BadRequestException(
+        'No API key configured for the AI assistant. Set ANTHROPIC_API_KEY.',
+      );
     }
     this.checkRate(user.id);
     const model = this.modelFor(settings, provider);

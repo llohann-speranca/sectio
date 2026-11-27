@@ -16,6 +16,7 @@ import { PageController } from '../../core/page/page.controller';
 import { SearchController } from '../../core/search/search.controller';
 import { SpaceMemberService } from '../../core/space/services/space-member.service';
 import { EnvironmentService } from '../../integrations/environment/environment.service';
+import { PropertyService } from '../../leonardo/properties/property.service';
 import { LT4_MCP_VERSION } from './mcp.constants';
 
 export type McpCaller = {
@@ -37,6 +38,7 @@ export class McpToolsService implements OnModuleInit {
   private pages: PageController;
   private search: SearchController;
   private spaceMembers: SpaceMemberService;
+  private properties: PropertyService;
 
   constructor(
     private readonly moduleRef: ModuleRef,
@@ -49,6 +51,7 @@ export class McpToolsService implements OnModuleInit {
     this.spaceMembers = this.moduleRef.get(SpaceMemberService, {
       strict: false,
     });
+    this.properties = this.moduleRef.get(PropertyService, { strict: false });
   }
 
   /** Baut für genau eine Anfrage einen MCP-Server mit den Rechten des Aufrufers. */
@@ -184,7 +187,43 @@ export class McpToolsService implements OnModuleInit {
             .join('\n');
           const content =
             typeof page.content === 'string' ? page.content : '';
-          return header + content;
+          const defs = await this.properties.listDefinitions(workspace.id);
+          const props = (page.properties ?? {}) as Record<string, unknown>;
+          const fm = this.properties.emitFrontmatterHeader(props, defs);
+          return header + fm + content;
+        }),
+    );
+
+    server.registerTool(
+      'get_properties',
+      {
+        title: 'Get page properties',
+        description: 'Returns structured frontmatter properties for a page.',
+        inputSchema: z.object({
+          pageId: z.string().min(1).max(64),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async ({ pageId }) =>
+        this.run(async () => {
+          const result = await this.properties.getProperties(user, pageId);
+          return JSON.stringify(result, null, 2);
+        }),
+    );
+
+    server.registerTool(
+      'list_property_definitions',
+      {
+        title: 'List property definitions',
+        description:
+          'Lists declared property keys for the workspace (admins define these).',
+        inputSchema: z.object({}),
+        annotations: { readOnlyHint: true },
+      },
+      async () =>
+        this.run(async () => {
+          const items = await this.properties.listDefinitions(workspace.id);
+          return JSON.stringify({ items }, null, 2);
         }),
     );
 
@@ -194,22 +233,44 @@ export class McpToolsService implements OnModuleInit {
         {
           title: 'Create page',
           description:
-            'Creates a page in a space, optionally below a parent page. Content is Markdown.',
+            'Creates a page in a space, optionally below a parent page. Content is Markdown. ' +
+            'Creating a hub (root page, no parentPageId) requires requested_by and request from a person.',
           inputSchema: z.object({
             spaceId: z.string().uuid(),
             title: z.string().min(1).max(500),
             markdown: z.string().max(MAX_MARKDOWN).optional(),
             parentPageId: z.string().uuid().optional(),
+            requested_by: z
+              .string()
+              .min(1)
+              .max(320)
+              .optional()
+              .describe('Person id or email who asked for a hub'),
+            request: z
+              .string()
+              .min(1)
+              .max(2000)
+              .optional()
+              .describe("The person's request text"),
           }),
           annotations: { readOnlyHint: false, destructiveHint: false },
         },
-        async ({ spaceId, title, markdown, parentPageId }) =>
+        async ({
+          spaceId,
+          title,
+          markdown,
+          parentPageId,
+          requested_by,
+          request,
+        }) =>
           this.run(async () => {
             const page: any = await this.pages.create(
               {
                 spaceId,
                 title,
                 parentPageId,
+                requestedBy: requested_by,
+                request,
                 ...(markdown !== undefined
                   ? { content: markdown, format: 'markdown' }
                   : {}),
@@ -220,6 +281,31 @@ export class McpToolsService implements OnModuleInit {
             const slugs = await this.spaceSlugs(user);
             const url = this.pageUrl(slugs.get(page.spaceId), page.slugId);
             return `Created page "${page.title}" (pageId: ${page.id}${url ? `, ${url}` : ''}).`;
+          }),
+      );
+
+      server.registerTool(
+        'set_properties',
+        {
+          title: 'Set page properties',
+          description:
+            'Sets structured frontmatter properties on a page. Keys must be declared. merge defaults to true.',
+          inputSchema: z.object({
+            pageId: z.string().min(1).max(64),
+            properties: z.record(z.string(), z.unknown()),
+            merge: z.boolean().optional(),
+          }),
+          annotations: { readOnlyHint: false, destructiveHint: false },
+        },
+        async ({ pageId, properties, merge }) =>
+          this.run(async () => {
+            const result = await this.properties.setProperties(
+              user,
+              pageId,
+              properties as Record<string, unknown>,
+              { merge: merge ?? true },
+            );
+            return JSON.stringify(result, null, 2);
           }),
       );
 

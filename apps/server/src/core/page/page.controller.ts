@@ -56,6 +56,8 @@ import {
 } from '../../integrations/audit/audit.service';
 import { getPageTitle } from '../../common/helpers';
 import { ApiKeyScope } from '../../common/decorators/api-key-scope.decorator';
+import { HubGateService } from '../../leonardo/hub/hub-gate.service';
+import { PropertyService } from '../../leonardo/properties/property.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('pages')
@@ -68,6 +70,8 @@ export class PageController {
     private readonly pageAccessService: PageAccessService,
     private readonly backlinkService: BacklinkService,
     private readonly labelService: LabelService,
+    private readonly hubGate: HubGateService,
+    private readonly properties: PropertyService,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
   ) {}
 
@@ -237,11 +241,41 @@ export class PageController {
       }
     }
 
+    const isAgent = this.hubGate.isAgentUser(user);
+    const hubMeta = await this.hubGate.assertHubAllowed(user, {
+      parentPageId: createPageDto.parentPageId,
+      requestedBy: createPageDto.requestedBy,
+      request: createPageDto.request,
+      isAgent,
+      spaceId: createPageDto.spaceId,
+    });
+
+    // Leonardo: strip YAML frontmatter from markdown body into structured properties.
+    let propertiesFromFm: Record<string, unknown> | undefined;
+    if (
+      createPageDto.format === 'markdown' &&
+      typeof createPageDto.content === 'string'
+    ) {
+      const applied = await this.properties.applyFrontmatterFromMarkdown(
+        user,
+        workspace.id,
+        createPageDto.content,
+      );
+      createPageDto.content = applied.body;
+      propertiesFromFm = applied.properties;
+    }
+
     const page = await this.pageService.create(
       user.id,
       workspace.id,
       createPageDto,
     );
+
+    if (propertiesFromFm && Object.keys(propertiesFromFm).length > 0) {
+      await this.properties.setProperties(user, page.id, propertiesFromFm, {
+        merge: false,
+      });
+    }
 
     const { canEdit, hasRestriction } =
       await this.pageAccessService.validateCanViewWithPermissions(page, user);
@@ -260,6 +294,16 @@ export class PageController {
         },
       },
     });
+
+    if (hubMeta && hubMeta.requestedByUserId) {
+      this.hubGate.logHubCreated({
+        pageId: page.id,
+        spaceId: page.spaceId,
+        agentUserId: user.id,
+        requestedByUserId: hubMeta.requestedByUserId,
+        request: hubMeta.request ?? '',
+      });
+    }
 
     if (
       createPageDto.format &&

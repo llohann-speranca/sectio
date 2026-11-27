@@ -1,0 +1,15 @@
+{
+  "id": "2026-11-27-leonardo-wiki-v1-scaffold",
+  "date": "2026-11-27",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Fork LT4 into leonardo-wiki; v1 scaffold (properties, hub gate, deploy, ACL inventory)",
+  "summary": "Forked Lolotron4/Docmost-LT4-Fork to lsperanca-imperial/leonardo-wiki; branch leonardo; docs/sectio.md. Claude-only AI with ANTHROPIC_API_KEY env fallback; public shares/webhooks/integrations gated off. Structured page properties (migration, API, MCP, property panel). Agent hub create requires requested_by+request. Deploy compose on 127.0.0.1:3200; data under ~/var/leonardo-wiki. Caddy snippet wiki.leonardocentre.org (disabled until Access). Roadmap filed. Docker deploy blocked until docker group membership.",
+  "paths": [
+    "apps/server/src/leonardo/",
+    "apps/client/src/leonardo/",
+    "deploy/",
+    "docs/sectio.md",
+    "wiki/roadmap.md"
+  ]
+}

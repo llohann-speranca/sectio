@@ -85,7 +85,13 @@ export class McpController implements OnModuleDestroy {
     const canWrite =
       auth.authType !== JwtType.API_KEY ||
       (auth.apiKey?.scopes ?? []).includes('write');
-    const caller: McpCaller = { user, workspace, canWrite };
+    // Stamp apiKey/authType onto the user so hub-gate and page create see an agent.
+    const agentUser = {
+      ...user,
+      apiKey: auth.apiKey,
+      authType: auth.authType ?? JwtType.API_KEY,
+    };
+    const caller: McpCaller = { user: agentUser, workspace, canWrite };
 
     const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
     const headers = new Headers();

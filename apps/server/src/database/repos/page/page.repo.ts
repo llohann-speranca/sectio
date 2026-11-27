@@ -46,6 +46,7 @@ export class PageRepo {
     'workspaceId',
     'isLocked',
     'isBase',
+    'properties',
     'createdAt',
     'updatedAt',
     'deletedAt',

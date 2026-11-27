@@ -2,8 +2,12 @@
 // KI-Schreibassistent: Anbieter, Standardmodelle und Prompt-Aufbau.
 import { decryptSecret, encryptSecret } from '../mfa/mfa.util';
 
+// Leonardo Wiki: Claude only. Other providers stay typed for LT4 compatibility
+// but are locked off in AiService (LEONARDO_AI_PROVIDERS=anthropic).
 export const AI_PROVIDERS = ['anthropic', 'openai', 'google'] as const;
 export type AiProvider = (typeof AI_PROVIDERS)[number];
+
+export const LEONARDO_ALLOWED_PROVIDERS: readonly AiProvider[] = ['anthropic'];
 
 export const DEFAULT_MODELS: Record<AiProvider, string> = {
   anthropic: 'claude-opus-5-5',

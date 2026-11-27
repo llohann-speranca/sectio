@@ -413,6 +413,11 @@ export class ShareService {
     workspaceId: string,
     spaceId: string,
   ): Promise<boolean> {
+    // Leonardo Wiki: public share links off by default (content must stay internal).
+    if (process.env.LEONARDO_DISABLE_PUBLIC_SHARES === 'true') {
+      return false;
+    }
+
     const result = await this.db
       .selectFrom('workspaces')
       .innerJoin('spaces', 'spaces.workspaceId', 'workspaces.id')

@@ -1,0 +1,374 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectKysely } from 'nestjs-kysely';
+import { KyselyDB } from '@docmost/db/types/kysely.types';
+import { User, Workspace } from '@docmost/db/types/entity.types';
+import { PageRepo } from '@docmost/db/repos/page/page.repo';
+import { PageAccessService } from '../../core/page/page-access/page-access.service';
+import WorkspaceAbilityFactory from '../../core/casl/abilities/workspace-ability.factory';
+import {
+  WorkspaceCaslAction,
+  WorkspaceCaslSubject,
+} from '../../core/casl/interfaces/workspace-ability.interface';
+import { AUDIT_SERVICE, IAuditService } from '../../integrations/audit/audit.service';
+import { AuditEvent, AuditResource } from '../../common/events/audit-events';
+import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
+import {
+  LeonardoErrorCode,
+  leonardoBadRequest,
+  leonardoForbidden,
+} from '../errors';
+import {
+  isPropertyType,
+  PageProperties,
+  PropertyDefinition,
+  PropertyType,
+} from './property.types';
+import { emitFrontmatter, parseFrontmatter } from './frontmatter';
+
+const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const URL_RE = /^https?:\/\/\S+$/i;
+
+@Injectable()
+export class PropertyService {
+  constructor(
+    @InjectKysely() private readonly db: KyselyDB,
+    private readonly pageRepo: PageRepo,
+    private readonly pageAccess: PageAccessService,
+    private readonly workspaceAbility: WorkspaceAbilityFactory,
+    private readonly pageHistoryRepo: PageHistoryRepo,
+    @Inject(AUDIT_SERVICE) private readonly audit: IAuditService,
+  ) {}
+
+  async listDefinitions(workspaceId: string): Promise<PropertyDefinition[]> {
+    const rows = await this.db
+      .selectFrom('leonardoPropertyDefinitions')
+      .selectAll()
+      .where('workspaceId', '=', workspaceId)
+      .orderBy('sortOrder', 'asc')
+      .orderBy('key', 'asc')
+      .execute();
+    return rows.map((r) => this.toDef(r));
+  }
+
+  async createDefinition(
+    user: User,
+    workspace: Workspace,
+    input: {
+      key: string;
+      label: string;
+      type: string;
+      required?: boolean;
+      sortOrder?: number;
+    },
+  ) {
+    this.assertAdmin(user, workspace);
+    const key = input.key.trim();
+    if (!KEY_RE.test(key)) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+        'Property key must match [A-Za-z_][A-Za-z0-9_]*',
+        { key },
+      );
+    }
+    if (!isPropertyType(input.type)) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.PROPERTY_TYPE_MISMATCH,
+        'Unknown property type',
+        { type: input.type },
+      );
+    }
+    try {
+      const row = await this.db
+        .insertInto('leonardoPropertyDefinitions')
+        .values({
+          workspaceId: workspace.id,
+          key,
+          label: input.label.trim(),
+          type: input.type,
+          required: !!input.required,
+          sortOrder: input.sortOrder ?? 0,
+        } as any)
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return this.toDef(row);
+    } catch (err: any) {
+      if (String(err?.message ?? err).includes('unique') || err?.code === '23505') {
+        throw leonardoBadRequest(
+          LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+          'A property with this key already exists',
+          { key },
+        );
+      }
+      throw err;
+    }
+  }
+
+  async updateDefinition(
+    user: User,
+    workspace: Workspace,
+    input: { id: string; label?: string; required?: boolean; sortOrder?: number },
+  ) {
+    this.assertAdmin(user, workspace);
+    const values: Record<string, unknown> = { updatedAt: new Date() };
+    if (input.label !== undefined) values.label = input.label.trim();
+    if (input.required !== undefined) values.required = input.required;
+    if (input.sortOrder !== undefined) values.sortOrder = input.sortOrder;
+    const row = await this.db
+      .updateTable('leonardoPropertyDefinitions')
+      .set(values as any)
+      .where('id', '=', input.id)
+      .where('workspaceId', '=', workspace.id)
+      .returningAll()
+      .executeTakeFirst();
+    if (!row) throw new NotFoundException('Property definition not found');
+    return this.toDef(row);
+  }
+
+  async deleteDefinition(user: User, workspace: Workspace, id: string) {
+    this.assertAdmin(user, workspace);
+    const row = await this.db
+      .deleteFrom('leonardoPropertyDefinitions')
+      .where('id', '=', id)
+      .where('workspaceId', '=', workspace.id)
+      .returningAll()
+      .executeTakeFirst();
+    if (!row) throw new NotFoundException('Property definition not found');
+    return { id: row.id, key: row.key };
+  }
+
+  async getProperties(user: User, pageId: string) {
+    const page = await this.pageRepo.findById(pageId);
+    if (!page) throw new NotFoundException('Page not found');
+    await this.pageAccess.validateCanView(page, user);
+    const definitions = await this.listDefinitions(page.workspaceId);
+    return {
+      pageId: page.id,
+      properties: ((page as any).properties ?? {}) as PageProperties,
+      definitions,
+    };
+  }
+
+  async setProperties(
+    user: User,
+    pageId: string,
+    incoming: PageProperties,
+    opts?: { merge?: boolean },
+  ) {
+    const page = await this.pageRepo.findById(pageId);
+    if (!page) throw new NotFoundException('Page not found');
+    await this.pageAccess.validateCanEdit(page, user);
+
+    const definitions = await this.listDefinitions(page.workspaceId);
+    const validated = this.validateAgainstSchema(
+      incoming,
+      definitions,
+      opts?.merge ? (((page as any).properties ?? {}) as PageProperties) : {},
+      !!opts?.merge,
+    );
+
+    await this.db
+      .updateTable('pages')
+      .set({ properties: validated as any, updatedAt: new Date(), lastUpdatedById: user.id } as any)
+      .where('id', '=', page.id)
+      .execute();
+
+    // Property-only edits do not change ProseMirror content; force a history
+    // snapshot so amendments are visible in the history panel.
+    const withContent = await this.pageRepo.findById(page.id, {
+      includeContent: true,
+    });
+    if (withContent) {
+      await this.pageHistoryRepo.saveHistory(withContent, {
+        contributorIds: [user.id],
+      });
+    }
+
+    this.audit.log({
+      event: AuditEvent.PAGE_PROPERTIES_UPDATED,
+      resourceType: AuditResource.PAGE,
+      resourceId: page.id,
+      spaceId: page.spaceId,
+      changes: { after: { properties: Object.keys(validated) } },
+    });
+
+    return { pageId: page.id, properties: validated, definitions };
+  }
+
+  /** Apply frontmatter from Markdown create/update; strip it from body text. */
+  async applyFrontmatterFromMarkdown(
+    user: User,
+    workspaceId: string,
+    markdown: string,
+    existing?: PageProperties,
+  ): Promise<{ properties: PageProperties; body: string }> {
+    const { properties, body } = parseFrontmatter(markdown);
+    if (Object.keys(properties).length === 0) {
+      return { properties: existing ?? {}, body: markdown };
+    }
+    const definitions = await this.listDefinitions(workspaceId);
+    const validated = this.validateAgainstSchema(
+      properties,
+      definitions,
+      existing ?? {},
+      true,
+    );
+    return { properties: validated, body };
+  }
+
+  async markdownWithFrontmatter(user: User, pageId: string): Promise<string> {
+    const page = await this.pageRepo.findById(pageId, { includeContent: true } as any);
+    if (!page) throw new NotFoundException('Page not found');
+    await this.pageAccess.validateCanView(page, user);
+    const definitions = await this.listDefinitions(page.workspaceId);
+    const props = ((page as any).properties ?? {}) as PageProperties;
+    const body =
+      typeof (page as any).content === 'string'
+        ? (page as any).content
+        : '';
+    // Caller usually converts ProseMirror → markdown; here we only emit the header
+    // when body is already markdown. MCP get_page handles conversion separately.
+    return emitFrontmatter(props, definitions) + body;
+  }
+
+  emitFrontmatterHeader(
+    properties: PageProperties,
+    definitions: PropertyDefinition[],
+  ): string {
+    return emitFrontmatter(properties, definitions);
+  }
+
+  validateAgainstSchema(
+    incoming: PageProperties,
+    definitions: PropertyDefinition[],
+    base: PageProperties,
+    merge: boolean,
+  ): PageProperties {
+    const declared = new Map(definitions.map((d) => [d.key, d]));
+    const undeclared = Object.keys(incoming).filter((k) => !declared.has(k));
+    if (undeclared.length) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.UNDECLARED_KEY,
+        'One or more property keys are not declared for this workspace',
+        {
+          keys: undeclared,
+          declared: definitions.map((d) => d.key),
+        },
+      );
+    }
+
+    const next: PageProperties = merge ? { ...base } : {};
+    for (const [key, value] of Object.entries(incoming)) {
+      const def = declared.get(key)!;
+      next[key] = this.coerceValue(def.type, value, key);
+    }
+    for (const def of definitions) {
+      if (def.required && (next[def.key] === undefined || next[def.key] === null || next[def.key] === '')) {
+        throw leonardoBadRequest(
+          LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+          `Property "${def.key}" is required`,
+          { key: def.key },
+        );
+      }
+    }
+    return next;
+  }
+
+  private coerceValue(type: PropertyType, value: unknown, key: string): unknown {
+    if (value === null || value === undefined) return null;
+    switch (type) {
+      case 'text':
+        return String(value);
+      case 'url': {
+        const s = String(value).trim();
+        if (s && !URL_RE.test(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+            `Property "${key}" must be an http(s) URL`,
+            { key, value: s },
+          );
+        }
+        return s;
+      }
+      case 'date': {
+        const s = String(value).trim();
+        if (s && !DATE_RE.test(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+            `Property "${key}" must be YYYY-MM-DD`,
+            { key, value: s },
+          );
+        }
+        return s;
+      }
+      case 'bool':
+        if (typeof value === 'boolean') return value;
+        if (value === 'true') return true;
+        if (value === 'false') return false;
+        throw leonardoBadRequest(
+          LeonardoErrorCode.PROPERTY_TYPE_MISMATCH,
+          `Property "${key}" must be boolean`,
+          { key },
+        );
+      case 'page': {
+        const s = String(value).trim();
+        if (s && !UUID_RE.test(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+            `Property "${key}" must be a page UUID`,
+            { key, value: s },
+          );
+        }
+        return s;
+      }
+      case 'text[]':
+      case 'page[]': {
+        const arr = Array.isArray(value) ? value.map(String) : [String(value)];
+        if (type === 'page[]') {
+          for (const id of arr) {
+            if (id && !UUID_RE.test(id)) {
+              throw leonardoBadRequest(
+                LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+                `Property "${key}" must be page UUIDs`,
+                { key, value: id },
+              );
+            }
+          }
+        }
+        return arr;
+      }
+      default:
+        throw leonardoBadRequest(
+          LeonardoErrorCode.PROPERTY_TYPE_MISMATCH,
+          `Unknown type for "${key}"`,
+          { key, type },
+        );
+    }
+  }
+
+  private assertAdmin(user: User, workspace: Workspace) {
+    const ability = this.workspaceAbility.createForUser(user, workspace);
+    if (
+      ability.cannot(WorkspaceCaslAction.Manage, WorkspaceCaslSubject.Settings)
+    ) {
+      throw leonardoForbidden(
+        'FORBIDDEN',
+        'Only workspace admins can manage property definitions',
+      );
+    }
+  }
+
+  private toDef(row: any): PropertyDefinition {
+    return {
+      id: row.id,
+      workspaceId: row.workspaceId,
+      key: row.key,
+      label: row.label,
+      type: row.type,
+      required: !!row.required,
+      sortOrder: row.sortOrder ?? 0,
+    };
+  }
+}

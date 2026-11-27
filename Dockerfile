@@ -42,7 +42,7 @@ RUN mkdir -p /app/data/storage
 
 # pnpm, its store and its caches stay behind in the installer stage
 FROM node:26-slim
-LABEL org.opencontainers.image.source="https://github.com/docmost/docmost"
+LABEL org.opencontainers.image.source="https://github.com/lsperanca-imperial/leonardo-wiki"
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl bash \

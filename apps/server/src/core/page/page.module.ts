@@ -12,6 +12,7 @@ import { LabelModule } from '../label/label.module';
 import { ShareModule } from '../share/share.module';
 import { UnsplashModule } from '../../integrations/unsplash/unsplash.module';
 import { PageVerificationInvalidationModule } from './verification/page-verification-invalidation.module';
+import { LeonardoModule } from '../../leonardo/leonardo.module';
 
 @Module({
   controllers: [PageController],
@@ -31,6 +32,7 @@ import { PageVerificationInvalidationModule } from './verification/page-verifica
     ShareModule,
     UnsplashModule,
     PageVerificationInvalidationModule,
+    LeonardoModule,
   ],
 })
 export class PageModule {}

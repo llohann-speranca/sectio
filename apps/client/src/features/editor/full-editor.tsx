@@ -28,6 +28,7 @@ import {
   usePageEditMode,
 } from "@/lt4/page-verification";
 import { ReadConfirmationBar } from "@/lt4/read-confirmation/read-confirmation";
+import { PropertyPanel } from "@/leonardo/properties/property-panel";
 import { AssignmentBar } from "@/lt4/assignment/assignment-bar";
 import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
@@ -157,6 +158,7 @@ export function FullEditor({
           spaceSlug={spaceSlug}
           editable={editable}
         />
+        <PropertyPanel pageId={pageId} editable={editable} />
       </div>
       <PageByline
         creator={creator}

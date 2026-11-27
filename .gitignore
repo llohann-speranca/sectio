@@ -1,7 +1,13 @@
 .env
-.env.dev
-.env.prod
+.env.*
+!.env.example
 data
+*.dump
+*.sql.gz
+backups/
+/srv/
+deploy/.env
+deploy/VERSION.prev
 # compiled output
 dist
 /node_modules

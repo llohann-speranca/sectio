@@ -33,4 +33,14 @@ export class CreatePageDto {
   @Transform(({ value }) => value?.toLowerCase() ?? 'json')
   @IsIn(['json', 'markdown', 'html'])
   format?: ContentFormat = 'json';
+
+  /** Leonardo: person who asked an agent to create a hub (root page). */
+  @IsOptional()
+  @IsString()
+  requestedBy?: string;
+
+  /** Leonardo: the person's request text (required with requestedBy for agent hubs). */
+  @IsOptional()
+  @IsString()
+  request?: string;
 }

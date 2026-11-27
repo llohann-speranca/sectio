@@ -68,6 +68,8 @@ export const AuditEvent = {
 
   // Page
   PAGE_CREATED: 'page.created',
+  PAGE_PROPERTIES_UPDATED: 'page.properties_updated',
+  PAGE_HUB_CREATED: 'page.hub_created',
   PAGE_TRASHED: 'page.trashed',
   PAGE_DELETED: 'page.deleted',
   PAGE_RESTORED: 'page.restored',

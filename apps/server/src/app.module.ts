@@ -32,6 +32,7 @@ import { ThrottleModule } from './integrations/throttle/throttle.module';
 import { OutboundModule } from './integrations/outbound/outbound.module';
 import { EncryptionModule } from './integrations/encryption/encryption.module';
 import { Lt4Module } from './lt4/lt4.module';
+import { LeonardoModule } from './leonardo/leonardo.module';
 
 const enterpriseModules = [];
 try {
@@ -105,6 +106,7 @@ try {
     ThrottleModule,
     OutboundModule,
     Lt4Module,
+    LeonardoModule,
     ...enterpriseModules,
   ],
   controllers: [AppController],

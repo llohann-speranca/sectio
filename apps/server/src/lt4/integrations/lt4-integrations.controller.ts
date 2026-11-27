@@ -89,6 +89,11 @@ export class Lt4IntegrationsController {
     @AuthWorkspace() workspace: Workspace,
   ) {
     this.assertAdmin(user, workspace);
+    if (process.env.LEONARDO_DISABLE_INTEGRATIONS === 'true') {
+      throw new ForbiddenException(
+        'Outbound integrations are disabled on Leonardo Wiki.',
+      );
+    }
 
     const provider = this.registry.getProvider(dto.type);
     if (!provider || provider.definition.hidden) {

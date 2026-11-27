@@ -121,6 +121,11 @@ export class WebhookService {
 
   async create(user: User, workspace: Workspace, dto: CreateWebhookDto) {
     this.assertAllowed(user);
+    if (process.env.LEONARDO_DISABLE_WEBHOOKS === 'true') {
+      throw new ForbiddenException(
+        'Webhooks are disabled on Leonardo Wiki (content must stay internal).',
+      );
+    }
     const err = validateWebhookUrl(dto.type, dto.url);
     if (err) throw new BadRequestException(err);
     const count = await this.db

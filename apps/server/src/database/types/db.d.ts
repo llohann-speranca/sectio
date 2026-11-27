@@ -370,6 +370,7 @@ export interface Pages {
   lastUpdatedById: string | null;
   parentPageId: string | null;
   position: string | null;
+  properties: Generated<Json>;
   slugId: string;
   spaceId: string;
   textContent: string | null;
@@ -378,6 +379,18 @@ export interface Pages {
   updatedAt: Generated<Timestamp>;
   workspaceId: string;
   ydoc: Buffer | null;
+}
+
+export interface LeonardoPropertyDefinitions {
+  createdAt: Generated<Timestamp>;
+  id: Generated<string>;
+  key: string;
+  label: string;
+  required: Generated<boolean>;
+  sortOrder: Generated<number>;
+  type: string;
+  updatedAt: Generated<Timestamp>;
+  workspaceId: string;
 }
 
 export interface PublicSpaces {
@@ -1028,6 +1041,7 @@ export interface DB {
   pageVerifications: PageVerifications;
   pageVerifiers: PageVerifiers;
   pages: Pages;
+  leonardoPropertyDefinitions: LeonardoPropertyDefinitions;
   publicSpaces: PublicSpaces;
   scimTokens: ScimTokens;
   shares: Shares;
