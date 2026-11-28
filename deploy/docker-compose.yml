@@ -11,6 +11,7 @@ name: leonardo-wiki
 services:
   docmost:
     image: leonardo-wiki:${VERSION:-dev}
+    pull_policy: never
     build:
       context: ..
       dockerfile: Dockerfile

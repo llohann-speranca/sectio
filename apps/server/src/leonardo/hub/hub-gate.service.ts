@@ -90,14 +90,22 @@ export class HubGateService {
   }
 
   private async resolvePerson(workspaceId: string, idOrEmail: string) {
-    const byId = await this.db
-      .selectFrom('users')
-      .select(['id', 'email', 'name'])
-      .where('workspaceId', '=', workspaceId)
-      .where('deletedAt', 'is', null)
-      .where('id', '=', idOrEmail)
-      .executeTakeFirst();
-    if (byId) return byId;
+    // Only query by id when the token looks like a UUID — Postgres rejects
+    // casting an email onto a uuid column (22P02) before we can fall through.
+    const looksLikeUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        idOrEmail,
+      );
+    if (looksLikeUuid) {
+      const byId = await this.db
+        .selectFrom('users')
+        .select(['id', 'email', 'name'])
+        .where('workspaceId', '=', workspaceId)
+        .where('deletedAt', 'is', null)
+        .where('id', '=', idOrEmail)
+        .executeTakeFirst();
+      if (byId) return byId;
+    }
     return this.db
       .selectFrom('users')
       .select(['id', 'email', 'name'])

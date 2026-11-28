@@ -1,0 +1,20 @@
+{
+  "id": "2026-11-28-smoke-green",
+  "date": "2026-11-28",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Live smoke green on :3200; hub-gate + AuthUser fixes",
+  "summary": "Service healthy on 127.0.0.1:3200. deploy/smoke-test.sh: 19/19 PASS (bootstrap, properties/frontmatter, UNDECLARED_KEY, agent hub gate refuse/allow, shares 403, ACL restrict→reader 403 in 51ms, search/properties no leak). Fixes: AuthUser stamps apiKey/authType so REST agents hit hub gate; hub-gate resolvePerson skips non-UUID emails (Postgres 22P02); property.service imports workspace-ability.type; compose/up pull_policy never. Admin + lian API key under ~/leonardo/config/leonardo-wiki/. ANTHROPIC_API_KEY set. Caddy/Access for wiki.leonardocentre.org still pending.",
+  "paths": [
+    "deploy/smoke-test.sh",
+    "apps/server/src/common/decorators/auth-user.decorator.ts",
+    "apps/server/src/leonardo/hub/hub-gate.service.ts",
+    "deploy/docker-compose.yml",
+    "deploy/up.sh"
+  ],
+  "evidence": {
+    "smoke_report": "/home/leonardo.data/leonardo/config/leonardo-wiki/last-smoke-report.txt",
+    "passed": 19,
+    "failed": 0
+  }
+}

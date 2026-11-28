@@ -1,13 +1,11 @@
 {
-  "updated": "2026-11-27T15:54:10Z",
+  "updated": "2026-11-28T05:50:00Z",
   "repo": "leonardo-wiki",
   "focus_hub": "leonardo-wiki",
-  "day": "2026-11-27",
-  "do_next": "Grant leonardo.data docker group (or run deploy as systemslab); fill ANTHROPIC_API_KEY in /home/leonardo.data/leonardo/config/leonardo-wiki/leonardo-wiki.env; ./deploy/build.sh && ./deploy/up.sh; bootstrap admin + lian API key; enable wiki.leonardocentre.org after Cloudflare Access.",
+  "day": "2026-11-28",
+  "do_next": "Enable wiki.leonardocentre.org via leonardo-caddy + Cloudflare Access; announce and start contributing hubs when a person asks.",
   "blockers": [
-    "leonardo.data is not in the docker group; /var/run/docker.sock is root:docker",
-    "root-owned ~/.config/leonardo-wiki — secrets live at /home/leonardo.data/leonardo/config/leonardo-wiki/leonardo-wiki.env instead",
-    "ANTHROPIC_API_KEY still empty in secrets file"
+    "Public edge (Caddy snippet + Cloudflare Access) not enabled yet — service is localhost :3200 only"
   ],
-  "last_log": "wiki/log/2026-11-27-leonardo-wiki-v1-scaffold.json"
+  "last_log": "wiki/log/2026-11-28-smoke-green.json"
 }

@@ -11,6 +11,14 @@ export const AuthUser = createParamDecorator(
       throw new BadRequestException('Invalid User');
     }
 
-    return request.user.user;
+    // Stamp auth metadata onto the user so hub-gate / ACL callers can tell
+    // interactive sessions from API-key (agent) or OAuth credentials.
+    const auth = request.user;
+    return {
+      ...auth.user,
+      authType: auth.authType,
+      apiKey: auth.apiKey,
+      oauth: auth.oauth,
+    };
   },
 );

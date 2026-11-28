@@ -8,7 +8,7 @@ import WorkspaceAbilityFactory from '../../core/casl/abilities/workspace-ability
 import {
   WorkspaceCaslAction,
   WorkspaceCaslSubject,
-} from '../../core/casl/interfaces/workspace-ability.interface';
+} from '../../core/casl/interfaces/workspace-ability.type';
 import { AUDIT_SERVICE, IAuditService } from '../../integrations/audit/audit.service';
 import { AuditEvent, AuditResource } from '../../common/events/audit-events';
 import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
