@@ -1,0 +1,16 @@
+{
+  "id": "2026-11-28-ingest-data-lake-wiki",
+  "date": "2026-11-28",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Remove smoke pages; ingest leonardo-data-lake markdown wiki",
+  "summary": "Permanently deleted all smoke-test pages (Hub Smoke / Agent Hub OK / Child FM / Agent Child; 0 remaining). Ingested 28 markdown files from leonardo-data-lake/wiki into Docmost space under hub page leonardo-data-lake (sections: projects, concepts, decisions, notes, sources, ideas, contributions + AGENTS). Obsidian YAML kept as fenced blocks (not workspace properties). log/*.json, pptx, csv, py not imported. Hub page id 01a2217d-f8fe-7a21-96c2-899b93e2e0de.",
+  "paths": [
+    "/home/leonardo.data/leonardo/codebase/leonardo-data-lake/wiki/**/*.md"
+  ],
+  "evidence": {
+    "smoke_remaining": 0,
+    "markdown_ingested": 28,
+    "hub_page_id": "01a2217d-f8fe-7a21-96c2-899b93e2e0de"
+  }
+}
