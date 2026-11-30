@@ -34,6 +34,8 @@ export function SearchSpotlight({ spaceId }: SearchSpotlightProps) {
     contentType?: string;
     creatorId?: string | null;
     labelIds?: string[];
+    filters?: import("@/features/search/types/search.types").PropertyFilter[];
+    verification?: "verified" | "unverified" | "expired" | null;
     titleOnly?: boolean;
     includeArchived?: boolean;
   }>({
@@ -61,6 +63,14 @@ export function SearchSpotlight({ spaceId }: SearchSpotlightProps) {
 
     if (filters.labelIds?.length) {
       params.labelIds = filters.labelIds;
+    }
+
+    if (filters.filters?.length) {
+      params.filters = filters.filters;
+    }
+
+    if (filters.verification) {
+      params.verification = filters.verification;
     }
 
     if (filters.titleOnly) {
@@ -115,7 +125,10 @@ export function SearchSpotlight({ spaceId }: SearchSpotlightProps) {
   }, [aiSearchError, t]);
 
   const isFilterBrowse =
-    (filters.labelIds?.length ?? 0) > 0 || !!filters.creatorId;
+    (filters.labelIds?.length ?? 0) > 0 ||
+    !!filters.creatorId ||
+    (filters.filters?.length ?? 0) > 0 ||
+    !!filters.verification;
   // while the debounce is pending the empty list is not a settled "no results"
   const isQuerySettled = query === debouncedSearchQuery;
 

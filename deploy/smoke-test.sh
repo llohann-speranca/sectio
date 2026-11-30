@@ -241,13 +241,21 @@ if [[ -n "$AGENT_TOKEN" ]]; then
   fi
 fi
 
-# --- public shares disabled ---
+# --- public shares enabled ---
 raw="$(api POST /api/shares/create "{\"pageId\":\"$HUB_ID\",\"includeSubPages\":false}")"
 split_body_code "$raw"
-if [[ "$HTTP_CODE" == "403" ]]; then
-  ok "shares/create → 403 (LEONARDO_DISABLE_PUBLIC_SHARES)"
+if [[ "$HTTP_CODE" == "200" ]]; then
+  SHARE_KEY="$(printf '%s' "$HTTP_BODY" | jget 'd.get("key")')"
+  ok "shares/create ($SHARE_KEY)"
+  raw="$(curl -sS -X POST "$BASE/api/shares/page-info" -H 'Content-Type: application/json' -d "{\"pageId\":\"$HUB_ID\"}" -w '\n%{http_code}')"
+  split_body_code "$raw"
+  if [[ "$HTTP_CODE" == "200" ]]; then
+    ok "shares/page-info public (no cookie)"
+  else
+    bad "shares/page-info expected 200 ($HTTP_CODE) $HTTP_BODY"
+  fi
 else
-  bad "shares/create expected 403 ($HTTP_CODE) $HTTP_BODY"
+  bad "shares/create expected 200 ($HTTP_CODE) $HTTP_BODY"
 fi
 
 # --- ACL: create reader via DB, add to space, restrict page ---
@@ -329,6 +337,184 @@ SQL
   fi
 else
   bad "could not bcrypt hash for reader user — skipped ACL reader tests"
+fi
+
+# --- property options + filters (R1) ---
+raw="$(api POST /api/leonardo/properties/definitions/create '{"key":"kind","label":"Kind","type":"text","options":["page","decision","log"]}')"
+split_body_code "$raw"
+if [[ "$HTTP_CODE" == "200" ]] || [[ "$HTTP_CODE" == "400" ]]; then
+  ok "kind definition present"
+else
+  bad "kind definition ($HTTP_CODE) $HTTP_BODY"
+fi
+
+# ensure HUB has kind=page for filter/leak tests
+raw="$(api POST /api/leonardo/properties/set "{\"pageId\":\"$HUB_ID\",\"properties\":{\"kind\":\"page\"},\"merge\":true}")"
+split_body_code "$raw"
+if [[ "$HTTP_CODE" == "200" ]]; then ok "set hub kind=page"; else bad "set hub kind ($HTTP_CODE) $HTTP_BODY"; fi
+
+raw="$(api POST /api/leonardo/properties/set "{\"pageId\":\"$HUB_ID\",\"properties\":{\"kind\":\"concept\"},\"merge\":true}")"
+split_body_code "$raw"
+if [[ "$HTTP_CODE" == "400" ]] && printf '%s' "$HTTP_BODY" | grep -q 'INVALID_PROPERTY_VALUE\|allowed'; then
+  ok "options rejection for kind=concept"
+else
+  bad "expected options rejection ($HTTP_CODE) $HTTP_BODY"
+fi
+
+raw="$(api POST /api/search '{"filters":[{"key":"kind","op":"eq","value":"decision"}]}')"
+split_body_code "$raw"
+dec_count="$(printf '%s' "$HTTP_BODY" | python3 -c 'import json,sys
+raw=sys.stdin.read()
+d=json.loads(raw)
+if isinstance(d,dict) and "data" in d: d=d["data"]
+items=d.get("items") if isinstance(d,dict) else d
+print(len(items) if isinstance(items,list) else -1)')"
+if [[ "$HTTP_CODE" == "200" && "$dec_count" == "5" ]]; then
+  ok "kind=decision filter returns 5"
+else
+  bad "kind=decision filter ($HTTP_CODE count=$dec_count) $HTTP_BODY"
+fi
+
+raw="$(api POST /api/search '{"filters":[{"key":"not_a_key","op":"eq","value":"x"}]}')"
+split_body_code "$raw"
+if [[ "$HTTP_CODE" == "400" ]] && printf '%s' "$HTTP_BODY" | grep -q 'UNDECLARED_KEY'; then
+  ok "undeclared filter key → 400"
+else
+  bad "expected UNDECLARED_KEY filter ($HTTP_CODE) $HTTP_BODY"
+fi
+
+# leak: restricted hub matches kind=page but reader must not see it
+if [[ -n "${READER_JAR:-}" && -f "${READER_JAR}" ]]; then
+  raw="$(api POST /api/search '{"filters":[{"key":"kind","op":"eq","value":"page"}]}' "$READER_JAR")"
+  split_body_code "$raw"
+  if ! printf '%s' "$HTTP_BODY" | grep -q "$HUB_ID"; then
+    ok "reader kind filter excludes restricted hub"
+  else
+    bad "restricted hub leaked via kind filter $HTTP_BODY"
+  fi
+fi
+
+raw="$(api POST /api/search '{"filters":[{"key":"kind","op":"eq","value":"log"}]}')"
+split_body_code "$raw"
+empty_count="$(printf '%s' "$HTTP_BODY" | python3 -c 'import json,sys
+raw=sys.stdin.read(); d=json.loads(raw)
+if isinstance(d,dict) and "data" in d: d=d["data"]
+items=d.get("items") if isinstance(d,dict) else d
+print(len(items) if isinstance(items,list) else -1)')"
+if [[ "$HTTP_CODE" == "200" && "$empty_count" == "0" ]]; then
+  ok "empty kind=log filter returns []"
+else
+  bad "empty filter ($HTTP_CODE count=$empty_count)"
+fi
+
+raw="$(api POST /api/search '{"verification":"verified"}')"
+split_body_code "$raw"
+ver_count="$(printf '%s' "$HTTP_BODY" | python3 -c 'import json,sys
+raw=sys.stdin.read(); d=json.loads(raw)
+if isinstance(d,dict) and "data" in d: d=d["data"]
+items=d.get("items") if isinstance(d,dict) else d
+print(len(items) if isinstance(items,list) else -1)')"
+if [[ "$HTTP_CODE" == "200" && "$ver_count" == "4" ]]; then
+  ok "verification=verified returns 4 project hubs"
+else
+  bad "verification filter ($HTTP_CODE count=$ver_count) $HTTP_BODY"
+fi
+
+# expired: force one project past expiry, expect it in expired filter, then restore
+EXPIRED_PID="$(sg docker -c "docker exec -i leonardo-wiki-db-1 psql -U leonardo_wiki -d leonardo_wiki -tA" <<'SQL'
+SELECT page_id FROM page_verifications
+WHERE type='expiring' AND verified_at IS NOT NULL AND invalidated_at IS NULL
+ORDER BY page_id LIMIT 1;
+SQL
+)"
+EXPIRED_PID="$(printf '%s' "$EXPIRED_PID" | tr -d '[:space:]')"
+if [[ -n "$EXPIRED_PID" ]]; then
+  sg docker -c "docker exec -i leonardo-wiki-db-1 psql -U leonardo_wiki -d leonardo_wiki -v ON_ERROR_STOP=1" >/dev/null <<SQL
+UPDATE page_verifications SET expires_at = now() - interval '1 day'
+WHERE page_id = '${EXPIRED_PID}' AND type = 'expiring';
+SQL
+  raw="$(api POST /api/search '{"verification":"expired"}')"
+  split_body_code "$raw"
+  if [[ "$HTTP_CODE" == "200" ]] && printf '%s' "$HTTP_BODY" | grep -q "$EXPIRED_PID"; then
+    ok "verification=expired includes forced-past page"
+  else
+    bad "expired filter missing page ($HTTP_CODE) $HTTP_BODY"
+  fi
+  sg docker -c "docker exec -i leonardo-wiki-db-1 psql -U leonardo_wiki -d leonardo_wiki -v ON_ERROR_STOP=1" >/dev/null <<SQL
+UPDATE page_verifications SET expires_at = now() + interval '90 days'
+WHERE page_id = '${EXPIRED_PID}' AND type = 'expiring';
+SQL
+else
+  bad "no verified page to force-expire"
+fi
+
+# MCP search_pages filters parity with REST (kind=decision → 5)
+if [[ -n "${AGENT_TOKEN:-}" ]]; then
+  MCP_BODY="$(python3 - <<'PY'
+import json
+print(json.dumps({
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "search_pages",
+    "arguments": {
+      "filters": [{"key": "kind", "op": "eq", "value": "decision"}]
+    }
+  }
+}))
+PY
+)"
+  mcp_raw="$(curl -sS -X POST "$BASE/mcp" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -H "Authorization: Bearer $AGENT_TOKEN" \
+    -d "$MCP_BODY" -w '\n%{http_code}')"
+  split_body_code "$mcp_raw"
+  mcp_dec="$(printf '%s' "$HTTP_BODY" | python3 -c '
+import json,sys,re
+raw=sys.stdin.read()
+text=raw
+if "data:" in raw:
+  parts=[ln[5:].strip() for ln in raw.splitlines() if ln.startswith("data:")]
+  text=parts[-1] if parts else raw
+try:
+  d=json.loads(text)
+except Exception:
+  print(-1); raise SystemExit
+result=d.get("result") or d
+content=result.get("content") if isinstance(result, dict) else None
+blob=""
+if isinstance(content, list):
+  for c in content:
+    if isinstance(c, dict) and c.get("type")=="text":
+      blob=c.get("text") or ""
+      break
+# MCP search_pages returns markdown bullets with pageId: …
+ids=re.findall(r"pageId:\s*([0-9a-fA-F-]{20,})", blob)
+print(len(ids) if ids else (-1 if not blob else 0))
+' 2>/dev/null || echo -1)"
+  if [[ "$HTTP_CODE" == "200" && "$mcp_dec" == "5" ]]; then
+    ok "MCP search_pages kind=decision returns 5 (REST parity)"
+  else
+    bad "MCP search_pages filter ($HTTP_CODE count=$mcp_dec) $HTTP_BODY"
+  fi
+
+  # MCP leak: restricted hub must not appear for reader-scoped agent...
+  # Agent uses admin key; instead assert REST reader already covered and
+  # MCP admin search with kind=page still works (sanity).
+  raw="$(curl -sS -X POST "$BASE/mcp" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -H "Authorization: Bearer $AGENT_TOKEN" \
+    -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_pages","arguments":{"filters":[{"key":"kind","op":"eq","value":"page"}]}}}' \
+    -w '\n%{http_code}')"
+  split_body_code "$raw"
+  if [[ "$HTTP_CODE" == "200" ]]; then
+    ok "MCP search_pages kind=page ok"
+  else
+    bad "MCP search_pages kind=page ($HTTP_CODE) $HTTP_BODY"
+  fi
 fi
 
 log "=== RESULT: $PASS passed, $FAIL failed ==="

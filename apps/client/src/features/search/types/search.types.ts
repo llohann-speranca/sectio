@@ -36,12 +36,21 @@ export interface ISuggestionResult {
   pages?: Partial<IPage[]>;
 }
 
+export type PropertyFilter =
+  | { key: string; op: "eq" | "neq"; value: string | boolean }
+  | { key: string; op: "in"; value: string[] }
+  | { key: string; op: "contains"; value: string }
+  | { key: string; op: "between"; value: { from?: string; to?: string } }
+  | { key: string; op: "exists" | "missing" };
+
 export interface IPageSearchParams {
   query: string;
   spaceId?: string;
   shareId?: string;
   creatorId?: string;
   labelIds?: string[];
+  filters?: PropertyFilter[];
+  verification?: "verified" | "unverified" | "expired";
   titleOnly?: boolean;
   includeArchived?: boolean;
 }

@@ -29,7 +29,7 @@ services:
       REDIS_URL: redis://redis:6379
       PORT: "3000"
       DISABLE_TELEMETRY: "true"
-      LEONARDO_DISABLE_PUBLIC_SHARES: "true"
+      LEONARDO_DISABLE_PUBLIC_SHARES: "false"
       LEONARDO_DISABLE_WEBHOOKS: "true"
       LEONARDO_DISABLE_INTEGRATIONS: "true"
       LEONARDO_AI_PROVIDERS: anthropic

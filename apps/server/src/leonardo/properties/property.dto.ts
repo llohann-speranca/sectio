@@ -14,6 +14,7 @@ import {
 } from 'class-validator';
 import { PROPERTY_TYPES } from './property.types';
 
+
 export class CreatePropertyDefinitionDto {
   @IsString()
   @MinLength(1)
@@ -36,6 +37,12 @@ export class CreatePropertyDefinitionDto {
   @IsInt()
   @Min(0)
   sortOrder?: number;
+
+  /** Closed value list — only valid for text / text[]. */
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  options?: string[];
 }
 
 export class UpdatePropertyDefinitionDto {
@@ -56,6 +63,12 @@ export class UpdatePropertyDefinitionDto {
   @IsInt()
   @Min(0)
   sortOrder?: number;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsArray()
+  @IsString({ each: true })
+  options?: string[] | null;
 }
 
 export class DeletePropertyDefinitionDto {

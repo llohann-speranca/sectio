@@ -386,6 +386,7 @@ export interface LeonardoPropertyDefinitions {
   id: Generated<string>;
   key: string;
   label: string;
+  options: string[] | null;
   required: Generated<boolean>;
   sortOrder: Generated<number>;
   type: string;

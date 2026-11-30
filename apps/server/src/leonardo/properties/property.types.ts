@@ -18,6 +18,8 @@ export type PropertyDefinition = {
   type: PropertyType;
   required: boolean;
   sortOrder: number;
+  /** Closed value list for text / text[] keys. Null means free text. */
+  options?: string[] | null;
 };
 
 export type PageProperties = Record<string, unknown>;

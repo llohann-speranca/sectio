@@ -1,0 +1,21 @@
+{
+  "id": "2026-11-30-public-shares-sample",
+  "date": "2026-11-30",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "summary": "Enabled public shares and published a sample public page; Access must not cover whole /api.",
+  "actions": [
+    "Set LEONARDO_DISABLE_PUBLIC_SHARES=false in leonardo-wiki.env and deploy/docker-compose.yml; recreated docmost",
+    "Created page Public sample (id 01a22a39-f3be-70d1-b995-cf65d217e1ec) in Leonardo space and share key wl5hqmslbg",
+    "Verified unauthenticated GET /share/wl5hqmslbg and POST /api/shares/page-info?pageId on loopback and https://wiki.leonardocentre.org",
+    "Updated smoke-test shares assertion to expect create 200 + public page-info"
+  ],
+  "evidence": [
+    "https://wiki.leonardocentre.org/share/wl5hqmslbg",
+    "deploy/docker-compose.yml LEONARDO_DISABLE_PUBLIC_SHARES=false",
+    "/home/leonardo.data/leonardo/config/leonardo-wiki/leonardo-wiki.env"
+  ],
+  "notes": {
+    "cloudflare_access": "Path Access can gate /mcp* only. Gating all of /api would break public share APIs (/api/shares/*), auth (/api/auth/*), SPA, and health. Prefer MCP Bearer API key; optional Access on /mcp or wiki-mcp subdomain with service token."
+  }
+}

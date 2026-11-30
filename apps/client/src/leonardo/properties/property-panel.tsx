@@ -4,6 +4,8 @@ import {
   Badge,
   Button,
   Group,
+  MultiSelect,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -20,9 +22,11 @@ import {
 type Props = {
   pageId: string;
   editable: boolean;
+  /** Optional: open search filtered by this property key/value. */
+  onFilterByProperty?: (key: string, value: unknown) => void;
 };
 
-export function PropertyPanel({ pageId, editable }: Props) {
+export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
   const { t } = useTranslation();
   const [definitions, setDefinitions] = useState<PropertyDefinition[]>([]);
   const [values, setValues] = useState<Record<string, unknown>>({});
@@ -107,6 +111,11 @@ export function PropertyPanel({ pageId, editable }: Props) {
               value={values[def.key]}
               editable={editable}
               onChange={(v) => void saveKey(def.key, v)}
+              onFilter={
+                onFilterByProperty
+                  ? (v) => onFilterByProperty(def.key, v)
+                  : undefined
+              }
             />
           ))}
         </Stack>
@@ -120,16 +129,27 @@ function PropertyRow({
   value,
   editable,
   onChange,
+  onFilter,
 }: {
   def: PropertyDefinition;
   value: unknown;
   editable: boolean;
   onChange: (v: unknown) => void;
+  onFilter?: (v: unknown) => void;
 }) {
+  const options = def.options?.filter(Boolean) ?? [];
+  const optionData = options.map((o) => ({ value: o, label: o }));
+
   if (def.type === "bool") {
     return (
       <Group justify="space-between">
-        <Text size="sm">{def.label}</Text>
+        <Text
+          size="sm"
+          style={onFilter ? { cursor: "pointer", textDecoration: "underline" } : undefined}
+          onClick={() => onFilter?.(!!value)}
+        >
+          {def.label}
+        </Text>
         <Switch
           size="xs"
           checked={!!value}
@@ -141,10 +161,30 @@ function PropertyRow({
   }
 
   if (def.type === "text[]" || def.type === "page[]") {
+    if (def.type === "text[]" && options.length > 0) {
+      const list = Array.isArray(value) ? value.map(String) : [];
+      return (
+        <MultiSelect
+          size="xs"
+          label={def.label}
+          data={optionData}
+          value={list}
+          disabled={!editable}
+          onChange={(next) => onChange(next)}
+          searchable
+        />
+      );
+    }
     const list = Array.isArray(value) ? value.map(String) : [];
     return (
       <Stack gap={4}>
-        <Text size="sm">{def.label}</Text>
+        <Text
+          size="sm"
+          style={onFilter ? { cursor: "pointer", textDecoration: "underline" } : undefined}
+          onClick={() => list[0] != null && onFilter?.(list)}
+        >
+          {def.label}
+        </Text>
         {list.map((item, idx) => (
           <Group key={`${def.key}-${idx}`} gap={4}>
             <TextInput
@@ -186,6 +226,21 @@ function PropertyRow({
     );
   }
 
+  if (def.type === "text" && options.length > 0) {
+    return (
+      <Select
+        size="xs"
+        label={def.label}
+        data={optionData}
+        value={value == null || value === "" ? null : String(value)}
+        disabled={!editable}
+        clearable
+        onChange={(next) => onChange(next ?? "")}
+        onClick={() => value != null && value !== "" && onFilter?.(value)}
+      />
+    );
+  }
+
   return (
     <TextInput
       size="xs"
@@ -198,6 +253,7 @@ function PropertyRow({
         const next = e.currentTarget.value;
         if (String(value ?? "") !== next) onChange(next);
       }}
+      onDoubleClick={() => value != null && value !== "" && onFilter?.(value)}
     />
   );
 }

@@ -1,0 +1,12 @@
+{
+  "id": "2026-11-29-caddy-and-imperial-admin",
+  "date": "2026-11-29",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Public edge via Caddy/Access; Imperial email as workspace admin",
+  "summary": "APP_URL=https://wiki.leonardocentre.org. Cloudflare Access + DNS live. Caddy reverse_proxy on :3200 via admin API. User l.dallagnol-speranca@imperial.ac.uk created as workspace role admin and space admin on General + Leonardo; password in ~/leonardo/config/leonardo-wiki/llohann-admin-password. Test: open https://wiki.leonardocentre.org, Access login as Imperial email, then Docmost login with that email + stored password.",
+  "paths": [
+    "/home/leonardo.data/leonardo/config/leonardo-wiki/leonardo-wiki.env",
+    "/home/leonardo.data/leonardo/config/leonardo-wiki/llohann-admin-password"
+  ]
+}

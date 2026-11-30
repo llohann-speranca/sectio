@@ -62,6 +62,7 @@ export class PropertyService {
       type: string;
       required?: boolean;
       sortOrder?: number;
+      options?: string[];
     },
   ) {
     this.assertAdmin(user, workspace);
@@ -80,6 +81,7 @@ export class PropertyService {
         { type: input.type },
       );
     }
+    const options = this.normalizeOptions(input.type, input.options);
     try {
       const row = await this.db
         .insertInto('leonardoPropertyDefinitions')
@@ -90,6 +92,7 @@ export class PropertyService {
           type: input.type,
           required: !!input.required,
           sortOrder: input.sortOrder ?? 0,
+          options,
         } as any)
         .returningAll()
         .executeTakeFirstOrThrow();
@@ -109,13 +112,33 @@ export class PropertyService {
   async updateDefinition(
     user: User,
     workspace: Workspace,
-    input: { id: string; label?: string; required?: boolean; sortOrder?: number },
+    input: {
+      id: string;
+      label?: string;
+      required?: boolean;
+      sortOrder?: number;
+      options?: string[] | null;
+    },
   ) {
     this.assertAdmin(user, workspace);
     const values: Record<string, unknown> = { updatedAt: new Date() };
     if (input.label !== undefined) values.label = input.label.trim();
     if (input.required !== undefined) values.required = input.required;
     if (input.sortOrder !== undefined) values.sortOrder = input.sortOrder;
+    if (input.options !== undefined) {
+      const existing = await this.db
+        .selectFrom('leonardoPropertyDefinitions')
+        .select(['type'])
+        .where('id', '=', input.id)
+        .where('workspaceId', '=', workspace.id)
+        .executeTakeFirst();
+      if (!existing) throw new NotFoundException('Property definition not found');
+      values.options = this.normalizeOptions(
+        existing.type,
+        input.options ?? undefined,
+        input.options === null,
+      );
+    }
     const row = await this.db
       .updateTable('leonardoPropertyDefinitions')
       .set(values as any)
@@ -262,7 +285,7 @@ export class PropertyService {
     const next: PageProperties = merge ? { ...base } : {};
     for (const [key, value] of Object.entries(incoming)) {
       const def = declared.get(key)!;
-      next[key] = this.coerceValue(def.type, value, key);
+      next[key] = this.coerceValue(def.type, value, key, def.options);
     }
     for (const def of definitions) {
       if (def.required && (next[def.key] === undefined || next[def.key] === null || next[def.key] === '')) {
@@ -276,11 +299,27 @@ export class PropertyService {
     return next;
   }
 
-  private coerceValue(type: PropertyType, value: unknown, key: string): unknown {
+  private coerceValue(
+    type: PropertyType,
+    value: unknown,
+    key: string,
+    options?: string[] | null,
+  ): unknown {
     if (value === null || value === undefined) return null;
+    const allowed =
+      options && options.length > 0 ? options.map(String) : null;
     switch (type) {
-      case 'text':
-        return String(value);
+      case 'text': {
+        const s = String(value);
+        if (allowed && s && !allowed.includes(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+            `Property "${key}" must be one of the allowed values`,
+            { key, allowed },
+          );
+        }
+        return s;
+      }
       case 'url': {
         const s = String(value).trim();
         if (s && !URL_RE.test(s)) {
@@ -337,6 +376,17 @@ export class PropertyService {
             }
           }
         }
+        if (type === 'text[]' && allowed) {
+          for (const item of arr) {
+            if (item && !allowed.includes(item)) {
+              throw leonardoBadRequest(
+                LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+                `Property "${key}" must be one of the allowed values`,
+                { key, allowed },
+              );
+            }
+          }
+        }
         return arr;
       }
       default:
@@ -346,6 +396,27 @@ export class PropertyService {
           { key, type },
         );
     }
+  }
+
+  private normalizeOptions(
+    type: string,
+    options?: string[],
+    clear = false,
+  ): string[] | null {
+    if (clear) return null;
+    if (options === undefined) return null;
+    if (options.length === 0) return null;
+    if (type !== 'text' && type !== 'text[]') {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.PROPERTY_TYPE_MISMATCH,
+        'options are only allowed on text and text[] property definitions',
+        { type },
+      );
+    }
+    const cleaned = [
+      ...new Set(options.map((o) => String(o).trim()).filter(Boolean)),
+    ];
+    return cleaned.length ? cleaned : null;
   }
 
   private assertAdmin(user: User, workspace: Workspace) {
@@ -369,6 +440,7 @@ export class PropertyService {
       type: row.type,
       required: !!row.required,
       sortOrder: row.sortOrder ?? 0,
+      options: row.options ?? null,
     };
   }
 }

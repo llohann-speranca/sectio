@@ -20,6 +20,8 @@ import {
   IconLetterCase,
   IconArchive,
   IconX,
+  IconListDetails,
+  IconShieldCheck,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -35,9 +37,15 @@ import { useHasFeature } from "@/lt4/hooks/use-feature";
 import { Feature } from "@/lt4/features";
 import { UpgradeBadge } from "@/lt4/components/upgrade-badge";
 import classes from "./search-spotlight-filters.module.css";
-import { useAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { workspaceAtom } from "@/features/user/atoms/current-user-atom.ts";
 import { LabelFilterMenu } from "./label-filter-menu";
+import {
+  PropertyFilterMenu,
+  VerificationFilterMenu,
+} from "@/leonardo/search/property-filter-menu";
+import type { PropertyFilter } from "@/features/search/types/search.types";
+import { pendingPropertyFilterAtom } from "@/leonardo/search/pending-property-filter-atom";
 
 interface SearchSpotlightFiltersProps {
   onFiltersChange?: (filters: any) => void;
@@ -63,12 +71,29 @@ export function SearchSpotlightFilters({
     null
   );
   const [selectedLabelIds, setSelectedLabelIds] = useState<string[]>([]);
+  const [propertyFilters, setPropertyFilters] = useState<PropertyFilter[]>([]);
+  const [verification, setVerification] = useState<
+    "verified" | "unverified" | "expired" | null
+  >(null);
   const [titleOnly, setTitleOnly] = useState(false);
   const [includeArchived, setIncludeArchived] = useState(false);
   const filterMenuTargetRef = useRef<HTMLButtonElement>(null);
   const [openedFilter, setOpenedFilter] = useState<string | null>(null);
   const [visibleFilters, setVisibleFilters] = useState<string[]>([]);
   const [workspace] = useAtom(workspaceAtom);
+  const pendingPropertyFilter = useAtomValue(pendingPropertyFilterAtom);
+  const setPendingPropertyFilter = useSetAtom(pendingPropertyFilterAtom);
+
+  useEffect(() => {
+    if (!pendingPropertyFilter?.length) return;
+    setPropertyFilters(pendingPropertyFilter);
+    const key = pendingPropertyFilter[0]?.key;
+    if (key) {
+      setVisibleFilters((prev) => [...prev.filter((k) => k !== key), key]);
+      setOpenedFilter(key);
+    }
+    setPendingPropertyFilter(null);
+  }, [pendingPropertyFilter, setPendingPropertyFilter]);
 
   const { data: spacesData } = useGetSpacesQuery({ limit: 100 });
   const { data: selectedSpace } = useUnlistedSpaceQuery(
@@ -98,6 +123,8 @@ export function SearchSpotlightFilters({
       contentType,
       creatorId: selectedCreatorId,
       labelIds: selectedLabelIds,
+      filters: propertyFilters,
+      verification,
       titleOnly,
       includeArchived,
     });
@@ -107,6 +134,8 @@ export function SearchSpotlightFilters({
     contentType,
     selectedCreatorId,
     selectedLabelIds,
+    propertyFilters,
+    verification,
     titleOnly,
     includeArchived,
     onFiltersChange,
@@ -143,12 +172,29 @@ export function SearchSpotlightFilters({
     }
   };
 
+  const kindFilters = propertyFilters.filter((f) => f.key === "kind");
+  const kindEq = kindFilters.find((f) => f.op === "eq");
+  const kindLabel =
+    kindEq && "value" in kindEq ? String(kindEq.value) : null;
+
   const onDemandFilters = [
     { key: "creator", label: t("Created by"), icon: IconUser, available: true },
     {
       key: "labels",
       label: t("Labels"),
       icon: IconTag,
+      available: contentType !== "attachment",
+    },
+    {
+      key: "kind",
+      label: t("Kind", { defaultValue: "Kind" }),
+      icon: IconListDetails,
+      available: contentType !== "attachment",
+    },
+    {
+      key: "verification",
+      label: t("Verified", { defaultValue: "Verified" }),
+      icon: IconShieldCheck,
       available: contentType !== "attachment",
     },
   ];
@@ -158,7 +204,16 @@ export function SearchSpotlightFilters({
     if (key === "creator") return !!selectedCreatorId;
     if (key === "labels")
       return contentType !== "attachment" && selectedLabelIds.length > 0;
+    if (key === "kind") return kindFilters.length > 0;
+    if (key === "verification") return !!verification;
     return false;
+  };
+
+  const setKindFilters = (next: PropertyFilter[]) => {
+    setPropertyFilters((prev) => [
+      ...prev.filter((f) => f.key !== "kind"),
+      ...next,
+    ]);
   };
 
   const orderedVisibleFilters = visibleFilters.filter(isFilterVisible);
@@ -367,6 +422,70 @@ export function SearchSpotlightFilters({
                   : t("Labels")}
               </Button>
             </LabelFilterMenu>
+          );
+        }
+
+        if (filterKey === "kind") {
+          return (
+            <PropertyFilterMenu
+              key="kind"
+              propertyKey="kind"
+              label={t("Kind", { defaultValue: "Kind" })}
+              value={kindFilters}
+              onChange={setKindFilters}
+              position="bottom-start"
+              width={250}
+              zIndex={getDefaultZIndex("max")}
+              opened={openedFilter === "kind"}
+              onOpenChange={(opened) =>
+                setOpenedFilter(opened ? "kind" : null)
+              }
+            >
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                rightSection={<IconChevronDown size={14} />}
+                leftSection={<IconListDetails size={16} />}
+                className={classes.filterButton}
+                fw={500}
+              >
+                {kindLabel
+                  ? `${t("Kind", { defaultValue: "Kind" })}: ${kindLabel}`
+                  : t("Kind", { defaultValue: "Kind" })}
+              </Button>
+            </PropertyFilterMenu>
+          );
+        }
+
+        if (filterKey === "verification") {
+          return (
+            <VerificationFilterMenu
+              key="verification"
+              value={verification}
+              onChange={setVerification}
+              position="bottom-start"
+              width={250}
+              zIndex={getDefaultZIndex("max")}
+              opened={openedFilter === "verification"}
+              onOpenChange={(opened) =>
+                setOpenedFilter(opened ? "verification" : null)
+              }
+            >
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                rightSection={<IconChevronDown size={14} />}
+                leftSection={<IconShieldCheck size={16} />}
+                className={classes.filterButton}
+                fw={500}
+              >
+                {verification
+                  ? `${t("Verified", { defaultValue: "Verified" })}: ${verification}`
+                  : t("Verified", { defaultValue: "Verified" })}
+              </Button>
+            </VerificationFilterMenu>
           );
         }
 

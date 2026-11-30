@@ -8,6 +8,8 @@ import { PageRepo } from '@docmost/db/repos/page/page.repo';
 import { SpaceMemberRepo } from '@docmost/db/repos/space/space-member.repo';
 import { ShareRepo } from '@docmost/db/repos/share/share.repo';
 import { PagePermissionRepo } from '@docmost/db/repos/page/page-permission.repo';
+import { buildPropertyFilterExpressions } from '../../leonardo/properties/property-filter.builder';
+import { PropertyDefinition } from '../../leonardo/properties/property.types';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tsquery = require('pg-tsquery')();
@@ -32,14 +34,25 @@ export class SearchService {
   ): Promise<{ items: SearchResponseDto[] }> {
     const query = searchParams.query?.trim() ?? '';
     const labelIds = [...new Set(searchParams.labelIds ?? [])];
-    // selected filters (labels, creator) are browsable without a query
+    const propertyFilters = searchParams.filters ?? [];
+    const verification = searchParams.verification;
+    // selected filters (labels, creator, properties, verification) are browsable without a query
     const browseByFilters =
       query.length < 1 &&
-      (labelIds.length > 0 || Boolean(searchParams.creatorId));
+      (labelIds.length > 0 ||
+        Boolean(searchParams.creatorId) ||
+        propertyFilters.length > 0 ||
+        Boolean(verification));
 
     if (query.length < 1 && !browseByFilters) {
       return { items: [] };
     }
+
+    const definitions = await this.loadDefinitions(opts.workspaceId);
+    const propertyExprs = buildPropertyFilterExpressions(
+      propertyFilters,
+      definitions,
+    );
     const searchQuery = tsquery(query + '*');
     const titleOnly = searchParams.titleOnly === true;
     const titleQuery = query;
@@ -96,6 +109,50 @@ export class SearchService {
             .selectFrom('pageLabels')
             .select('pageId')
             .where('labelId', 'in', labelIds),
+        ),
+      )
+      .$if(propertyExprs.length > 0, (qb) => {
+        let next = qb;
+        for (const expr of propertyExprs) {
+          next = next.where(expr);
+        }
+        return next;
+      })
+      .$if(verification === 'verified', (qb) =>
+        qb.where(
+          sql<boolean>`EXISTS (
+            SELECT 1 FROM page_verifications pv
+            WHERE pv.page_id = pages.id
+              AND pv.type = 'expiring'
+              AND pv.verified_at IS NOT NULL
+              AND pv.invalidated_at IS NULL
+              AND (pv.expires_at IS NULL OR pv.expires_at > now())
+          )`,
+        ),
+      )
+      .$if(verification === 'expired', (qb) =>
+        qb.where(
+          sql<boolean>`EXISTS (
+            SELECT 1 FROM page_verifications pv
+            WHERE pv.page_id = pages.id
+              AND pv.type = 'expiring'
+              AND pv.verified_at IS NOT NULL
+              AND pv.invalidated_at IS NULL
+              AND pv.expires_at IS NOT NULL
+              AND pv.expires_at <= now()
+          )`,
+        ),
+      )
+      .$if(verification === 'unverified', (qb) =>
+        qb.where(
+          sql<boolean>`NOT EXISTS (
+            SELECT 1 FROM page_verifications pv
+            WHERE pv.page_id = pages.id
+              AND pv.type = 'expiring'
+              AND pv.verified_at IS NOT NULL
+              AND pv.invalidated_at IS NULL
+              AND (pv.expires_at IS NULL OR pv.expires_at > now())
+          )`,
         ),
       )
       .where('deletedAt', 'is', null)
@@ -338,5 +395,26 @@ export class SearchService {
     }
 
     return { users, groups, pages };
+  }
+
+  private async loadDefinitions(
+    workspaceId: string,
+  ): Promise<PropertyDefinition[]> {
+    const rows = await this.db
+      .selectFrom('leonardoPropertyDefinitions')
+      .selectAll()
+      .where('workspaceId', '=', workspaceId)
+      .orderBy('sortOrder', 'asc')
+      .execute();
+    return rows.map((r) => ({
+      id: r.id,
+      workspaceId: r.workspaceId,
+      key: r.key,
+      label: r.label,
+      type: r.type as PropertyDefinition['type'],
+      required: !!r.required,
+      sortOrder: r.sortOrder ?? 0,
+      options: r.options ?? null,
+    }));
   }
 }

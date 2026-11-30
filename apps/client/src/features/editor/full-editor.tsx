@@ -29,6 +29,9 @@ import {
 } from "@/lt4/page-verification";
 import { ReadConfirmationBar } from "@/lt4/read-confirmation/read-confirmation";
 import { PropertyPanel } from "@/leonardo/properties/property-panel";
+import { searchSpotlight } from "@/features/search/constants";
+import { pendingPropertyFilterAtom } from "@/leonardo/search/pending-property-filter-atom";
+import type { PropertyFilter } from "@/features/search/types/search.types";
 import { AssignmentBar } from "@/lt4/assignment/assignment-bar";
 import { useTranslation } from "react-i18next";
 import { IContributor } from "@/features/page/types/page.types.ts";
@@ -91,6 +94,7 @@ export function FullEditor({
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
   const fullPageWidth = user?.settings?.preferences?.fullPageWidth;
   const setCurrentPageEditMode = useSetAtom(currentPageEditModeAtom);
+  const setPendingPropertyFilter = useSetAtom(pendingPropertyFilterAtom);
   const userPageEditMode =
     user?.settings?.preferences?.pageEditMode ?? PageEditMode.Edit;
   const {
@@ -158,7 +162,28 @@ export function FullEditor({
           spaceSlug={spaceSlug}
           editable={editable}
         />
-        <PropertyPanel pageId={pageId} editable={editable} />
+        <PropertyPanel
+          pageId={pageId}
+          editable={editable}
+          onFilterByProperty={(key, value) => {
+            const filters: PropertyFilter[] = Array.isArray(value)
+              ? value.map((v) => ({
+                  key,
+                  op: "contains" as const,
+                  value: String(v),
+                }))
+              : [
+                  {
+                    key,
+                    op: "eq",
+                    value:
+                      typeof value === "boolean" ? value : String(value ?? ""),
+                  },
+                ];
+            setPendingPropertyFilter(filters);
+            searchSpotlight.open();
+          }}
+        />
       </div>
       <PageByline
         creator={creator}

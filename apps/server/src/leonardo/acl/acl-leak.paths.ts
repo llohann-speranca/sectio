@@ -19,7 +19,7 @@ export const ACL_LEAK_PATHS = [
   { id: 'export-docx', surface: 'LT4 docx export', notes: 'export' },
   { id: 'attachment-search', surface: 'LT4 attachment search', notes: 'attachments' },
   { id: 'notifications', surface: 'notification digests', notes: 'must not title-leak' },
-  { id: 'share-links', surface: 'POST /shares/create', notes: 'disabled by LEONARDO_DISABLE_PUBLIC_SHARES' },
+  { id: 'share-links', surface: 'POST /shares/create', notes: 'gated by LEONARDO_DISABLE_PUBLIC_SHARES (currently false / shares on)' },
   { id: 'templates', surface: 'templates from restricted page', notes: 'no copy-out' },
   { id: 'audit-log', surface: 'LT4 audit log UI', notes: 'reader must not see restricted resource titles unless permitted' },
   { id: 'ai-chat', surface: 'AI chat / generative', notes: 'must not quote restricted page content' },

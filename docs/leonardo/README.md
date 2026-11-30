@@ -6,6 +6,7 @@
 - **Data:** `/home/leonardo.data/var/leonardo-wiki/{storage,db,redis,backups}`
 - **Loopback:** `127.0.0.1:3200`
 - **Claude:** set `ANTHROPIC_API_KEY` in the secrets file. UI key optional; server falls back to env.
-- **Off by env:** public shares, webhooks, outbound integrations, telemetry.
+- **Public shares:** on (`LEONARDO_DISABLE_PUBLIC_SHARES=false`). Sample: `https://wiki.leonardocentre.org/share/wl5hqmslbg`.
+- **Off by env:** webhooks, outbound integrations, telemetry.
 - **Deploy:** `deploy/build.sh`, `deploy/up.sh`, `deploy/rollback.sh`, `deploy/backup.sh` (needs docker group).
 - **Sectio ideas:** `docs/sectio.md` (not a compliance checklist). Roadmap: `wiki/roadmap.md`.

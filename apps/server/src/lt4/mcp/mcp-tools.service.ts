@@ -91,23 +91,52 @@ export class McpToolsService implements OnModuleInit {
       {
         title: 'Search pages',
         description:
-          'Full-text search over pages the user can read. Returns page ids, titles and matching snippets.',
+          'Full-text search over pages the user can read. Returns page ids, titles and matching snippets. ' +
+          'Optional property filters (AND) and verification state. Query may be empty when filters are set.',
         inputSchema: z.object({
-          query: z.string().min(1).max(200).describe('Search words'),
+          query: z
+            .string()
+            .max(200)
+            .optional()
+            .describe('Search words (optional when filters/verification are set)'),
           spaceId: z.string().uuid().optional().describe('Only search this space'),
           titleOnly: z.boolean().optional().describe('Only match page titles'),
+          filters: z
+            .array(
+              z.object({
+                key: z.string(),
+                op: z.enum([
+                  'eq',
+                  'neq',
+                  'in',
+                  'contains',
+                  'between',
+                  'exists',
+                  'missing',
+                ]),
+                value: z.any().optional(),
+              }),
+            )
+            .optional()
+            .describe('Leonardo property filters (AND)'),
+          verification: z
+            .enum(['verified', 'unverified', 'expired'])
+            .optional()
+            .describe('LT4 page-verification state'),
         }),
         annotations: { readOnlyHint: true },
       },
-      async ({ query, spaceId, titleOnly }) =>
+      async ({ query, spaceId, titleOnly, filters, verification }) =>
         this.run(async () => {
           const result: any = await this.search.pageSearch(
-            { query, spaceId, titleOnly } as any,
+            { query: query ?? '', spaceId, titleOnly, filters, verification } as any,
             user,
             workspace,
           );
           const items: any[] = (result?.items ?? []).slice(0, 20);
-          if (!items.length) return `No pages found for "${query}".`;
+          if (!items.length) {
+            return `No pages found${query ? ` for "${query}"` : ' for the given filters'}.`;
+          }
           const slugs = await this.spaceSlugs(user);
           return items
             .map((p) => {

@@ -1,0 +1,13 @@
+{
+  "id": "2026-11-30-r1-property-filters",
+  "date": "2026-11-30",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Land R1 property filters (phase 1)",
+  "summary": "Commit R1 as-shipped: property filter builder, search API/MCP filters, spotlight filter chips, property options migration, click-to-filter from panel, shares enabled, smoke assertions updated. Phase 2 (saved queries / query view) and phase 3 (OR groups) remain on the roadmap.",
+  "paths": [
+    "apps/server/src/leonardo/properties/property-filter.builder.ts",
+    "apps/client/src/leonardo/search/",
+    "deploy/smoke-test.sh"
+  ]
+}

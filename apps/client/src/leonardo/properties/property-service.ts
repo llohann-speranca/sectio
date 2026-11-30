@@ -17,6 +17,7 @@ export type PropertyDefinition = {
   type: PropertyType;
   required: boolean;
   sortOrder: number;
+  options?: string[] | null;
 };
 
 export async function getPageProperties(pageId: string) {
@@ -56,6 +57,7 @@ export async function createPropertyDefinition(input: {
   type: PropertyType;
   required?: boolean;
   sortOrder?: number;
+  options?: string[];
 }) {
   const { data } = await api.post("/leonardo/properties/definitions/create", input);
   return data as PropertyDefinition;
