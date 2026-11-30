@@ -1,13 +1,16 @@
 {
-  "updated": "2026-11-30T09:30:00Z",
+  "updated": "2026-11-30T09:35:00Z",
   "repo": "leonardo-wiki",
   "focus_hub": "leonardo-wiki",
   "day": "2026-11-30",
-  "do_next": "UAT federated-wiki-uat in Leonardo space. Next build: MCP write contract (round-trip get_page, frontmatter on update, bot keys). Optional: merge lt4/main v1.14.0 for client-app / .lt4docs Bases.",
+  "do_next": "Human/root: persist Caddy wiki site (sudo bash leonardo-caddy/scripts/apply_wiki_site.sh), then sudo bash scripts/run_suite.sh. Next code: MCP write contract.",
   "blockers": [
-    "/etc/caddy/Caddyfile not spliced (routes live via admin API until root apply)"
+    "/etc/caddy/Caddyfile still needs root splice for wiki.leonardocentre.org"
   ],
   "last_log": "wiki/log/2026-11-30-federated-ingest-uat.json",
+  "deployed_image": "leonardo-wiki:0.1.0-leonardo.1",
+  "deployed_at": "2026-11-30T09:32:52Z",
+  "git_tip": "33ba8b532",
   "public_sample": "https://wiki.leonardocentre.org/share/wl5hqmslbg/p/public-sample-tNlLUfMhMH",
   "uat_hub": "https://wiki.leonardocentre.org/s/leonardo"
 }
