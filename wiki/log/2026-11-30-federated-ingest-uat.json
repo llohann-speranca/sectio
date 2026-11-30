@@ -1,0 +1,19 @@
+{
+  "id": "2026-11-30-federated-ingest-uat",
+  "date": "2026-11-30",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Federated wiki ingest into Docmost for UAT",
+  "summary": "Ingested all leonardo-*/wiki/**/*.md under hub federated-wiki-uat (20 repo hubs). Created ~264 leaf pages; wikilink rewrite handled Docmost-escaped [[ form: 1530 resolved, 134 unresolved. Browse Leonardo space. Upstream LT4 v1.14.0 notes added to roadmap.",
+  "paths": [
+    "deploy/ingest-federated-wiki.py",
+    "wiki/roadmap.md"
+  ],
+  "evidence": {
+    "root_page_id": "01a22bc2-3717-76cd-ac27-a36846aececf",
+    "pages_updated_links": 211,
+    "links_resolved": 1530,
+    "links_unresolved": 134,
+    "browse": "https://wiki.leonardocentre.org/s/leonardo"
+  }
+}

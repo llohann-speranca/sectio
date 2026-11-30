@@ -2,6 +2,16 @@
 
 Copied from the v1 build plan. Update in place as items ship.
 
+## Status (2026-11-30)
+
+- **Platform:** Docmost LT4 — decided [[docmost-lt4-sot-2026-11-30]] (BookStack = UX eval only). Cutover rule: [[wiki-cutover-and-public-welcome-2026-11-30]].
+- **R1 phase 1:** landed on `leonardo` (`5df0a6958`) — property filters in search UI / REST / MCP; options on definitions; public shares on. Still open: R1 phase 2 (saved queries / query view) and phase 3 (OR groups).
+- **Upstream LT4:** `lt4/main` is at **v1.14.0** (8 commits ahead of our merge base). New work is mostly **not** on our critical path:
+  - LT4-Docs **client** 0.2 → 0.3.2 (web-like editor, columns, math, tabs, offline databases).
+  - Android APK / installer; `client-latest` pre-release.
+  - `.lt4docs` export/import now includes **Bases** (properties, views, rows).
+  - No MCP / share / search / Leonardo-properties changes — merge is optional before cutover for offline Bases / `.lt4docs` parity; not required for UAT ingest.
+
 ## Roadmap (after v1)
 
 At the end of v1, this section is copied to `wiki/roadmap.md` in the repo. Each item lists its goal, data, server, UI, agent surface, tests, acceptance criteria and size (S is a few days, M about a week, L two weeks or more).
