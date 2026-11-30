@@ -1,0 +1,14 @@
+{
+  "id": "2026-11-30-data-lab-space",
+  "date": "2026-11-30",
+  "repo": "leonardo-wiki",
+  "hub": "leonardo-wiki",
+  "title": "Federated wiki lives in Data Lab space",
+  "summary": "Created Docmost space Data Lab (slug data-lab). Moved federated-wiki-uat tree from Leonardo → Data Lab and renamed root to federated-wiki. Ingest script now targets data-lab only (git markdown remains SoT). Labs do not each get spaces — Data Lab is the exception.",
+  "paths": ["deploy/ingest-federated-wiki.py"],
+  "evidence": {
+    "space_id": "01a22bec-6b60-7cdd-b797-26ae4aae48ba",
+    "root_page_id": "01a22bc2-3717-76cd-ac27-a36846aececf",
+    "browse": "https://wiki.leonardocentre.org/s/data-lab"
+  }
+}

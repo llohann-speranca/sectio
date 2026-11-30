@@ -3,16 +3,19 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml", "requests"]
 # ///
-"""Ingest all leonardo-*/wiki/**/*.md into Docmost (Leonardo space) for UAT.
+"""Ingest all leonardo-*/wiki/**/*.md into Docmost **Data Lab** space for UAT.
 
-READ-ONLY on federated source wikis. Creates:
+The federated git markdown remains SoT until cutover; this is a transformed copy.
+Data Lab is its own space (not a per-lab space pattern — only Data Lab gets one).
+
+READ-ONLY on federated source wikis. Creates under space slug `data-lab`:
   hub page per repo → section page per top-level folder → page per .md
 
 Frontmatter keys that match declared properties (kind/hub/repo/date/owner) are
 sent as markdown YAML so create applies them. Other FM is kept in a fence.
 [[wikilinks]] rewritten in a second pass to /p/{slugId} when resolvable.
 
-  uv run deploy/ingest-federated-wiki.py [--reset-repos]
+  uv run deploy/ingest-federated-wiki.py [--rewrite-only]
 """
 
 from __future__ import annotations
@@ -32,6 +35,9 @@ CODEBASE = Path("/home/leonardo.data/leonardo/codebase")
 CFG = Path("/home/leonardo.data/leonardo/config/leonardo-wiki")
 BASE = "http://127.0.0.1:3200"
 CORTEX = "leonardo-internal"
+SPACE_NAME = "Data Lab"
+SPACE_SLUG = "data-lab"
+ROOT_TITLE = "federated-wiki"
 DECLARED = {"kind", "hub", "repo", "date", "owner"}
 TYPE_TO_KIND = {
     "decision": "decision",
@@ -189,13 +195,23 @@ def emit_markdown(doc: Doc) -> str:
     return "\n".join(lines) + doc.body.lstrip("\n")
 
 
-def find_space(dm: Docmost) -> str:
+def ensure_space(dm: Docmost) -> tuple[str, str]:
+    """Return (space_id, slug) for Data Lab; create if missing."""
     data = dm.call("POST", "spaces", json={"query": ""})
     items = data if isinstance(data, list) else data.get("items") or []
     for s in items:
-        if s.get("slug") == "leonardo":
-            return s["id"]
-    raise SystemExit("Leonardo space not found")
+        if s.get("slug") == SPACE_SLUG or s.get("name") == SPACE_NAME:
+            return s["id"], s.get("slug") or SPACE_SLUG
+    created = dm.call(
+        "POST",
+        "spaces/create",
+        json={
+            "name": SPACE_NAME,
+            "slug": SPACE_SLUG,
+            "description": "Federated Leonardo wiki ingest (git markdown remains SoT until cutover).",
+        },
+    )
+    return created["id"], created.get("slug") or SPACE_SLUG
 
 
 def ensure_child(dm: Docmost, space_id: str, parent_id: str | None, title: str) -> dict:
@@ -238,19 +254,18 @@ def main() -> None:
     ap.add_argument(
         "--rewrite-only",
         action="store_true",
-        help="only rewrite [[wikilinks]] on an existing federated-wiki-uat tree",
+        help="only rewrite [[wikilinks]] on an existing federated-wiki tree in Data Lab",
     )
     args = ap.parse_args()
     dm = Docmost()
     if args.rewrite_only:
         rewrite_existing(dm)
         return
-    space_id = find_space(dm)
+    space_id, space_slug = ensure_space(dm)
     docs = load_docs()
-    print(f"loaded {len(docs)} markdown files from federated wikis")
+    print(f"loaded {len(docs)} markdown files → space {SPACE_NAME} ({space_slug})")
 
-    # Optional: leave existing leonardo-data-lake hub; create federated-uat root
-    root = ensure_child(dm, space_id, None, "federated-wiki-uat")
+    root = ensure_child(dm, space_id, None, ROOT_TITLE)
     root_id = root["id"]
     print(f"root hub {root_id}")
 
@@ -338,20 +353,26 @@ def main() -> None:
         "links_resolved": resolved,
         "links_unresolved": unresolved,
         "root_page_id": root_id,
-        "browse": "https://wiki.leonardocentre.org/s/leonardo",
+        "space": SPACE_SLUG,
+        "browse": f"https://wiki.leonardocentre.org/s/{SPACE_SLUG}",
     }
     print(json.dumps(report, indent=2))
     (CFG / "last-federated-ingest.json").write_text(json.dumps(report, indent=2))
 
 
 def rewrite_existing(dm: Docmost) -> None:
-    """Second-pass wikilink rewrite for an already-created federated-wiki-uat tree."""
-    space_id = find_space(dm)
+    """Second-pass wikilink rewrite for an already-created federated-wiki tree."""
+    space_id, space_slug = ensure_space(dm)
     roots = dm.call("POST", "pages/sidebar-pages", json={"spaceId": space_id})
     items = roots.get("items") or []
-    root = next((x for x in items if x.get("title") == "federated-wiki-uat"), None)
+    root = next(
+        (x for x in items if x.get("title") in (ROOT_TITLE, "federated-wiki-uat")),
+        None,
+    )
     if not root:
-        raise SystemExit("federated-wiki-uat hub not found — run a full ingest first")
+        raise SystemExit(
+            f"{ROOT_TITLE} hub not found in {SPACE_NAME} — run a full ingest first"
+        )
 
     # Collect all descendant page ids via recursive sidebar
     page_ids: list[str] = []
@@ -363,7 +384,7 @@ def rewrite_existing(dm: Docmost) -> None:
             walk(it["id"])
 
     walk(root["id"])
-    print(f"rewriting links on {len(page_ids)} pages under federated-wiki-uat")
+    print(f"rewriting links on {len(page_ids)} pages under {ROOT_TITLE}")
 
     # Build stem → (pageId, slugId) from ingest banners + filesystem stems
     {d.source: d for d in load_docs()}
@@ -440,7 +461,8 @@ def rewrite_existing(dm: Docmost) -> None:
         "links_resolved": resolved,
         "links_unresolved": unresolved,
         "root_page_id": root["id"],
-        "browse": "https://wiki.leonardocentre.org/s/leonardo",
+        "space": space_slug,
+        "browse": f"https://wiki.leonardocentre.org/s/{space_slug}",
     }
     print(json.dumps(report, indent=2))
     (CFG / "last-federated-ingest.json").write_text(json.dumps(report, indent=2))

@@ -1,16 +1,11 @@
 {
-  "updated": "2026-11-30T09:35:00Z",
+  "updated": "2026-11-30T10:10:00Z",
   "repo": "leonardo-wiki",
   "focus_hub": "leonardo-wiki",
   "day": "2026-11-30",
-  "do_next": "Human/root: persist Caddy wiki site (sudo bash leonardo-caddy/scripts/apply_wiki_site.sh), then sudo bash scripts/run_suite.sh. Next code: MCP write contract.",
-  "blockers": [
-    "/etc/caddy/Caddyfile still needs root splice for wiki.leonardocentre.org"
-  ],
-  "last_log": "wiki/log/2026-11-30-federated-ingest-uat.json",
-  "deployed_image": "leonardo-wiki:0.1.0-leonardo.1",
-  "deployed_at": "2026-11-30T09:32:52Z",
-  "git_tip": "33ba8b532",
-  "public_sample": "https://wiki.leonardocentre.org/share/wl5hqmslbg/p/public-sample-tNlLUfMhMH",
-  "uat_hub": "https://wiki.leonardocentre.org/s/leonardo"
+  "do_next": "Scope and implement MCP write contract (package 2): round-trip get_page, frontmatter on update, typed errors, bot user keys, pagination, stale-write + reason-lite.",
+  "blockers": [],
+  "last_log": "wiki/log/2026-11-30-data-lab-space.json",
+  "uat_hub": "https://wiki.leonardocentre.org/s/data-lab",
+  "public_sample": "https://wiki.leonardocentre.org/share/wl5hqmslbg/p/public-sample-tNlLUfMhMH"
 }
