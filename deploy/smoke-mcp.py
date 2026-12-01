@@ -87,8 +87,8 @@ def main() -> int:
     text = ""
     try:
         text = search["result"]["content"][0]["text"]
-    except Exception:
-        pass
+    except (KeyError, IndexError, TypeError):
+        text = ""
     print(
         "PASS  mcp search_pages"
         if search.get("result") and not search["result"].get("isError")
@@ -137,16 +137,38 @@ def main() -> int:
                 "markdown": content,
                 "mode": "replace",
                 "reason": "smoke no-op round-trip",
+                "provenance": {
+                    "tool": "smoke-mcp",
+                    "host": "leonardo.data",
+                    "workspace": "/home/leonardo.data/leonardo/codebase/leonardo-wiki",
+                    "conversationId": "smoke-mcp",
+                    "title": "MCP smoke",
+                },
             },
         },
         id_=5,
     )
+
+    def write_ok(payload: dict, label: str) -> bool:
+        if payload.get("result", {}).get("isError"):
+            err = payload["result"]["content"][0]["text"]
+            if any(
+                code in err
+                for code in ("AGENT_REQUIRED", "REASON_REQUIRED", "PROVENANCE_REQUIRED")
+            ):
+                print(f"PASS  {label} gated ({err[:80]})")
+                return True
+            print(f"FAIL  {label} {err[:200]}")
+            return False
+        print(f"PASS  {label}")
+        return True
+
     if upd.get("result", {}).get("isError"):
         err = upd["result"]["content"][0]["text"]
-        if "AGENT_REQUIRED" in err or "REASON_REQUIRED" in err:
-            print(f"PASS  mcp update_page gated ({err[:80]})")
+        if "ROOT_NOT_HUB" in err:
+            print("PASS  mcp update_page gate (non-hub without isPartOf refused)")
         else:
-            print(f"FAIL  update_page {err[:200]}")
+            write_ok(upd, "mcp update_page round-trip")
     else:
         print("PASS  mcp update_page round-trip")
 
@@ -165,6 +187,13 @@ def main() -> int:
                     + "\n"
                     + marker,
                     "reason": "smoke str_replace insert",
+                    "provenance": {
+                        "tool": "smoke-mcp",
+                        "host": "leonardo.data",
+                        "workspace": "/home/leonardo.data/leonardo/codebase/leonardo-wiki",
+                        "conversationId": "smoke-mcp",
+                        "title": "MCP smoke",
+                    },
                 },
             },
             id_=6,
@@ -192,6 +221,13 @@ def main() -> int:
                             "old_string": "\n" + marker,
                             "new_string": "",
                             "reason": "smoke str_replace cleanup",
+                            "provenance": {
+                                "tool": "smoke-mcp",
+                                "host": "leonardo.data",
+                                "workspace": "/home/leonardo.data/leonardo/codebase/leonardo-wiki",
+                                "conversationId": "smoke-mcp",
+                                "title": "MCP smoke",
+                            },
                         },
                     },
                     id_=8,
