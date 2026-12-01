@@ -20,6 +20,8 @@ type Props = {
   /** Current filters for this key (0–1 for single-choice keys). */
   value: PropertyFilter[];
   onChange: (nextForKey: PropertyFilter[]) => void;
+  /** Override options (virtual keys like kind, or Class labels). */
+  optionsOverride?: string[];
   children: ReactNode;
   width?: number;
   position?:
@@ -39,6 +41,7 @@ export function PropertyFilterMenu({
   label,
   value,
   onChange,
+  optionsOverride,
   children,
   width = 250,
   position = "bottom-start",
@@ -55,10 +58,11 @@ export function PropertyFilterMenu({
   });
   const def = (data?.items ?? []).find((d) => d.key === propertyKey);
   const options = useMemo(() => {
-    const opts = def?.options?.filter(Boolean) ?? [];
+    const opts =
+      optionsOverride?.filter(Boolean) ?? def?.options?.filter(Boolean) ?? [];
     const q = searchQuery.trim().toLowerCase();
     return q ? opts.filter((o) => o.toLowerCase().includes(q)) : opts;
-  }, [def, searchQuery]);
+  }, [def, searchQuery, optionsOverride]);
 
   const selected = value.find((f) => f.key === propertyKey && f.op === "eq");
   const selectedValue =

@@ -29,17 +29,17 @@ type Props = {
 };
 
 const TYPE_OPTIONS = [
-  "KnowledgeConcept",
-  "System",
-  "Person",
-  "Project",
-  "Task",
-  "Determination",
-  "Agreement",
   "Event",
-  "SourceDocument",
-  "Conflict",
-  "OrderedCollection",
+  "Decision",
+  "Person",
+  "Team",
+  "Task",
+  "Project",
+  "Programme",
+  "Service",
+  "Hub",
+  "Proposal",
+  "Reference",
 ].map((t) => ({ value: t, label: t }));
 
 export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
@@ -108,9 +108,9 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
           {t("Properties", { defaultValue: "Properties" })}
         </Text>
         <Group gap="xs">
-          {derivedKind && (
+          {(derivedKind === "decision" || derivedKind === "log") && (
             <Badge size="xs" variant="outline">
-              kind: {derivedKind}
+              {derivedKind === "decision" ? "Decision" : "Log"}
             </Badge>
           )}
           {saving && (
@@ -176,7 +176,7 @@ function PropertyRow({
     return (
       <Select
         size="xs"
-        label={def.label}
+        label="Class"
         data={TYPE_OPTIONS}
         value={value == null || value === "" ? null : String(value)}
         disabled={!editable}

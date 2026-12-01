@@ -5,6 +5,7 @@ title: Add mondayItem to the Sectio schema
 actualStartDate: 2026-12-01
 decidedOn: 2026-12-01
 owner: person:llohann
+supersededBy: decision:2026-12-01-leonardo-classes-v4
 sources:
   - path: leonardo-wiki/docs/leonardo/schema.yaml
   - chat · cursor · package-2 · 2026-12-01 · session 7a4cd7e9-495a-4b6c-9028-f291b095516a · title "Package 2 agent contract"

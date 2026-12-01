@@ -1,10 +1,13 @@
 import {
   cardinalityMax,
   cardinalityMin,
+  canonicalType,
   isKnownType,
   isMondayItemUrl,
   kindOf,
   ontologyDefinitionSeeds,
+  ownerRequired,
+  refKindOf,
 } from './ontology';
 import { loadSectioSchema, setSchemaCache } from './schema-loader';
 import { readFileSync, existsSync } from 'node:fs';
@@ -26,19 +29,68 @@ describe('ontology', () => {
     setSchemaCache(readFileSync(schemaFile(), 'utf8'));
   });
 
-  it('loads schema with mondayItem and known types', () => {
+  it('loads schema v4 classes and externalRefs', () => {
     const schema = loadSectioSchema(readFileSync(schemaFile(), 'utf8'));
-    expect(schema.version).toBeGreaterThanOrEqual(3);
-    expect(schema.types.map((t) => t.name)).toContain('SourceDocument');
-    expect(schema.relations.map((r) => r.key)).toContain('mondayItem');
+    expect(schema.version).toBe(4);
+    expect(schema.types.map((t) => t.name)).toEqual(
+      expect.arrayContaining([
+        'Hub',
+        'Team',
+        'Programme',
+        'Project',
+        'Service',
+        'Task',
+        'Reference',
+        'Proposal',
+        'Decision',
+        'Event',
+        'Person',
+      ]),
+    );
+    expect(schema.types.map((t) => t.name)).not.toContain('SourceDocument');
+    expect(schema.relations.map((r) => r.key)).toContain('externalRefs');
+    expect(schema.relations.map((r) => r.key)).not.toContain('mondayItem');
+    expect(schema.relations.map((r) => r.key)).not.toContain('sources');
+    expect(schema.legacyTypes.Determination).toBe('Decision');
   });
 
-  it('kindOf covers query_kinds', () => {
+  it('kindOf covers class kind, including retired names', () => {
+    expect(kindOf('Decision')).toBe('decision');
     expect(kindOf('Determination')).toBe('decision');
     expect(kindOf('Agreement')).toBe('decision');
     expect(kindOf('Event')).toBe('log');
+    expect(kindOf('Task')).toBe('log');
+    expect(kindOf('Reference')).toBe('page');
     expect(kindOf('KnowledgeConcept')).toBe('page');
     expect(kindOf('System')).toBe('page');
+    expect(canonicalType('System')).toBe('Service');
+    expect(ownerRequired('Task')).toBe(true);
+    expect(ownerRequired('Reference')).toBe(false);
+  });
+
+  it('derives externalRefs kind', () => {
+    expect(
+      refKindOf(
+        'https://leonardo-centre.monday.com/boards/1990090750/pulses/1991976138',
+      ),
+    ).toBe('monday');
+    expect(
+      refKindOf(
+        'https://github.com/lsperanca-imperial/leonardo-wiki/blob/leonardo/.cursor/skills/x/SKILL.md',
+      ),
+    ).toBe('github-skill');
+    expect(refKindOf('https://github.com/lsperanca-imperial/leonardo-wiki')).toBe(
+      'github-repo',
+    );
+    expect(
+      refKindOf('box · imperialcollegelondon · 1 · Leonardo Data/x · v1 · 2026-12-01'),
+    ).toBe('box');
+    expect(
+      refKindOf(
+        'chat · cursor · package-3 · 2026-12-01 · session abc · title "Package 3"',
+      ),
+    ).toBe('chat');
+    expect(refKindOf('https://example.com/x')).toBe('other');
   });
 
   it('isKnownType rejects unknowns', () => {
@@ -67,13 +119,19 @@ describe('ontology', () => {
     const seeds = ontologyDefinitionSeeds();
     const keys = seeds.map((s) => s.key);
     expect(keys).toContain('isPartOf');
-    expect(keys).toContain('mondayItem');
+    expect(keys).toContain('externalRefs');
+    expect(keys).not.toContain('mondayItem');
+    expect(keys).not.toContain('sources');
     expect(keys).not.toContain('hub');
     expect(keys).not.toContain('repo');
     const owner = seeds.find((s) => s.key === 'owner');
     expect(owner?.type).toBe('ref');
-    const monday = seeds.find((s) => s.key === 'mondayItem');
-    expect(monday?.type).toBe('url[]');
+    expect(owner?.label).toBe('Owner');
+    const refs = seeds.find((s) => s.key === 'externalRefs');
+    expect(refs?.type).toBe('text[]');
+    expect(refs?.label).toBe('External references');
+    const klass = seeds.find((s) => s.key === 'type');
+    expect(klass?.label).toBe('Class');
   });
 
   it('picks up a relation added to a fixture schema without code changes', () => {

@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-01-package-3-human-classes",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Package 3: schema v4 human classes, externalRefs, owner/verification/provenance, isPartOf tree, subject-first re-ingest dry-run + live prop remap",
+  "details": [
+    "Schema v4: 11 classes (Hub Team Programme Project Service Task Reference Proposal Decision Event Person); externalRefs replaces mondayItem/sources; Decision page wiki/decisions/2026-12-01-leonardo-classes-v4.md",
+    "Writer gates: Task monday+owner, Decision Event or ref, ROOT_NOT_HUB, OWNER_NOT_PERSON; legacy class rewrite; fold mondayItem→externalRefs",
+    "MCP: get_tree, get_history, verify_page; provenance required on agent writes; glossary instructions",
+    "UI: Class filter + kind virtual filter; badge Decision/Log only; Type labelled Class",
+    "Re-ingest A–D: 271 subjects → 221 targets; tree-proposal + organization.yaml (4 provisional roots); apply dry-run; SQL remapped live types (Hub 74 / Reference 60 / Decision 21); soft-deleted Source/System",
+    "Ideas filed: organization tree, top hubs vs Box, skills wiki SoT, conversation export",
+    "Monday leaf 2927082629 under 2925450050"
+  ],
+  "paths": [
+    "docs/leonardo/schema.yaml",
+    "wiki/plans/2026-12-01-package-3-human-classes.md",
+    "wiki/decisions/2026-12-01-leonardo-classes-v4.md",
+    "deploy/reingest/",
+    "deploy/organization.yaml",
+    "deploy/VERSION"
+  ],
+  "evidence": {
+    "image": "leonardo-wiki:0.1.0-leonardo.10",
+    "tests": "ontology + glossary + gates + envelope green",
+    "subjects": 271,
+    "targets": 221,
+    "monday_leaf": "2927082629"
+  }
+}

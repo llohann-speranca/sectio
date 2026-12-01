@@ -1,0 +1,5 @@
+subjects.jsonl
+targets.jsonl
+apply-manifest.jsonl
+__pycache__/
+manifest.jsonl

@@ -58,6 +58,7 @@ import { getPageTitle } from '../../common/helpers';
 import { ApiKeyScope } from '../../common/decorators/api-key-scope.decorator';
 import { HubGateService } from '../../leonardo/hub/hub-gate.service';
 import { PropertyService } from '../../leonardo/properties/property.service';
+import { TreeSyncService } from '../../leonardo/tree/tree-sync.service';
 import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
 
 @UseGuards(JwtAuthGuard)
@@ -74,6 +75,7 @@ export class PageController {
     private readonly labelService: LabelService,
     private readonly hubGate: HubGateService,
     private readonly properties: PropertyService,
+    private readonly treeSync: TreeSyncService,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
   ) {}
 
@@ -373,15 +375,16 @@ export class PageController {
       user,
     );
 
-    if (updatePageDto.reason?.trim()) {
+    if (updatePageDto.reason?.trim() || updatePageDto.provenance) {
       const withContent = await this.pageRepo.findById(page.id, {
         includeContent: true,
       });
       if (withContent) {
         await this.pageHistoryRepo.saveHistory(withContent, {
           contributorIds: [user.id],
-          reason: updatePageDto.reason.trim(),
+          reason: updatePageDto.reason?.trim(),
           reasonAuthorId: user.id,
+          provenance: updatePageDto.provenance ?? undefined,
         });
       }
     }
@@ -869,7 +872,17 @@ export class PageController {
       await this.pageAccessService.validateCanEdit(targetParent, user);
     }
 
-    return this.pageService.movePage(dto, movedPage);
+    const result = await this.pageService.movePage(dto, movedPage);
+    try {
+      await this.treeSync.setIsPartOfFromParent(
+        movedPage.id,
+        dto.parentPageId ?? null,
+      );
+    } catch (err) {
+      // Surface Leonardo typed errors from tree sync.
+      throw err;
+    }
+    return result;
   }
 
   @ApiKeyScope('read')

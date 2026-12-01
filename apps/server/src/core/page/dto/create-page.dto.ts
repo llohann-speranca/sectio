@@ -48,4 +48,14 @@ export class CreatePageDto {
   @IsOptional()
   @IsString()
   reason?: string;
+
+  /** Per-write provenance. Stored on page_history when reason is also set. */
+  @IsOptional()
+  provenance?: {
+    tool?: string;
+    host?: string;
+    workspace?: string;
+    conversationId?: string;
+    title?: string;
+  };
 }

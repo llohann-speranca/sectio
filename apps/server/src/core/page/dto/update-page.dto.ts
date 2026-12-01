@@ -47,4 +47,14 @@ export class UpdatePageDto extends PartialType(CreatePageDto) {
   @IsString()
   @MaxLength(200)
   reason?: string;
+
+  /** Per-write provenance (tool/host/workspace/conversationId). Stored on page_history. */
+  @IsOptional()
+  provenance?: {
+    tool?: string;
+    host?: string;
+    workspace?: string;
+    conversationId?: string;
+    title?: string;
+  };
 }

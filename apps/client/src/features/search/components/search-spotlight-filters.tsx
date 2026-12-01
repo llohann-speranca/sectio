@@ -176,6 +176,10 @@ export function SearchSpotlightFilters({
   const kindEq = kindFilters.find((f) => f.op === "eq");
   const kindLabel =
     kindEq && "value" in kindEq ? String(kindEq.value) : null;
+  const classFilters = propertyFilters.filter((f) => f.key === "type");
+  const classEq = classFilters.find((f) => f.op === "eq");
+  const classLabel =
+    classEq && "value" in classEq ? String(classEq.value) : null;
 
   const onDemandFilters = [
     { key: "creator", label: t("Created by"), icon: IconUser, available: true },
@@ -183,6 +187,12 @@ export function SearchSpotlightFilters({
       key: "labels",
       label: t("Labels"),
       icon: IconTag,
+      available: contentType !== "attachment",
+    },
+    {
+      key: "class",
+      label: t("Class", { defaultValue: "Class" }),
+      icon: IconListDetails,
       available: contentType !== "attachment",
     },
     {
@@ -204,6 +214,7 @@ export function SearchSpotlightFilters({
     if (key === "creator") return !!selectedCreatorId;
     if (key === "labels")
       return contentType !== "attachment" && selectedLabelIds.length > 0;
+    if (key === "class") return classFilters.length > 0;
     if (key === "kind") return kindFilters.length > 0;
     if (key === "verification") return !!verification;
     return false;
@@ -212,6 +223,13 @@ export function SearchSpotlightFilters({
   const setKindFilters = (next: PropertyFilter[]) => {
     setPropertyFilters((prev) => [
       ...prev.filter((f) => f.key !== "kind"),
+      ...next,
+    ]);
+  };
+
+  const setClassFilters = (next: PropertyFilter[]) => {
+    setPropertyFilters((prev) => [
+      ...prev.filter((f) => f.key !== "type"),
       ...next,
     ]);
   };
@@ -425,6 +443,52 @@ export function SearchSpotlightFilters({
           );
         }
 
+        if (filterKey === "class") {
+          return (
+            <PropertyFilterMenu
+              key="class"
+              propertyKey="type"
+              label={t("Class", { defaultValue: "Class" })}
+              value={classFilters}
+              onChange={setClassFilters}
+              optionsOverride={[
+                "Event",
+                "Decision",
+                "Person",
+                "Team",
+                "Task",
+                "Project",
+                "Programme",
+                "Service",
+                "Hub",
+                "Proposal",
+                "Reference",
+              ]}
+              position="bottom-start"
+              width={250}
+              zIndex={getDefaultZIndex("max")}
+              opened={openedFilter === "class"}
+              onOpenChange={(opened) =>
+                setOpenedFilter(opened ? "class" : null)
+              }
+            >
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                rightSection={<IconChevronDown size={14} />}
+                leftSection={<IconListDetails size={16} />}
+                className={classes.filterButton}
+                fw={500}
+              >
+                {classLabel
+                  ? `${t("Class", { defaultValue: "Class" })}: ${classLabel}`
+                  : t("Class", { defaultValue: "Class" })}
+              </Button>
+            </PropertyFilterMenu>
+          );
+        }
+
         if (filterKey === "kind") {
           return (
             <PropertyFilterMenu
@@ -433,6 +497,7 @@ export function SearchSpotlightFilters({
               label={t("Kind", { defaultValue: "Kind" })}
               value={kindFilters}
               onChange={setKindFilters}
+              optionsOverride={["page", "decision", "log"]}
               position="bottom-start"
               width={250}
               zIndex={getDefaultZIndex("max")}

@@ -7,6 +7,7 @@ import { ModuleRef } from '@nestjs/core';
 import { PageController } from '../../core/page/page.controller';
 import { PropertyService } from '../properties/property.service';
 import { PageWriteService } from '../page-write/page-write.service';
+import { TreeSyncService } from '../tree/tree-sync.service';
 import { buildPageEnvelope } from './page-envelope';
 import { errorFromUnknown, successText } from './tool-result';
 import {
@@ -15,6 +16,9 @@ import {
 } from '../errors';
 import { EnvironmentService } from '../../integrations/environment/environment.service';
 import { AgentService } from '../agents/agent.service';
+import { InjectKysely } from 'nestjs-kysely';
+import { KyselyDB } from '@docmost/db/types/kysely.types';
+import { ONTOLOGY_GLOSSARY_ID } from '../ontology/ontology';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -23,6 +27,14 @@ export type LeonardoMcpCaller = {
 };
 
 const MAX_MARKDOWN = 200_000;
+
+const provenanceSchema = z.object({
+  tool: z.string().min(1).max(64),
+  host: z.string().min(1).max(200),
+  workspace: z.string().min(1).max(500),
+  conversationId: z.string().min(1).max(200),
+  title: z.string().max(200).optional(),
+});
 
 @Injectable()
 export class LeonardoMcpTools {
@@ -34,6 +46,8 @@ export class LeonardoMcpTools {
     private readonly pageWrite: PageWriteService,
     private readonly environment: EnvironmentService,
     private readonly agents: AgentService,
+    private readonly treeSync: TreeSyncService,
+    @InjectKysely() private readonly db: KyselyDB,
   ) {}
 
   private ensurePages() {
@@ -52,7 +66,8 @@ export class LeonardoMcpTools {
       {
         title: 'Read page',
         description:
-          'Returns editable markdown (YAML frontmatter + body) and a separate JSON envelope with pageId/url/updatedAt/sha/canEdit/properties. Never put envelope fields into update_page.',
+          'Returns editable markdown (YAML frontmatter + body) and a separate JSON envelope with pageId/url/updatedAt/sha/canEdit/properties/kind. Never put envelope fields into update_page. Ontology: ' +
+          ONTOLOGY_GLOSSARY_ID,
         inputSchema: z.object({
           pageId: z.string().min(1).max(64),
         }),
@@ -95,6 +110,66 @@ export class LeonardoMcpTools {
       },
     );
 
+    server.registerTool(
+      'get_tree',
+      {
+        title: 'Space outline',
+        description:
+          'Returns the page tree for a space (Docmost parent = isPartOf). Depth defaults to 3.',
+        inputSchema: z.object({
+          spaceId: z.string().uuid(),
+          depth: z.number().int().min(0).max(12).optional(),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async ({ spaceId, depth }) => {
+        try {
+          const tree = await this.treeSync.getTree(
+            workspace.id,
+            spaceId,
+            depth ?? 3,
+          );
+          return successText(JSON.stringify(tree, null, 2), { tree });
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
+    server.registerTool(
+      'get_history',
+      {
+        title: 'Page write history',
+        description:
+          'Lists recent page_history rows with reason and provenance (conversations that touched the page).',
+        inputSchema: z.object({
+          pageId: z.string().min(1).max(64),
+          limit: z.number().int().min(1).max(100).optional(),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async ({ pageId, limit }) => {
+        try {
+          const rows = await this.db
+            .selectFrom('pageHistory')
+            .select([
+              'id',
+              'createdAt',
+              'reason',
+              'provenance',
+              'lastUpdatedById',
+            ])
+            .where('pageId', '=', pageId)
+            .orderBy('createdAt', 'desc')
+            .limit(limit ?? 20)
+            .execute();
+          return successText(JSON.stringify(rows, null, 2), { items: rows });
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
     if (!caller.canWrite) return;
 
     server.registerTool(
@@ -102,7 +177,7 @@ export class LeonardoMcpTools {
       {
         title: 'Update page',
         description:
-          'Changes title and/or markdown. Modes: append, prepend, replace, str_replace. Frontmatter in markdown is applied to properties. Agents must pass reason. Optional expectedSha for stale-write checks.',
+          'Changes title and/or markdown. Modes: append, prepend, replace, str_replace. Frontmatter in markdown is applied to properties. Agents must pass reason and provenance.',
         inputSchema: z.object({
           pageId: z.string().min(1).max(64),
           title: z.string().min(1).max(500).optional(),
@@ -113,6 +188,7 @@ export class LeonardoMcpTools {
           old_string: z.string().optional(),
           new_string: z.string().optional(),
           reason: z.string().min(1).max(200).optional(),
+          provenance: provenanceSchema.optional(),
           expectedSha: z.string().optional(),
           determination: z.string().optional(),
         }),
@@ -120,7 +196,7 @@ export class LeonardoMcpTools {
       },
       async (args) => {
         try {
-          await this.assertAgentWrite(caller, args.reason);
+          await this.assertAgentWrite(caller, args.reason, args.provenance);
           const existing: any = await this.pages.getPage(
             { pageId: args.pageId, format: 'markdown' } as any,
             user,
@@ -227,6 +303,7 @@ export class LeonardoMcpTools {
                   }
                 : {}),
               ...(args.reason ? { reason: args.reason } : {}),
+              ...(args.provenance ? { provenance: args.provenance } : {}),
             } as any,
             user,
           );
@@ -237,6 +314,7 @@ export class LeonardoMcpTools {
               pageId: existing.id,
               determination: args.determination,
               reason: args.reason,
+              provenance: args.provenance,
             },
           );
         } catch (err) {
@@ -250,7 +328,7 @@ export class LeonardoMcpTools {
       {
         title: 'Create page',
         description:
-          'Creates a page. Markdown frontmatter is applied to properties. Agents must pass reason. Creating a hub requires requested_by and request.',
+          'Creates a page. Markdown frontmatter is applied to properties. Agents must pass reason and provenance. Creating a hub requires requested_by and request. Only Hub may omit isPartOf.',
         inputSchema: z.object({
           spaceId: z.string().uuid(),
           title: z.string().min(1).max(500),
@@ -259,14 +337,16 @@ export class LeonardoMcpTools {
           requested_by: z.string().min(1).max(320).optional(),
           request: z.string().min(1).max(2000).optional(),
           reason: z.string().min(1).max(200).optional(),
+          provenance: provenanceSchema.optional(),
           determination: z.string().optional(),
         }),
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
       async (args) => {
         try {
-          await this.assertAgentWrite(caller, args.reason);
+          await this.assertAgentWrite(caller, args.reason, args.provenance);
           let content = args.markdown;
+          let parentPageId = args.parentPageId;
           if (content) {
             const prepared = await this.pageWrite.prepareMarkdownWrite(
               user,
@@ -274,22 +354,37 @@ export class LeonardoMcpTools {
               content,
               { merge: false, requireSources: false, checkIsPartOfChain: false },
             );
-            content = prepared.body;
             // Properties applied after create via page controller path when content has FM —
             // pass original markdown so create() can strip + set.
             content = args.markdown;
+            if (!parentPageId && prepared.properties) {
+              parentPageId =
+                (await this.treeSync.resolveParentPageId(
+                  workspace.id,
+                  args.spaceId,
+                  String(prepared.properties.type ?? 'Reference'),
+                  prepared.properties.isPartOf,
+                  {
+                    pageSectioId:
+                      typeof prepared.properties.id === 'string'
+                        ? prepared.properties.id
+                        : undefined,
+                  },
+                )) ?? undefined;
+            }
           }
           const page: any = await this.pages.create(
             {
               spaceId: args.spaceId,
               title: args.title,
-              parentPageId: args.parentPageId,
+              parentPageId,
               requestedBy: args.requested_by,
               request: args.request,
               ...(content !== undefined
                 ? { content, format: 'markdown' }
                 : {}),
               ...(args.reason ? { reason: args.reason } : {}),
+              ...(args.provenance ? { provenance: args.provenance } : {}),
             } as any,
             user,
             workspace,
@@ -304,6 +399,7 @@ export class LeonardoMcpTools {
               pageId: page.id,
               determination: args.determination,
               reason: args.reason,
+              provenance: args.provenance,
             },
           );
         } catch (err) {
@@ -317,19 +413,20 @@ export class LeonardoMcpTools {
       {
         title: 'Set page properties',
         description:
-          'Sets structured frontmatter properties. Keys must be declared. Agents must pass reason. Optional expectedSha.',
+          'Sets structured frontmatter properties. Keys must be declared. Agents must pass reason and provenance. Optional expectedSha.',
         inputSchema: z.object({
           pageId: z.string().min(1).max(64),
           properties: z.record(z.string(), z.unknown()),
           merge: z.boolean().optional(),
           reason: z.string().min(1).max(200).optional(),
+          provenance: provenanceSchema.optional(),
           expectedSha: z.string().optional(),
         }),
         annotations: { readOnlyHint: false, destructiveHint: false },
       },
-      async ({ pageId, properties, merge, reason, expectedSha }) => {
+      async ({ pageId, properties, merge, reason, provenance, expectedSha }) => {
         try {
-          await this.assertAgentWrite(caller, reason);
+          await this.assertAgentWrite(caller, reason, provenance);
           if (expectedSha) {
             const existing: any = await this.pages.getPage(
               { pageId, format: 'markdown' } as any,
@@ -369,7 +466,100 @@ export class LeonardoMcpTools {
           return successText(JSON.stringify(result, null, 2), {
             ...result,
             reason,
+            provenance,
           });
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
+    server.registerTool(
+      'verify_page',
+      {
+        title: 'Verify page',
+        description:
+          'Marks a page verified. Agents must name method (what was checked) and optionally a check skill URL. Requires reason and provenance.',
+        inputSchema: z.object({
+          pageId: z.string().min(1).max(64),
+          method: z.string().min(1).max(500),
+          check: z.string().max(1000).optional(),
+          reason: z.string().min(1).max(200).optional(),
+          provenance: provenanceSchema.optional(),
+        }),
+        annotations: { readOnlyHint: false, destructiveHint: false },
+      },
+      async (args) => {
+        try {
+          await this.assertAgentWrite(caller, args.reason, args.provenance);
+          if (!args.method?.trim()) {
+            throw leonardoBadRequest(
+              LeonardoErrorCode.VERIFY_METHOD_REQUIRED,
+              'Agent verification requires method (what was checked)',
+              { glossary: ONTOLOGY_GLOSSARY_ID },
+            );
+          }
+          const page = await this.db
+            .selectFrom('pages')
+            .select(['id', 'spaceId', 'workspaceId'])
+            .where('id', '=', args.pageId)
+            .where('deletedAt', 'is', null)
+            .executeTakeFirst();
+          if (!page) {
+            throw leonardoBadRequest('NOT_FOUND', 'Page not found');
+          }
+          const now = new Date();
+          const expires = new Date(now);
+          expires.setDate(expires.getDate() + 90);
+          const existing = await this.db
+            .selectFrom('pageVerifications')
+            .select(['id'])
+            .where('pageId', '=', page.id)
+            .executeTakeFirst();
+          const data = {
+            method: args.method,
+            check: args.check ?? null,
+            agent: true,
+            reason: args.reason ?? null,
+            provenance: args.provenance ?? null,
+          };
+          if (existing) {
+            await this.db
+              .updateTable('pageVerifications')
+              .set({
+                type: 'expiring',
+                verifiedAt: now,
+                verifiedById: user.id,
+                expiresAt: expires,
+                invalidatedAt: null,
+                invalidatedById: null,
+                data: data as any,
+                updatedAt: now,
+              } as any)
+              .where('id', '=', existing.id)
+              .execute();
+          } else {
+            await this.db
+              .insertInto('pageVerifications')
+              .values({
+                pageId: page.id,
+                workspaceId: page.workspaceId,
+                spaceId: page.spaceId,
+                type: 'expiring',
+                periodAmount: 90,
+                periodUnit: 'day',
+                verifiedAt: now,
+                verifiedById: user.id,
+                expiresAt: expires,
+                creatorId: user.id,
+                data: data as any,
+              } as any)
+              .execute();
+          }
+          return successText(
+            `Verified page ${args.pageId} (${args.method}).`,
+            { pageId: args.pageId, method: args.method, verifiedAt: now },
+          );
         } catch (err) {
           return errorFromUnknown(err);
         }
@@ -377,7 +567,11 @@ export class LeonardoMcpTools {
     );
   }
 
-  private async assertAgentWrite(caller: LeonardoMcpCaller, reason?: string) {
+  private async assertAgentWrite(
+    caller: LeonardoMcpCaller,
+    reason?: string,
+    provenance?: z.infer<typeof provenanceSchema>,
+  ) {
     const requireAgent = this.agents.writesRequireAgent(caller.workspace);
     const isAgent = await this.agents.isAgentUserId(caller.user.id);
     if (requireAgent && !isAgent) {
@@ -394,6 +588,13 @@ export class LeonardoMcpTools {
       throw leonardoBadRequest(
         LeonardoErrorCode.REASON_REQUIRED,
         'Agent writes require a reason',
+      );
+    }
+    if (isAgent && !provenance?.conversationId) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.PROVENANCE_REQUIRED,
+        'Agent writes require provenance {tool, host, workspace, conversationId}',
+        { glossary: ONTOLOGY_GLOSSARY_ID },
       );
     }
   }

@@ -1,0 +1,96 @@
+# Leonardo Data Lab organization (Package 3, human gate).
+# `roots` are the provisional Data Lab roots accepted from the plan.
+# `overrides` stay EMPTY until a human reviews deploy/reingest/out/tree-proposal.md:
+#   parents: {<target id or key>: <parent id>}   classes: {<key>: <Class>}
+#   merges:  {<key>: <into key>}                  drops:   [<key>, ...]
+# Reruns of targets.py / hierarchy.py read this file, so accepted choices are
+# deterministic. Set inferred_parents_accepted: true after review (apply.py gates on it).
+version: 2
+status: provisional
+accepted_from: wiki/plans/2026-12-01-package-3-human-classes.md §4 (roots only)
+space: data-lab
+default_owner: person:llohann
+inferred_parents_accepted: false
+roots:
+- id: hub:data-delivery
+  title: Data Delivery
+  absorbs:
+  - data-delivery
+  what_goes_here: 'Getting Leonardo datasets and shared data to the people who need them: LC ingest
+    runs (dataset release), data requests and sharing, EDA deliveries, CEO letters, KPI extraction,
+    IRP, and the labs whose outputs consume them.'
+  what_does_not: Dataset product code (Data Development), the pipeline framework (AI Automation),
+    and the serving infrastructure (Platforms and infrastructure).
+  repos:
+  - leonardo-eda
+  - leonardo-data-lake
+  - leonardo-ceo-letters
+  - leonardo-ceo-letters-2025
+  - leonardo-kpi-extraction
+  - leonardo-IRP2025
+  - leonardo-qualtrix
+  - leonardo-social-impact
+  - leonardo-systems-lab
+  skills:
+  - hub-dataset-release
+  - hub-data-requests
+  - hub-data-sharing
+- id: hub:data-development
+  title: Data Development
+  absorbs:
+  - development
+  what_goes_here: 'Product code for the LC dataset: consolidation, company matching, the core library,
+    the relational database and Megazord ingest.'
+  what_does_not: Running a dataset release or delivering data (Data Delivery), and serving platforms
+    (Platforms and infrastructure).
+  repos:
+  - leonardo-core
+  - leonardo-company-matching
+  - leonardo-davinci-consolidation
+  - leonardo-post-crawler-processing
+  - leonardo-dynamic-maturity
+  - rivellino-gpu
+  - leo_pdf_parser
+  skills:
+  - hub-lc-consolidation
+  - hub-company-matching
+  - hub-megazord
+- id: hub:ai-automation
+  title: AI Automation
+  absorbs:
+  - ai-automation
+  what_goes_here: The auditable pipeline framework (leonardo-nodes), the wiki, and the agents that
+    work on them.
+  what_does_not: The datasets those pipelines produce (Data Delivery / Data Development) and the hosts
+    they run on (Platforms and infrastructure).
+  repos:
+  - leonardo-nodes
+  - leonardo-wiki
+  skills:
+  - hub-ai-automation
+  - hub-leonardo-nodes
+- id: hub:platforms-and-infrastructure
+  title: Platforms and infrastructure
+  absorbs: []
+  what_goes_here: 'What serves people and agents on an ongoing basis: the dashboards, Retriever, annotation
+    platform, Caddy front door, embeddings / LLM deployment, auth and the hosts.'
+  what_does_not: Dataset code (Data Development), data deliveries (Data Delivery) and the pipeline
+    framework (AI Automation).
+  repos:
+  - leonardo-visualizations
+  - leonardo-visualization-v1
+  - leonardo-dashboard-backend
+  - leonardo-dashboard-backend-fastapi
+  - leonardo-caddy
+  - leonardo-llm-deployment
+  - leonardo-annotation-platform
+  - leonardo-golden-retriever
+  - leonardo-golden-retriever-taipy
+  skills:
+  - hub-data-platforms
+  - hub-caddy
+overrides:
+  parents: {}
+  classes: {}
+  merges: {}
+  drops: []

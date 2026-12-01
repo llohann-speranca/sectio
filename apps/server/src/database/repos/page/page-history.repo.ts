@@ -69,6 +69,7 @@ export class PageHistoryRepo {
       trx?: KyselyTransaction;
       reason?: string;
       reasonAuthorId?: string;
+      provenance?: Record<string, unknown> | null;
     },
   ): Promise<PageHistory> {
     return this.insertPageHistory(
@@ -89,6 +90,9 @@ export class PageHistoryRepo {
               reasonAuthorId: opts.reasonAuthorId,
               reasonSetAt: new Date(),
             }
+          : {}),
+        ...(opts?.provenance
+          ? { provenance: opts.provenance as any }
           : {}),
       } as any,
       opts?.trx,

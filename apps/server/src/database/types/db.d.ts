@@ -353,6 +353,7 @@ export interface PageHistory {
   id: Generated<string>;
   lastUpdatedById: string | null;
   pageId: string;
+  provenance: Json | null;
   reason: string | null;
   reasonAuthorId: string | null;
   reasonSetAt: Timestamp | null;

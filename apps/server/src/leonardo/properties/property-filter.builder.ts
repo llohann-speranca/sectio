@@ -5,8 +5,12 @@ import {
 } from '../errors';
 import { PropertyDefinition, PropertyType } from './property.types';
 import { PropertyFilter } from './property-filter.types';
+import { loadSectioSchema } from '../ontology/schema-loader';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Virtual filter keys — derived, never stored on the page. */
+const VIRTUAL_KEYS = new Set(['kind', 'refKind']);
 
 /**
  * Validate filters against workspace property definitions and return
@@ -21,6 +25,10 @@ export function buildPropertyFilterExpressions(
   const out: Expression<SqlBool>[] = [];
 
   for (const filter of filters) {
+    if (VIRTUAL_KEYS.has(filter.key)) {
+      out.push(buildVirtual(filter));
+      continue;
+    }
     const def = declared.get(filter.key);
     if (!def) {
       throw leonardoBadRequest(
@@ -35,6 +43,76 @@ export function buildPropertyFilterExpressions(
     out.push(buildOne(filter, def));
   }
   return out;
+}
+
+function filterValue(filter: PropertyFilter): unknown {
+  return 'value' in filter ? filter.value : undefined;
+}
+
+function buildVirtual(filter: PropertyFilter): Expression<SqlBool> {
+  if (filter.key === 'kind') {
+    const schema = loadSectioSchema();
+    const wanted = String(filterValue(filter) ?? '');
+    let types: string[] = [];
+    if (wanted === 'decision') types = [...schema.queryKinds.decision];
+    else if (wanted === 'log') types = [...schema.queryKinds.log];
+    else if (wanted === 'page') {
+      types = schema.types
+        .filter((t) => (t.kind ?? 'page') === 'page')
+        .map((t) => t.name);
+    } else {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.INVALID_FILTER_VALUE,
+        'kind filter must be page, decision, or log',
+        { value: wanted },
+      );
+    }
+    if (filter.op === 'eq' || filter.op === 'in') {
+      return sql<SqlBool>`pages.properties->>'type' = ANY(${types}::text[])`;
+    }
+    throw leonardoBadRequest(
+      LeonardoErrorCode.FILTER_TYPE_MISMATCH,
+      `Operator "${filter.op}" is not valid for virtual key "kind"`,
+      { op: filter.op },
+    );
+  }
+  if (filter.key === 'refKind') {
+    const wanted = String(filterValue(filter) ?? '');
+    // Derived from externalRefs entries. Approximate with URL / form prefixes.
+    const patterns: Record<string, string> = {
+      monday: 'monday.com/boards/',
+      'github-repo': 'github.com/',
+      'github-skill': 'SKILL.md',
+      box: 'box · ',
+      chat: 'chat · ',
+    };
+    const needle = patterns[wanted];
+    if (!needle && wanted !== 'other') {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.INVALID_FILTER_VALUE,
+        'refKind must be monday, github-repo, github-skill, box, chat, or other',
+        { value: wanted },
+      );
+    }
+    if (wanted === 'other') {
+      return sql<SqlBool>`EXISTS (
+        SELECT 1 FROM jsonb_array_elements_text(COALESCE(pages.properties->'externalRefs', '[]'::jsonb)) AS elem(v)
+        WHERE elem.v NOT ILIKE '%monday.com/boards/%'
+          AND elem.v NOT ILIKE '%github.com/%'
+          AND elem.v NOT ILIKE 'box · %'
+          AND elem.v NOT ILIKE 'chat · %'
+      )`;
+    }
+    return sql<SqlBool>`EXISTS (
+      SELECT 1 FROM jsonb_array_elements_text(COALESCE(pages.properties->'externalRefs', '[]'::jsonb)) AS elem(v)
+      WHERE elem.v ILIKE ${'%' + needle + '%'}
+    )`;
+  }
+  throw leonardoBadRequest(
+    LeonardoErrorCode.UNDECLARED_KEY,
+    `Unknown virtual filter key "${filter.key}"`,
+    { key: filter.key },
+  );
 }
 
 function buildOne(

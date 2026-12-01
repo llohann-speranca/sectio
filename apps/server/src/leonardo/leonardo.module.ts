@@ -6,8 +6,10 @@ import { PropertyController } from './properties/property.controller';
 import { PropertyService } from './properties/property.service';
 import { HubGateService } from './hub/hub-gate.service';
 import { DeclareOntologyService } from './ontology/declare-ontology.service';
+import { GlossaryService } from './ontology/glossary.service';
 import { RefResolverService } from './properties/ref-resolver.service';
 import { PageWriteService } from './page-write/page-write.service';
+import { TreeSyncService } from './tree/tree-sync.service';
 import { LeonardoMcpTools } from './mcp/leonardo-mcp-tools';
 import { AgentService } from './agents/agent.service';
 import { AgentController } from './agents/agent.controller';
@@ -19,8 +21,10 @@ import { AgentController } from './agents/agent.controller';
     PropertyService,
     HubGateService,
     DeclareOntologyService,
+    GlossaryService,
     RefResolverService,
     PageWriteService,
+    TreeSyncService,
     LeonardoMcpTools,
     AgentService,
   ],
@@ -29,8 +33,10 @@ import { AgentController } from './agents/agent.controller';
     HubGateService,
     RefResolverService,
     PageWriteService,
+    TreeSyncService,
     LeonardoMcpTools,
     AgentService,
+    GlossaryService,
   ],
 })
 export class LeonardoModule {}

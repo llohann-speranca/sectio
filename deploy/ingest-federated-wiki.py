@@ -298,6 +298,11 @@ def ensure_child(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rewrite-only", action="store_true")
+    ap.add_argument(
+        "--no-folders",
+        action="store_true",
+        help="Do not create folder scaffolds or System repo pages; parent follows isPartOf",
+    )
     args = ap.parse_args()
     dm = Docmost()
     if args.rewrite_only:
@@ -312,42 +317,48 @@ def main() -> None:
         f"loaded {len(docs)} md ({len(active)} active, {len(skipped)} skipped) → {SPACE_NAME}"
     )
 
-    # Codebase hub (top hub — human-gated create)
-    hub_md = (
-        "---\n"
-        f"id: {CODEBASE_HUB_ID}\n"
-        "type: KnowledgeConcept\n"
-        f"title: {CODEBASE_HUB_TITLE}\n"
-        "sources:\n"
-        "  - leonardo-wiki/deploy/ingest-federated-wiki.py\n"
-        "---\n\n"
-        "Hub for all `leonardo-*` System (repo) pages. What goes under it: every "
-        "Leonardo Centre git repository represented as a System page.\n"
-    )
-    codebase_hub = ensure_child(dm, space_id, None, CODEBASE_HUB_TITLE, hub_md)
-    print(f"codebase hub {codebase_hub['id']}")
-
-    root = ensure_child(dm, space_id, codebase_hub["id"], ROOT_TITLE)
-    root_id = root["id"]
-
-    repos = sorted({d.repo for d in active}, key=lambda r: (r != CORTEX, r))
     repo_hubs: dict[str, str] = {}
-    for repo in repos:
-        props = repo_system_page(repo)
-        md_lines = ["---"]
-        for k, v in props.items():
-            if isinstance(v, list):
-                md_lines.append(f"{k}:")
-                for item in v:
-                    md_lines.append(f"  - {item}")
-            else:
-                md_lines.append(f"{k}: {v}")
-        md_lines.extend(["---", "", f"System page for git repo `{repo}`."])
-        hub = ensure_child(
-            dm, space_id, root_id, repo, "\n".join(md_lines)
+    root_id = None
+    if not args.no_folders:
+        # Legacy folder scaffold path (pre Package 3). Prefer --no-folders.
+        hub_md = (
+            "---\n"
+            f"id: {CODEBASE_HUB_ID}\n"
+            "type: Hub\n"
+            f"title: {CODEBASE_HUB_TITLE}\n"
+            "externalRefs:\n"
+            "  - https://github.com/lsperanca-imperial\n"
+            "---\n\n"
+            "Legacy Codebase hub. Package 3 drops System pages; repos are links.\n"
         )
-        repo_hubs[repo] = hub["id"]
-        print(f"system {repo} -> {hub['id']}")
+        codebase_hub = ensure_child(dm, space_id, None, CODEBASE_HUB_TITLE, hub_md)
+        print(f"codebase hub {codebase_hub['id']}")
+
+        root = ensure_child(dm, space_id, codebase_hub["id"], ROOT_TITLE)
+        root_id = root["id"]
+
+        repos = sorted({d.repo for d in active}, key=lambda r: (r != CORTEX, r))
+        for repo in repos:
+            props = repo_system_page(repo)
+            if not props:
+                print(f"skip System page for {repo} (links only)")
+                continue
+            md_lines = ["---"]
+            for k, v in props.items():
+                if isinstance(v, list):
+                    md_lines.append(f"{k}:")
+                    for item in v:
+                        md_lines.append(f"  - {item}")
+                else:
+                    md_lines.append(f"{k}: {v}")
+            md_lines.extend(["---", "", f"System page for git repo `{repo}`."])
+            hub = ensure_child(
+                dm, space_id, root_id, repo, "\n".join(md_lines)
+            )
+            repo_hubs[repo] = hub["id"]
+            print(f"system {repo} -> {hub['id']}")
+    else:
+        print("--no-folders: skipping Codebase/System scaffolds and section folders")
 
     section_ids: dict[tuple[str, str], str] = {}
     by_stem: dict[str, list[Doc]] = {}
@@ -359,14 +370,21 @@ def main() -> None:
 
     for d in sorted(active, key=lambda x: (x.repo != CORTEX, x.repo, x.rel.as_posix())):
         reports.extend(f"{d.source}: {r}" for r in d.reports)
-        parent = repo_hubs[d.repo]
-        if len(d.rel.parts) > 1:
-            section = d.rel.parts[0]
-            key = (d.repo, section)
-            if key not in section_ids:
-                sec = ensure_child(dm, space_id, parent, section)
-                section_ids[key] = sec["id"]
-            parent = section_ids[key]
+        parent = None
+        if not args.no_folders:
+            parent = repo_hubs.get(d.repo) or root_id
+            if parent and len(d.rel.parts) > 1:
+                section = d.rel.parts[0]
+                key = (d.repo, section)
+                if key not in section_ids:
+                    sec = ensure_child(dm, space_id, parent, section)
+                    section_ids[key] = sec["id"]
+                parent = section_ids[key]
+        else:
+            # Resolve parent from isPartOf when the parent page already exists.
+            part = d.props.get("isPartOf")
+            if isinstance(part, str) and part in sectio_index:
+                parent = sectio_index[part][0]
         md = emit_markdown(d)
         sectio_id = str(d.props.get("id") or "")
         existing = sectio_index.get(sectio_id) if sectio_id else None

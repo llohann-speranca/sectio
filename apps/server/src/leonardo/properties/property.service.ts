@@ -380,7 +380,11 @@ export class PropertyService {
                 { key, value: s },
               );
             }
-          } else if (!URL_RE.test(s)) {
+          } else if (
+            !URL_RE.test(s) &&
+            !s.startsWith('box · ') &&
+            !s.startsWith('chat · ')
+          ) {
             throw leonardoBadRequest(
               LeonardoErrorCode.INVALID_PROPERTY_VALUE,
               `Property "${key}" must be http(s) URLs`,

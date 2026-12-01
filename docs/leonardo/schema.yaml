@@ -1,233 +1,213 @@
-# Sectio schema — the vocabulary, as data.
+# Leonardo Wiki schema v4 — a deployment profile, not upstream Sectio.
 #
-# One rule: a page carries the SHORT property name; this file carries the provenance of that name.
-# Pages stay readable in Obsidian and writable by hand; the mapping to the ontology we import lives here once.
+# A page carries the short property name. This file carries the label, the id prefix,
+# and the pick-when test a person uses to choose a class. Decision:
+# wiki/decisions/2026-12-01-leonardo-classes-v4.md
 #
-# Closed lists. A type or a relation not declared here is refused by the writer (`UNKNOWN_TYPE`,
-# `UNKNOWN_RELATION`). A new one is added by decision, never by a page.
+# Closed lists. A class or a relation not declared here is refused
+# (`UNKNOWN_TYPE`, `UNKNOWN_RELATION`). A new one is added by decision.
 
-version: 3
+version: 4
 generated: 2026-12-01
-status: draft — types and relations declared; the loader is not yet generated from this file
+status: Leonardo profile. gist class names are retired.
 
-vocabulary:
-  core: gist
-  iri: https://w3id.org/semanticarts/ns/ontology/gist/
-  prefixes:
-    gist: https://w3id.org/semanticarts/ns/ontology/gist/
-    skos: http://www.w3.org/2004/02/skos/core#
-    xsd: http://www.w3.org/2001/XMLSchema#
-    dcterms: http://purl.org/dc/terms/
-    prov: http://www.w3.org/ns/prov#
-    sectio: "urn:sectio:"
-  note: >
-    We import gist (core) whole. Where gist already says it, we use gist's term and keep gist's name as the short
-    name. Where we must say something gist does not, the term is ours, prefixed `sectio:` in the IRI and declared
-    with its gist super-property.
+# Old class names accepted on write and rewritten, with a warning. Never stored.
+legacy_types:
+  KnowledgeConcept: Reference
+  System: Service
+  Determination: Decision
+  Agreement: Decision
+  SourceDocument: Reference
+  Conflict: Reference
+  OrderedCollection: Reference
 
+# First match wins. `kind` is derived and never stored.
+# `root` — only this class may have no isPartOf.
+# `owner_required` — must point at a Person page.
 types:
-  KnowledgeConcept:
-    super: skos:Concept
-    note: a hub, a sub-hub or a concept page; the position comes from isPartOf, not from the type
-  System:
-    super: gist:System
-    note: a running thing; a deployment is a System, and may own parts
-  Person:
-    super: gist:Person
-  Project:
-    super: gist:Project
-    note: a Collection; holds no new fact
-  Task:
-    super: gist:Task
-  Determination:
-    super: gist:Determination
-    note: a standing decision; carries decidedOn and owner
-  Agreement:
-    super: gist:Agreement
   Event:
-    super: gist:Event
-    note: what happened; class `log` in a query
-  SourceDocument:
-    super: gist:ContentExpression
-    note: >
-      a document that came from somewhere — a paper, a report, a contract, a specification. A page of this type is
-      cited, not rewritten: another page points at it through `sources`, and a determination supersedes it. Only a
-      document we deliberately adopt gets a page; a Box file stays in the index and is referenced, never paged.
-  Conflict:
-    super: gist:Agreement
-    note: documented disagreement — between two pages, owned, with the detector named and the resolution dated
-  OrderedCollection:
-    super: gist:OrderedCollection
-    note: a roadmap, a register; members in order
+    label: Event
+    id_prefix: event
+    kind: log
+    pick_when: Did it happen at a point in time (a meeting, a mail, a release)?
+  Decision:
+    label: Decision
+    id_prefix: decision
+    kind: decision
+    owner_required: true
+    pick_when: Does it settle a choice that binds future work?
+  Person:
+    label: Person
+    id_prefix: person
+    kind: page
+    pick_when: Is it a person?
+  Team:
+    label: Team
+    id_prefix: team
+    kind: page
+    pick_when: Is it a group of people (a lab, an office)?
+  Task:
+    label: Task
+    id_prefix: task
+    kind: log
+    owner_required: true
+    pick_when: Is it one unit of work tracked by a Monday item?
+  Project:
+    label: Project
+    id_prefix: project
+    kind: page
+    owner_required: true
+    pick_when: Is it time-bound work toward an owned outcome?
+  Programme:
+    label: Programme
+    id_prefix: programme
+    kind: page
+    owner_required: true
+    pick_when: Is it ongoing work that spans several projects?
+  Service:
+    label: Service
+    id_prefix: service
+    kind: page
+    owner_required: true
+    pick_when: Does it serve a stakeholder on an ongoing basis?
+  Hub:
+    label: Hub
+    id_prefix: hub
+    kind: page
+    root: true
+    owner_required: true
+    pick_when: Is its job to say what goes under it?
+  Proposal:
+    label: Proposal
+    id_prefix: proposal
+    kind: page
+    pick_when: Is it an idea or plan not yet adopted?
+  Reference:
+    label: Reference
+    id_prefix: reference
+    kind: page
+    pick_when: Is it a fact or a definition someone looks up?
 
 # cardinality: 1 = exactly one, many = zero or more, 0..1 = optional.
-# target: documentation only — the gate checks that a named target EXISTS (UNRESOLVED_TARGET); it does not check its type.
 relations:
   id:
     vocab: sectio:id
+    label: Id
     kind: literal
     cardinality: 1
-    note: stable, machine key; never the file name, never the title
+    note: stable machine key; never the file name, never the title
   type:
     vocab: sectio:type
+    label: Class
     kind: literal
     cardinality: 1
   title:
     vocab: dcterms:title
+    label: Title
     kind: literal
     cardinality: 1
   altLabel:
     vocab: skos:altLabel
+    label: Also known as
     kind: literal
     cardinality: many
   isPartOf:
     vocab: gist:isPartOf
+    label: Part of
     kind: object
     cardinality: 0..1
     target: any
     note: >
-      part/whole, transitive in gist; carries the whole hierarchy, no depth limit. A page is either a top hub
-      (no isPartOf) or isPartOf exactly one other page. ANY page may be the target — a hub, a sub-hub, a system,
-      a document, a determination, a part of a part. A part is a page, and a page is a part only in virtue of the
-      isPartOf it carries (sectio.md rule 8; decision
-      `decision:2026-11-08-one-ispartof-per-page-no-depth-limit-a-system-is-a-set-and`, chat 2026-11-08, session
-      20261107_114412_e83da641). The chain must still end at a page that has no isPartOf of its own.
+      The parent. Only a Hub may omit it. The chain stays inside one space.
+      The Docmost parent is derived from this value.
   isAbout:
     vocab: gist:isAbout
+    label: About
     kind: object
     cardinality: many
     target: any
-    note: >
-      subject matter, many, and ANY page may be the subject — a concept, a system, a person, a project, a task, an
-      event, a determination. gist's own scope note is "Subject matter of a document" (sectio.md rule 7). A
-      deployment carries its product link here: `isAbout: system:sectio` (rule 20).
   actualStartDate:
     vocab: gist:actualStartDate
+    label: Started
     kind: date
     cardinality: 0..1
-    note: used as the page's date when the day is the fact
+    note: refused on a Task; task dates live in Monday
   actualEndDate:
     vocab: gist:actualEndDate
+    label: Ended
     kind: date
     cardinality: 0..1
-    note: an end is an end; there is no discontinuedOn
+    note: refused on a Task; task dates live in Monday
   supersededBy:
     vocab: sectio:supersededBy
-    super: gist:isSupersededBy
+    label: Superseded by
     kind: object
     cardinality: 0..1
-    target: [Determination, KnowledgeConcept, SourceDocument]
-    note: ours — gist scopes isSupersededBy to ontology terms, not pages
+    target: any
   supersedes:
     vocab: sectio:supersedes
+    label: Supersedes
     inverseOf: supersededBy
     kind: object
     cardinality: many
-  scope:
-    vocab: sectio:scope
-    kind: enum
-    values: [own, learned]
-    cardinality: 0..1
-    note: >
-      whose material, not what kind of record — the consent axis the door reads as SCOPE_DENIED. Asked only of kind
-      `page`: a decision and a log have no scope. `own` is the default by absence; `learned` is material taken from
-      outside and is never returned unless the caller names it. A query must name its scope — no default adds it for
-      the caller (sectio.md §III, two axes).
-  asserts:
-    vocab: sectio:asserts
-    kind: list
-    cardinality: 0..many
-    note: >
-      a list of {about, field, value} — the smallest unit a machine can compare. Two valid pages asserting the same
-      about+field with different values are a conflict; the writer never picks between them
-  contradicts:
-    vocab: sectio:contradicts
-    kind: ref
-    cardinality: 0..many
-    target: [Determination, Agreement, KnowledgeConcept, SourceDocument]
-    note: a declared disagreement of one page with another; the Conflict page is the record that carries its properties
-  between:
-    vocab: sectio:between
-    kind: list
-    cardinality: 2..many
-    note: on a Conflict page — the ids of the pages that disagree
-  detectedBy:
-    vocab: sectio:detectedBy
-    kind: enum
-    values: [declared, keyed, overlap]
-    cardinality: 1
-    note: how the disagreement was found; a model's proposal is `overlap` until a human declares it
-  resolvedOn:
-    vocab: sectio:resolvedOn
-    kind: date
-    cardinality: 0..1
-    note: absence means open; the presence of the date is the state
-  resolvedBy:
-    vocab: sectio:resolvedBy
-    kind: ref
-    cardinality: 0..1
-    note: the Determination that settled it
   owner:
     vocab: sectio:owner
+    label: Owner
     kind: ref
     cardinality: 0..1
-    note: the role that decides the current truth for the subject
-  sources:
-    vocab: sectio:sources
-    kind: list
-    cardinality: 0..many
-    note: a page with no source fails the gate
-    forms:
-      path: a repository-relative path — brain/vault/wiki/hubs/code-review.md
-      url: a URL with its retrieval date — https://… (read 2026-11-08)
-      chat: >-
-        chat · <platform> · <chat>/<thread> · <date> · session <session id> · title "<session title, read from the host's store>"
-        — the session id is what makes it findable; write "session unknown" when it cannot be recovered, and the
-        gate refuses the page
-      example: chat · telegram · 1181119868/28380 · 2026-11-08 · session 20261107_114412_e83da641 · title "Empyrea #1"
-      box: >-
-        box · <tenant> · <file id> · <path in Box> · <version or etag> · <read YYYY-MM-DD> — the file id is the key and
-        the URL is derived, never stored: https://<tenant>.app.box.com/file/<file id>. The tenant is mandatory because a
-        file id is unique per tenant, not globally, and a Box path moves while the id does not. A shared link (/s/…) is
-        a permission, not an identity, and is never used as a reference
-      box_example: box · imperialcollegelondon · 2545347832629 · Leonardo Data/… · v3 · 2026-11-30
+    target: [Person]
+    note: >
+      The Person who audits the page. Allowed on every class. Required on
+      Task, Hub, Programme, Project, Service and Decision. Must resolve to a
+      Person page (OWNER_NOT_PERSON). Where absent, the effective owner is
+      the nearest ancestor's owner.
+  email:
+    vocab: sectio:email
+    label: Email
+    kind: literal
+    cardinality: 0..1
+    note: on a Person page; maps to the workspace user
   decidedOn:
     vocab: sectio:decidedOn
+    label: Decided
     kind: date
     cardinality: 0..1
-    note: required on a Determination
-  mondayItem:
-    vocab: sectio:mondayItem
-    kind: url
+    note: the day a Decision was taken
+  externalRefs:
+    vocab: sectio:externalRefs
+    label: External references
+    kind: list
     cardinality: many
     note: >
-      a link to the Monday.com item that tracks the work on this subject. Work dependence lives in Monday,
-      not in the wiki. Must be a full item URL: https://<tenant>.monday.com/boards/<board>/pulses/<item>.
-  conformsTo:
-    vocab: gist:conformsTo
-    kind: object
-    cardinality: many
+      Everything that lives outside the wiki. A URL, or a structured Box or
+      chat form. The kind (monday, github-repo, github-skill, box, chat, other)
+      is derived, never stored. Replaces mondayItem and sources. A Task needs
+      one monday reference. A Decision needs isAbout an Event, or one reference.
+      Git paths are not references; they go in the write log.
+    forms:
+      url: an http(s) URL
+      monday: https://<tenant>.monday.com/boards/<board>/pulses/<item>
+      box: box · <tenant> · <file id> · <path> · <version or etag> · <read YYYY-MM-DD>
+      chat: chat · <platform> · <thread> · <date> · session <id> · title "<title>"
 
-# Parameters a write may carry. They authorise or describe the change and are NEVER stored on the page:
-# the reason is the commit subject, and the determination is found from its own subject (rule 15).
 write_parameters:
   reason:
     kind: literal
-    note: one sentence, imperative; becomes the commit subject and nothing else
+    note: one sentence, imperative; the commit subject, never stored on the page
   determination:
     kind: ref
-    note: >
-      the standing decision that authorises the change, required by the door §3.1 when the change binds future work
-      or makes two pages disagree. Returned in the response and never written to the page.
+    note: the Decision that authorises a change that binds future work
   expectedSha:
     kind: literal
-    note: the sha of the page as the caller read it; a mismatch refuses the write (amend only)
+    note: the sha of the page as the caller read it; a mismatch refuses the write
+  provenance:
+    kind: object
+    note: >
+      { tool, host, workspace, conversationId, title? }. Required on MCP writes
+      (PROVENANCE_REQUIRED). Stored on page_history, never on the page.
 
-# Two axes a query gates on, never one list: kind, then scope.
-# The corpus is the boundary (fixed at start); scope is whose material the page holds.
 query_kinds:
-  - page: everything not listed below
-  - decision: [Determination, Agreement]
-  - log: [Event]
-# scope is a separate axis, asked only of kind `page`; a decision and a log have no scope.
-query_scopes: [own, learned]
+  - page: everything whose class kind is page
+  - decision: [Decision]
+  - log: [Event, Task]
+query_scopes: []

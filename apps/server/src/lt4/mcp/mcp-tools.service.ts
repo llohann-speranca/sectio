@@ -51,10 +51,14 @@ export class McpToolsService implements OnModuleInit {
       { name: 'lt4-docs', version: LT4_MCP_VERSION },
       {
         instructions:
-          'LT4-Docs is a wiki/knowledge base (Docmost fork). Pages live in spaces. ' +
-          'Use search_pages or list_pages to find pages, get_page to read them as Markdown. ' +
+          'Leonardo Wiki (Docmost LT4). Pages carry Sectio frontmatter. ' +
+          'Classes and relations: get_page reference:ontology-glossary (Ontology glossary). ' +
+          'Use get_tree for the isPartOf outline. ' +
+          'Use search_pages or list_pages to find pages, get_page to read Markdown + envelope. ' +
           (caller.canWrite
-            ? 'create_page and update_page write Markdown content. Pass reason on agent writes.'
+            ? 'create_page, update_page, set_properties and verify_page require reason and provenance ' +
+              '({tool, host, workspace, conversationId}). Only Hub may be a root. ' +
+              'Owner must be a Person page. Task needs a Monday link in externalRefs.'
             : 'This connection is read-only.'),
       },
     );

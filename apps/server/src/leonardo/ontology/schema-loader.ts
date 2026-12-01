@@ -22,12 +22,21 @@ export type SchemaRelation = {
   target?: 'any' | string[];
   values?: string[];
   note?: string;
+  label?: string;
   inverseOf?: string;
   super?: string;
 };
 
+export type SchemaQueryKind = 'page' | 'decision' | 'log';
+
 export type SchemaType = {
   name: string;
+  label?: string;
+  idPrefix?: string;
+  kind?: SchemaQueryKind;
+  pickWhen?: string;
+  root?: boolean;
+  ownerRequired?: boolean;
   super?: string;
   note?: string;
 };
@@ -36,6 +45,8 @@ export type SectioSchema = {
   version: number;
   types: SchemaType[];
   relations: SchemaRelation[];
+  /** Old class name → current class name. Rewritten on write, never stored. */
+  legacyTypes: Record<string, string>;
   writeParameters: string[];
   queryKinds: {
     page: true | string;
@@ -53,15 +64,13 @@ const SPRINT1_KEYS = new Set([
   'isPartOf',
   'isAbout',
   'owner',
-  'sources',
-  'scope',
+  'email',
   'actualStartDate',
   'actualEndDate',
   'decidedOn',
   'supersedes',
   'supersededBy',
-  'conformsTo',
-  'mondayItem',
+  'externalRefs',
 ]);
 
 /** Relations deferred to R6 — declared later. */
@@ -102,10 +111,20 @@ export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): Sect
   const types: SchemaType[] = Object.entries(doc.types ?? {}).map(
     ([name, v]: [string, any]) => ({
       name,
+      label: v?.label,
+      idPrefix: v?.id_prefix,
+      kind: v?.kind,
+      pickWhen: v?.pick_when,
+      root: v?.root === true,
+      ownerRequired: v?.owner_required === true,
       super: v?.super,
       note: v?.note,
     }),
   );
+  const legacyTypes: Record<string, string> = {};
+  for (const [from, to] of Object.entries(doc.legacy_types ?? {})) {
+    if (typeof to === 'string') legacyTypes[from] = to;
+  }
   const relations: SchemaRelation[] = Object.entries(doc.relations ?? {}).map(
     ([key, v]: [string, any]) => ({
       key,
@@ -115,6 +134,7 @@ export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): Sect
       target: v?.target,
       values: v?.values,
       note: v?.note,
+      label: v?.label,
       inverseOf: v?.inverseOf,
       super: v?.super,
     }),
@@ -132,6 +152,7 @@ export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): Sect
     version: Number(doc.version ?? 0),
     types,
     relations,
+    legacyTypes,
     writeParameters: Object.keys(doc.write_parameters ?? {}),
     queryKinds: { page: true, decision, log },
     queryScopes: Array.isArray(doc.query_scopes) ? doc.query_scopes : [],
