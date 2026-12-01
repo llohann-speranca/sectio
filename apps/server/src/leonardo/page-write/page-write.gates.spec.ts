@@ -67,6 +67,36 @@ describe('PageWriteService class gates', () => {
     setSchemaCache(schema);
   });
 
+  it('requires email and an external reference on a Person', async () => {
+    await expect(
+      svc.prepareMarkdownWrite(
+        {} as any,
+        'w',
+        `---\ntype: Person\nid: person:ada\nisPartOf: hub:data-delivery\n---\n`,
+      ),
+    ).rejects.toMatchObject({
+      response: { code: LeonardoErrorCode.PERSON_CONTACT_REQUIRED },
+    });
+
+    const ok = await svc.prepareMarkdownWrite(
+      {} as any,
+      'w',
+      `---
+type: Person
+id: person:ada
+isPartOf: hub:data-delivery
+email: ada@imperial.ac.uk
+externalRefs:
+  - https://leonardo-centre.monday.com/users/1
+---
+`,
+    );
+    expect(ok.properties.email).toBe('ada@imperial.ac.uk');
+    expect(ok.properties.externalRefs).toEqual([
+      'https://leonardo-centre.monday.com/users/1',
+    ]);
+  });
+
   it('requires a Person owner and a Monday ref on a Task', async () => {
     await expect(
       svc.prepareMarkdownWrite(

@@ -41,6 +41,10 @@ types:
     id_prefix: person
     kind: page
     pick_when: Is it a person?
+    note: >
+      Carries email and at least one externalRef: how to reach them, and
+      where they exist outside the wiki. A role such as owner of a lab is
+      the owner property on that page.
   Team:
     label: Team
     id_prefix: team
@@ -166,7 +170,8 @@ relations:
     label: Email
     kind: literal
     cardinality: 0..1
-    note: on a Person page; maps to the workspace user
+    note: >
+      Required on a Person page. How to reach them. Maps to the workspace user.
   decidedOn:
     vocab: sectio:decidedOn
     label: Decided

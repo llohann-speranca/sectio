@@ -227,6 +227,23 @@ export class PageWriteService {
         );
       }
     }
+    if (type === 'Person') {
+      const email = validated.email;
+      if (typeof email !== 'string' || email.trim() === '') {
+        throw leonardoBadRequest(
+          LeonardoErrorCode.PERSON_CONTACT_REQUIRED,
+          'A Person page needs an email',
+          { key: 'email', type },
+        );
+      }
+      if (asStringList(validated.externalRefs).length === 0) {
+        throw leonardoBadRequest(
+          LeonardoErrorCode.PERSON_CONTACT_REQUIRED,
+          'A Person page needs at least one external reference',
+          { key: 'externalRefs', type },
+        );
+      }
+    }
     if (type === 'Task') {
       for (const key of TASK_REFUSED_KEYS) {
         const value = validated[key];
