@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-01-ontology-glossary",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "The Ontology glossary page is live under Leonardo Wiki. Boot no longer writes raw markdown into the page content column.",
+  "details": [
+    "Page 01a232bb-c827-7010-b295-3fa121074dad, https://wiki.leonardocentre.org/s/data-lab/p/V5d272BrYm, isPartOf hub:leonardo-wiki.",
+    "GlossaryService used to insert a markdown string into jsonb content and replace properties wholesale. It now leaves content alone and merges id, type, and title."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/ontology/glossary.service.ts"
+  ]
+}

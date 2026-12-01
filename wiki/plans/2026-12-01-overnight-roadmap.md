@@ -19,7 +19,7 @@ A person runs this in the morning on https://wiki.leonardocentre.org. An item fa
 3. Search "data" in the UI and with MCP `search_pages`. The same pages come back for the same words.
 4. Class filter: choose Decision. A Hub does not appear.
 5. `deploy/smoke-mcp.py` exits 0 against `http://127.0.0.1:3200/mcp`.
-6. The Ontology glossary page exists and opens.
+6. The Ontology glossary page exists and opens: https://wiki.leonardocentre.org/s/data-lab/p/V5d272BrYm under Leonardo Wiki.
 
 Agent UAT is that smoke script plus one `get_page` and one refused write (a non-hub with no `isPartOf` returns `ROOT_NOT_HUB`).
 
