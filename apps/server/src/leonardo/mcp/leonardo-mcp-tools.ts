@@ -19,6 +19,7 @@ import { AgentService } from '../agents/agent.service';
 import { InjectKysely } from 'nestjs-kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { ONTOLOGY_GLOSSARY_ID } from '../ontology/ontology';
+import { SavedQueryService } from '../query/saved-query.service';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -47,8 +48,119 @@ export class LeonardoMcpTools {
     private readonly environment: EnvironmentService,
     private readonly agents: AgentService,
     private readonly treeSync: TreeSyncService,
+    private readonly savedQueries: SavedQueryService,
     @InjectKysely() private readonly db: KyselyDB,
   ) {}
+
+  private registerSavedQueries(
+    server: McpServer,
+    user: User,
+    workspace: Workspace,
+  ) {
+    const filterSchema = z
+      .array(
+        z.object({
+          key: z.string(),
+          op: z.enum([
+            'eq',
+            'neq',
+            'in',
+            'contains',
+            'between',
+            'exists',
+            'missing',
+          ]),
+          value: z.any().optional(),
+        }),
+      )
+      .optional();
+
+    server.registerTool(
+      'query_pages',
+      {
+        title: 'Query pages',
+        description:
+          'Lists pages by property filters. Uses the same access check as search. Empty filters are refused by search unless another browse filter is set; pass at least one filter.',
+        inputSchema: z.object({
+          spaceId: z.string().uuid().optional(),
+          filters: filterSchema,
+          sort: z
+            .object({
+              key: z.string().optional(),
+              dir: z.enum(['asc', 'desc']).optional(),
+            })
+            .optional(),
+          columns: z.array(z.string()).max(20).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+          offset: z.number().int().min(0).optional(),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async (args) => {
+        try {
+          const result = await this.savedQueries.query(user, workspace, args);
+          return successText(formatQuery(result), result);
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
+    server.registerTool(
+      'list_saved_queries',
+      {
+        title: 'List saved queries',
+        description:
+          'Saved queries the caller owns, plus space-visible queries in spaces they belong to.',
+        annotations: { readOnlyHint: true },
+      },
+      async () => {
+        try {
+          const result = await this.savedQueries.list(user, workspace);
+          return successText(
+            result.items
+              .map(
+                (item) =>
+                  `- ${item.name} (${item.id}, ${item.visibility})`,
+              )
+              .join('\n') || 'No saved queries.',
+            result,
+          );
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
+    server.registerTool(
+      'run_saved_query',
+      {
+        title: 'Run saved query',
+        description:
+          'Runs a saved query the caller may read. Restricted pages are omitted.',
+        inputSchema: z.object({
+          id: z.string().uuid(),
+          limit: z.number().int().min(1).max(100).optional(),
+          offset: z.number().int().min(0).optional(),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async ({ id, limit, offset }) => {
+        try {
+          const result = await this.savedQueries.run(
+            user,
+            workspace,
+            id,
+            limit,
+            offset,
+          );
+          return successText(formatQuery(result), result);
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+  }
 
   private ensurePages() {
     if (!this.pages) {
@@ -60,6 +172,7 @@ export class LeonardoMcpTools {
   register(server: McpServer, caller: LeonardoMcpCaller) {
     this.ensurePages();
     const { user, workspace } = caller;
+    this.registerSavedQueries(server, user, workspace);
 
     server.registerTool(
       'get_page',
@@ -617,4 +730,11 @@ export class LeonardoMcpTools {
       return undefined;
     }
   }
+}
+
+function formatQuery(result: { items: any[] }): string {
+  if (!result.items?.length) return 'No pages.';
+  return result.items
+    .map((item) => `- ${item.title} (pageId: ${item.id})`)
+    .join('\n');
 }

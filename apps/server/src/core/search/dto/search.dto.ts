@@ -64,6 +64,11 @@ export class SearchDTO {
   @IsOptional()
   @IsNumber()
   offset?: number;
+
+  /** Leonardo: browse order. Ignored when a text query is ranked. */
+  @IsOptional()
+  @IsObject()
+  sort?: { key?: string; dir?: 'asc' | 'desc' };
 }
 
 export class SearchShareDTO extends SearchDTO {

@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-01T17:40:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Morning UAT clicks on Data Lab, then choose Megazord's hub, the relational database's class, and owners for the five labs. Next code package is R1 phase 2 saved queries. Merge the reviewed lt4/main only after that agreement.",
+  "do_next": "Morning UAT clicks on Data Lab, then choose Megazord's hub, the relational database's class, and owners for the five labs. Next code on R1 is the query view UI. Merge the reviewed lt4/main only after that agreement.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
     "MCP smoke passes on loopback. Cursor must reload to use it.",
