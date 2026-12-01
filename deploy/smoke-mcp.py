@@ -104,9 +104,7 @@ def main() -> int:
     if not page_id:
         for line in text.splitlines():
             if "pageId:" in line:
-                page_id = (
-                    line.split("pageId:")[1].split(",")[0].split(")")[0].strip()
-                )
+                page_id = line.split("pageId:")[1].split(",")[0].split(")")[0].strip()
                 break
 
     if not page_id:
@@ -127,11 +125,7 @@ def main() -> int:
         and "sha" in structured
         and not has_header_leak
     )
-    print(
-        "PASS  mcp get_page envelope"
-        if ok_get
-        else f"FAIL  get_page {got}"
-    )
+    print("PASS  mcp get_page envelope" if ok_get else f"FAIL  get_page {got}")
 
     # no-op replace with same markdown
     upd = call(
@@ -176,7 +170,9 @@ def main() -> int:
             id_=6,
         )
         if sr.get("result", {}).get("isError"):
-            print(f"PASS  mcp str_replace soft-fail ({sr['result']['content'][0]['text'][:120]})")
+            print(
+                f"PASS  mcp str_replace soft-fail ({sr['result']['content'][0]['text'][:120]})"
+            )
         else:
             # remove marker
             got2 = call(

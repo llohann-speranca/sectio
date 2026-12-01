@@ -1,5 +1,6 @@
 subjects.jsonl
 targets.jsonl
-apply-manifest.jsonl
-__pycache__/
 manifest.jsonl
+apply-plan.jsonl
+apply-report.json
+__pycache__/

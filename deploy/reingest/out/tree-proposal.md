@@ -11,7 +11,7 @@ Gate: review section 1 first (inferred parents), then 2-7. Accepted choices go i
 
 - Target pages: 176 (Event 15, Decision 34, Person 1, Project 27, Programme 10, Service 19, Hub 8, Proposal 27, Reference 35)
 - Roots (Hub without parent): 4
-- Inferred parents (need a human look): 100; of which low confidence: 34
+- Inferred parents (need a human look): 100; of which low confidence: 33
 - Explicit parents (frontmatter / override / seed): 76
 - Merges (target drawn from ≥2 files): 22
 - Routing stubs collapsed into canonical pages: 18
@@ -22,10 +22,10 @@ Gate: review section 1 first (inferred parents), then 2-7. Accepted choices go i
 
 | Root | Absorbs corpus pages | Repos linked | Skills linked | Direct children |
 |------|----------------------|--------------|---------------|-----------------|
-| `hub:data-delivery` Data Delivery | data-delivery | 9 | 3 | 24 |
-| `hub:data-development` Data Development | development | 7 | 3 | 8 |
-| `hub:ai-automation` AI Automation | ai-automation | 2 | 2 | 16 |
-| `hub:platforms-and-infrastructure` Platforms and infrastructure | - | 9 | 2 | 3 |
+| `hub:data-delivery` Data Delivery | data-delivery | 9 | 3 | 28 |
+| `hub:data-development` Data Development | development | 7 | 3 | 9 |
+| `hub:ai-automation` AI Automation | ai-automation | 2 | 2 | 15 |
+| `hub:platforms-and-infrastructure` Platforms and infrastructure | - | 9 | 2 | 5 |
 
 Each root carries a *what goes here / what does not* paragraph (see organization.yaml).
 
@@ -35,30 +35,27 @@ Low confidence first. `rule` is the `parent_rule` stored in the manifest.
 
 | Confidence | Page | Class | Proposed parent | Rule | Evidence |
 |------------|------|-------|-----------------|------|----------|
-| low | `decision:codebase-rescan-2026-08-13` | Decision | `service:data-requests` | mention-narrowest | mentions company-matching, data-requests, dataset-release, embeddings, leonardo-nodes, megazord, retriever, sq |
-| low | `decision:data-deliveries-monday-2026-08-17` | Decision | `project:data-sharing` | mention-narrowest | mentions data-requests, data-sharing |
-| low | `decision:data-path-scratch-2026-10-05` | Decision | `service:davinci` | mention-narrowest | mentions davinci, leonardo-data |
-| low | `decision:identity-off-intake-2026-08-13` | Decision | `project:megazord` | mention-narrowest | mentions company-matching, megazord, sql-database |
-| low | `decision:json-to-parquet-dropped-2026-08-13` | Decision | `hub:lc-consolidation` | mention-narrowest | mentions dataset-release, lc-consolidation |
-| low | `decision:llohann-duties-release-split-2026-11-05` | Decision | `hub:ai-automation` | mention-narrowest | mentions ai-automation, dataset-release |
-| low | `decision:tbl-detached-2026-08-13` | Decision | `service:dynamic-dashboard` | mention-narrowest | mentions data-platforms, dynamic-dashboard, retriever, static-dashboard, tbl-platform |
-| low | `decision:tbl-maintenance-ours-2026-10-26` | Decision | `service:dynamic-dashboard` | mention-narrowest | mentions data-platforms, dynamic-dashboard, retriever, static-dashboard, tbl-platform |
-| low | `decision:text-pipeline-dropped-2026-08-13` | Decision | `service:retriever` | mention-narrowest | mentions dataset-release, retriever |
-| low | `event:2026-08-26-friendly-point-ju` | Event | `project:kpi-extraction` | mention-narrowest | mentions irp-2026, kpi-extraction |
-| low | `event:log` | Event | `project:data-architecture` | mention-narrowest | mentions ai-automation, auth-unification, catastrophe-recovery, ceo-letters, company-matching, data-architectu |
-| low | `event:mail-nina-irp-kpi` | Event | `project:kpi-extraction` | mention-narrowest | mentions irp-2026, kpi-extraction |
-| low | `reference:auth-stores` | Reference | `service:dynamic-dashboard` | mention-narrowest | mentions auth-unification, dynamic-dashboard, retriever |
-| low | `reference:box-sign-ndas` | Reference | `project:data-sharing` | mention-narrowest | mentions data-requests, data-sharing, leonardo-data, lian |
-| low | `reference:data-inventory` | Reference | `project:data-architecture` | mention-narrowest | mentions auth-unification, catastrophe-recovery, data-architecture, data-platforms, dataset-release, davinci,  |
-| low | `reference:hetzner-platforms-inventory` | Reference | `service:dynamic-dashboard` | mention-narrowest | mentions dynamic-dashboard, retriever, static-dashboard, tbl-platform |
-| low | `reference:imperial-onedrive` | Reference | `project:data-architecture` | mention-narrowest | mentions data-architecture, leonardo-brain, leonardo-data |
-| low | `reference:labs-discovery` | Reference | `project:data-architecture` | mention-narrowest | mentions business-impact-lab, ceo-letters, chemical-lab, country-lab, data-architecture, data-platforms, data- |
-| low | `reference:lc-ingest` | Reference | `hub:lc-consolidation` | mention-narrowest | mentions company-matching, data-platforms, dataset-release, dynamic-dashboard, lc-consolidation, megazord, sql |
-| low | `reference:lid` | Reference | `project:megazord` | mention-narrowest | mentions company-matching, dataset-release, megazord, sql-database |
-| low | `reference:llohann-standing-duties` | Reference | `project:data-sharing` | mention-narrowest | mentions ai-automation, auth-unification, company-matching, data-platforms, data-requests, data-sharing, datas |
-| low | `reference:monday-account` | Reference | `project:data-sharing` | mention-narrowest | mentions data-requests, data-sharing, leonardo-data |
-| low | `reference:retired-lake-consolidation` | Reference | `hub:lc-consolidation` | mention-narrowest | mentions dataset-augmentation-pipeline, lc-consolidation |
-| low | `reference:visualization-v1-production` | Reference | `project:auth-unification` | mention-narrowest | mentions auth-unification, data-platforms, static-dashboard |
+| low | `decision:ideas-and-day-tree-2026-08-17` | Decision | `hub:ai-automation` | mention-dominant | mentions ai-automation×1 |
+| low | `decision:identity-off-intake-2026-08-13` | Decision | `project:megazord` | mention-dominant | mentions megazord×10, sql-database×6, company-matching×4 |
+| low | `decision:lc-ingest-name-2026-08-13` | Decision | `hub:dataset-release` | mention-dominant | mentions dataset-release×1 |
+| low | `decision:wiki-day-always-log-2026-10-05` | Decision | `service:leonardo-data` | mention-dominant | mentions leonardo-data×1 |
+| low | `proposal:2026-09-16-pdf-render-ppm-sha256-pymupdf` | Proposal | `project:dataset-release-slice` | mention-dominant | mentions dataset-release-slice×1 |
+| low | `reference:cloud-pipeline-start-and-processes` | Reference | `project:dataset-release-slice` | mention-dominant | mentions dataset-release-slice×1 |
+| low | `reference:lid` | Reference | `project:company-matching` | mention-dominant | mentions company-matching×3, megazord×2, sql-database×2, dataset-release×2 |
+| low | `reference:llohann-standing-duties` | Reference | `hub:dataset-release` | mention-dominant | mentions dataset-release×5, lian×3, data-platforms×3, lc-consolidation×2, company-matching×2 |
+| low | `reference:members` | Reference | `project:data-architecture` | mention-dominant | mentions data-architecture×1 |
+| low | `reference:purchase-order-manifest` | Reference | `hub:dataset-release` | mention-dominant | mentions dataset-release×1 |
+| low | `reference:visualization-v1-production` | Reference | `service:static-dashboard` | mention-dominant | mentions static-dashboard×3, data-platforms×2, auth-unification×2 |
+| low | `decision:data-deliveries-monday-2026-08-17` | Decision | `hub:data-delivery` | mention-lca | tied mentions data-requests×4, data-sharing×4; lowest common ancestor |
+| low | `decision:text-pipeline-dropped-2026-08-13` | Decision | `hub:dataset-release` | mention-lca | tied mentions retriever×1, dataset-release×1; lowest common ancestor |
+| low | `event:2026-08-26-friendly-point-ju` | Event | `hub:data-delivery` | mention-lca | tied mentions irp-2026×1, kpi-extraction×1; lowest common ancestor |
+| low | `event:mail-nina-irp-kpi` | Event | `hub:data-delivery` | mention-lca | tied mentions kpi-extraction×1, irp-2026×1; lowest common ancestor |
+| low | `reference:box-sign-ndas` | Reference | `service:data-requests` | mention-lca | tied mentions data-sharing×2, data-requests×2, leonardo-data×2, lian×1; lowest common ancestor |
+| low | `reference:data-inventory` | Reference | `project:auth-unification` | mention-lca | tied mentions auth-unification×2, data-architecture×2, catastrophe-recovery×2, sql-database×2, lc-consolidatio |
+| low | `reference:hetzner-platforms-inventory` | Reference | `service:dynamic-dashboard` | mention-lca | tied mentions static-dashboard×1, dynamic-dashboard×1, retriever×1, tbl-platform×1; lowest common ancestor |
+| low | `reference:monday-account` | Reference | `service:data-requests` | mention-lca | tied mentions data-requests×1, data-sharing×1, leonardo-data×1; lowest common ancestor |
+| low | `reference:retired-lake-consolidation` | Reference | `hub:lc-consolidation` | mention-lca | tied mentions dataset-augmentation-pipeline×1, lc-consolidation×1; lowest common ancestor |
+| low | `reference:wordpress-mcp-auth` | Reference | `hub:platforms-and-infrastructure` | mention-lca | tied mentions leonardo-data×2, caddy×2, data-platforms×1; lowest common ancestor |
 | low | `decision:2026-12-01-leonardo-classes-v4` | Decision | `service:leonardo-wiki` | repo-match | home repo ['leonardo-wiki']→leonardo-wiki |
 | low | `decision:2026-12-01-sectio-mondayitem` | Decision | `service:leonardo-wiki` | repo-match | home repo ['leonardo-wiki']→leonardo-wiki |
 | low | `decision:dviz-wp-cutover-2026-09-21` | Decision | `project:frontend` | repo-match | home repo ['leonardo-visualizations']→frontend |
@@ -66,27 +63,26 @@ Low confidence first. `rule` is the `parent_rule` stored in the manifest.
 | low | `proposal:roadmap` | Proposal | `service:leonardo-wiki` | repo-match | home repo ['leonardo-wiki']→leonardo-wiki |
 | low | `reference:dviz-production-deploy` | Reference | `project:frontend` | repo-match | home repo ['leonardo-visualizations']→frontend |
 | low | `reference:wp-user-roles` | Reference | `service:cybersecurity` | repo-match | home repo ['leonardo-visualization-v1']→cybersecurity |
-| low | `hub:dataset-release` | Hub | `hub:data-delivery` | root-score:tie | data-delivery=2, platforms-and-infrastructure=2, data-development=1; repo leonardo-data-lake→data-delivery; re |
-| low | `project:transferability` | Project | `hub:data-delivery` | root-score:tie | data-delivery=1, data-development=1; repo leonardo-core→data-development; tree=data-delivery→data-delivery(+1. |
-| low | `service:annotation-platform` | Service | `hub:data-delivery` | root-score:tie | data-delivery=1, platforms-and-infrastructure=1; repo leonardo-annotation-platform→platforms-and-infrastructur |
+| low | `hub:dataset-release` | Hub | `hub:data-delivery` | root-score:tie | data-delivery=2, platforms-and-infrastructure=2, data-development=1; repo leonardo-data-lake→data-delivery(+1. |
+| low | `project:megazord` | Project | `hub:data-delivery` | root-score:tie | data-delivery=1.5, data-development=1.5; repo leonardo-core→data-development(+1.5); repo leonardo-data-lake→da |
+| low | `project:sql-database` | Project | `hub:data-delivery` | root-score:tie | data-delivery=1.5, data-development=1.5; repo leonardo-core→data-development(+1.5); repo leonardo-data-lake→da |
+| low | `service:davinci` | Service | `hub:data-delivery` | root-score:tie | data-delivery=2, data-development=2; repo leonardo-data-lake→data-delivery(+1.5); repo rivellino-gpu→data-deve |
+| low | `service:dynamic-dashboard` | Service | `hub:data-delivery` | root-score:tie | data-delivery=1.5, platforms-and-infrastructure=1.5, data-development=1; repo leonardo-visualizations→platform |
 | medium | `service:leonardo-brain` | Service | `hub:ai-automation` | entity-hint | entity leonardo-brain |
 | medium | `service:leonardo-data` | Service | `hub:platforms-and-infrastructure` | entity-hint | entity leonardo-data |
 | medium | `service:leonardo-utils` | Service | `hub:data-development` | entity-hint | entity leonardo-utils |
 | medium | `service:lian` | Service | `hub:ai-automation` | entity-hint | entity lian |
 | medium | `service:lisa` | Service | `hub:ai-automation` | entity-hint | entity lisa |
-| medium | `project:auth-unification` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-golden-retriever', 'leonardo-visualization-v1 |
-| medium | `project:database` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-golden-retriever'] |
-| medium | `project:frontend` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-visualizations'] |
-| medium | `project:iretriever` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-golden-retriever'] |
-| medium | `project:megazord` | Project | `hub:dataset-release` | hub-repo-overlap | hub dataset-release lists/mentions it and shares repos ['leonardo-data-lake'] |
-| medium | `project:nginx` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-visualizations'] |
-| medium | `project:push-and-pull-to-lake` | Project | `hub:dataset-release` | hub-repo-overlap | hub dataset-release lists/mentions it and shares repos ['leonardo-data-lake'] |
-| medium | `project:sql-database` | Project | `hub:dataset-release` | hub-repo-overlap | hub dataset-release lists/mentions it and shares repos ['leonardo-data-lake'] |
-| medium | `service:caddy` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-caddy', 'leonardo-visualization-v1'] |
-| medium | `service:davinci` | Service | `hub:dataset-release` | hub-repo-overlap | hub dataset-release lists/mentions it and shares repos ['leonardo-data-lake'] |
-| medium | `service:embeddings` | Service | `hub:dataset-release` | hub-repo-overlap | hub dataset-release lists/mentions it and shares repos ['leonardo-llm-deployment'] |
-| medium | `service:retriever` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-golden-retriever', 'leonardo-llm-deployment'] |
-| medium | `service:static-dashboard` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms lists/mentions it and shares repos ['leonardo-dashboard-backend', 'leonardo-dashboard-backe |
+| medium | `project:auth-unification` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-golden-retriever', 'leonardo-visualization-v1 |
+| medium | `project:database` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-golden-retriever'] |
+| medium | `project:frontend` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-visualizations'] |
+| medium | `project:iretriever` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-golden-retriever'] |
+| medium | `project:nginx` | Project | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-visualizations'] |
+| medium | `project:push-and-pull-to-lake` | Project | `hub:dataset-release` | hub-repo-overlap | hub dataset-release mentions/lists it and covers repos ['leonardo-data-lake'] |
+| medium | `service:caddy` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-caddy', 'leonardo-visualization-v1'] |
+| medium | `service:embeddings` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-llm-deployment'] |
+| medium | `service:retriever` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-golden-retriever', 'leonardo-llm-deployment'] |
+| medium | `service:static-dashboard` | Service | `hub:data-platforms` | hub-repo-overlap | hub data-platforms mentions/lists it and covers repos ['leonardo-dashboard-backend', 'leonardo-dashboard-backe |
 | medium | `decision:catastrophe-recovery-2026-08-13` | Decision | `project:catastrophe-recovery` | key-contains-subject | id contains 'catastrophe-recovery' |
 | medium | `decision:data-architecture-2026-08-13` | Decision | `project:data-architecture` | key-contains-subject | id contains 'data-architecture' |
 | medium | `decision:data-platforms-2026-08-13` | Decision | `hub:data-platforms` | key-contains-subject | id contains 'data-platforms' |
@@ -94,47 +90,51 @@ Low confidence first. `rule` is the `parent_rule` stored in the manifest.
 | medium | `decision:lc-consolidation-tree-2026-08-17` | Decision | `hub:lc-consolidation` | key-contains-subject | id contains 'lc-consolidation' |
 | medium | `decision:retriever-canonical-2026-08-13` | Decision | `service:retriever` | key-contains-subject | id contains 'retriever' |
 | medium | `proposal:2026-08-21-rename-repo-leonardo-data-lake` | Proposal | `service:leonardo-data` | key-contains-subject | id contains 'leonardo-data' |
-| medium | `reference:wordpress-mcp-auth` | Reference | `service:caddy` | mention-narrowest | mentions caddy, data-platforms, leonardo-data |
-| medium | `decision:ideas-and-day-tree-2026-08-17` | Decision | `hub:ai-automation` | mention-single | mentions ai-automation |
-| medium | `decision:lc-ingest-name-2026-08-13` | Decision | `hub:dataset-release` | mention-single | mentions dataset-release |
-| medium | `decision:wiki-day-always-log-2026-10-05` | Decision | `service:leonardo-data` | mention-single | mentions leonardo-data |
-| medium | `proposal:2026-09-16-pdf-render-ppm-sha256-pymupdf` | Proposal | `project:dataset-release-slice` | mention-single | mentions dataset-release-slice |
-| medium | `reference:cloud-pipeline-start-and-processes` | Reference | `project:dataset-release-slice` | mention-single | mentions dataset-release-slice |
-| medium | `reference:members` | Reference | `project:data-architecture` | mention-single | mentions data-architecture |
-| medium | `reference:monday-mcp-auth` | Reference | `service:leonardo-data` | mention-single | mentions leonardo-data |
-| medium | `reference:purchase-order-manifest` | Reference | `hub:dataset-release` | mention-single | mentions dataset-release |
+| medium | `decision:codebase-rescan-2026-08-13` | Decision | `hub:dataset-release` | mention-dominant | mentions dataset-release×2, company-matching×1, embeddings×1, retriever×1, megazord×1 |
+| medium | `decision:data-path-scratch-2026-10-05` | Decision | `service:leonardo-data` | mention-dominant | mentions leonardo-data×2, davinci×1 |
+| medium | `decision:json-to-parquet-dropped-2026-08-13` | Decision | `hub:dataset-release` | mention-dominant | mentions dataset-release×2, lc-consolidation×1 |
+| medium | `decision:llohann-duties-release-split-2026-11-05` | Decision | `hub:dataset-release` | mention-dominant | mentions dataset-release×2, ai-automation×1 |
+| medium | `decision:tbl-detached-2026-08-13` | Decision | `service:tbl-platform` | mention-dominant | mentions tbl-platform×2, static-dashboard×1, dynamic-dashboard×1, retriever×1, data-platforms×1 |
+| medium | `decision:tbl-maintenance-ours-2026-10-26` | Decision | `service:tbl-platform` | mention-dominant | mentions tbl-platform×3, static-dashboard×1, dynamic-dashboard×1, retriever×1, data-platforms×1 |
+| medium | `event:log` | Event | `hub:dataset-release` | mention-dominant | mentions dataset-release×21, davinci×9, data-platforms×8, data-requests×6, leonardo-nodes×6 |
+| medium | `reference:auth-stores` | Reference | `project:auth-unification` | mention-dominant | mentions auth-unification×2, dynamic-dashboard×1, retriever×1 |
+| medium | `reference:imperial-onedrive` | Reference | `service:leonardo-data` | mention-dominant | mentions leonardo-data×4, leonardo-brain×1, data-architecture×1 |
+| medium | `reference:labs-discovery` | Reference | `hub:data-platforms` | mention-dominant | mentions data-platforms×2, strategy-2030×1, fashion-lab×1, chemical-lab×1, industry-report×1 |
+| medium | `reference:lc-ingest` | Reference | `hub:lc-consolidation` | mention-dominant | mentions lc-consolidation×2, dataset-release×1, sql-database×1, megazord×1, company-matching×1 |
+| medium | `reference:monday-mcp-auth` | Reference | `service:leonardo-data` | mention-dominant | mentions leonardo-data×3 |
 | medium | `service:leonardo-caddy` | Service | `hub:platforms-and-infrastructure` | repo-name-root | page is about repo leonardo-caddy |
 | medium | `service:leonardo-nodes` | Service | `hub:ai-automation` | repo-name-root | page is about repo leonardo-nodes |
 | medium | `service:leonardo-wiki` | Service | `hub:ai-automation` | repo-name-root | page is about repo leonardo-wiki |
-| medium | `hub:data-lab` | Hub | `hub:data-delivery` | root-score | data-delivery=1.5, data-development=1; repo leonardo-core→data-development; repo leonardo-data-lake→data-deliv |
-| medium | `hub:data-platforms` | Hub | `hub:platforms-and-infrastructure` | root-score | platforms-and-infrastructure=7, data-delivery=1; repo leonardo-caddy→platforms-and-infrastructure; repo leonar |
-| medium | `hub:lc-consolidation` | Hub | `hub:data-development` | root-score | data-development=3; repo leonardo-davinci-consolidation→data-development; tree=development→data-development(+2 |
-| medium | `programme:business-impact-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:chemical-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:country-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:fashion-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:impact-finance-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:leadership-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:research-collaborations` | Programme | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-eda→data-delivery; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:social-impact-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-social-impact→data-delivery; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:strategy-2030` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `programme:systems-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1.5, platforms-and-infrastructure=1; repo leonardo-caddy→platforms-and-infrastructure; repo leon |
-| medium | `project:audit` | Project | `hub:data-development` | root-score | data-development=1; repo leonardo-core→data-development |
-| medium | `project:catastrophe-recovery` | Project | `hub:data-development` | root-score | data-development=3, data-delivery=1; repo leo_pdf_parser→data-development; repo leonardo-core→data-development |
-| medium | `project:ceo-letters` | Project | `hub:data-delivery` | root-score | data-delivery=3; repo leonardo-ceo-letters→data-delivery; repo leonardo-ceo-letters-2025→data-delivery; tree=d |
-| medium | `project:company-matching` | Project | `hub:data-development` | root-score | data-development=4, data-delivery=1; repo leonardo-company-matching→data-development; repo leonardo-core→data- |
-| medium | `project:data-architecture` | Project | `hub:data-delivery` | root-score | data-delivery=1; tree=data-delivery→data-delivery(+1.0) |
-| medium | `project:data-sharing` | Project | `hub:data-delivery` | root-score | data-delivery=1.5; repo leonardo-eda→data-delivery; tree=both→data-delivery(+0.5) |
-| medium | `project:gvkey-matching` | Project | `hub:data-development` | root-score | data-development=1; repo leonardo-company-matching→data-development |
-| medium | `project:industry-report` | Project | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1.0) |
-| medium | `project:irp-2026` | Project | `hub:data-delivery` | root-score | data-delivery=4.5; repo leonardo-IRP2025→data-delivery; repo leonardo-ceo-letters→data-delivery; repo leonardo |
-| medium | `project:kpi-extraction` | Project | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-kpi-extraction→data-delivery; tree=data-delivery→data-delivery(+1.0) |
-| medium | `project:name-matching` | Project | `hub:data-development` | root-score | data-development=1; repo leonardo-core→data-development |
-| medium | `project:optimal-portfolio` | Project | `hub:data-development` | root-score | data-development=1; repo leonardo-core→data-development |
-| medium | `service:data-requests` | Service | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-eda→data-delivery; tree=data-delivery→data-delivery(+1.0) |
-| medium | `service:dynamic-dashboard` | Service | `hub:data-delivery` | root-score | data-delivery=2, data-development=1, platforms-and-infrastructure=1; repo leonardo-core→data-development; repo |
-| medium | `service:help-desk` | Service | `hub:data-delivery` | root-score | data-delivery=1; tree=data-delivery→data-delivery(+1.0) |
-| medium | `service:tbl-platform` | Service | `hub:data-delivery` | root-score | data-delivery=1; tree=data-delivery→data-delivery(+1.0) |
+| medium | `hub:data-lab` | Hub | `hub:data-delivery` | root-score | data-delivery=1.25, data-development=1; repo leonardo-core→data-development(+1); repo leonardo-data-lake→data- |
+| medium | `hub:data-platforms` | Hub | `hub:platforms-and-infrastructure` | root-score | platforms-and-infrastructure=7.5, data-delivery=0.5; repo leonardo-visualizations→platforms-and-infrastructure |
+| medium | `hub:lc-consolidation` | Hub | `hub:data-development` | root-score | data-development=3.5; repo leonardo-davinci-consolidation→data-development(+1.5); tree=development→data-develo |
+| medium | `programme:business-impact-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:chemical-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:country-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:fashion-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:impact-finance-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:leadership-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:research-collaborations` | Programme | `hub:data-delivery` | root-score | data-delivery=2.5; repo leonardo-eda→data-delivery(+1.5); tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:social-impact-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=2.5; repo leonardo-social-impact→data-delivery(+1.5); tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:strategy-2030` | Programme | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `programme:systems-lab` | Programme | `hub:data-delivery` | root-score | data-delivery=1.75, platforms-and-infrastructure=1; repo leonardo-systems-lab→data-delivery(+1.5); repo leonar |
+| medium | `project:audit` | Project | `hub:data-development` | root-score | data-development=1.5; repo leonardo-core→data-development(+1.5) |
+| medium | `project:catastrophe-recovery` | Project | `hub:data-development` | root-score | data-development=3.5, data-delivery=0.5; repo rivellino-gpu→data-development(+1.5); repo leonardo-core→data-de |
+| medium | `project:ceo-letters` | Project | `hub:data-delivery` | root-score | data-delivery=3; repo leonardo-ceo-letters→data-delivery(+1.5); repo leonardo-ceo-letters-2025→data-delivery(+ |
+| medium | `project:company-matching` | Project | `hub:data-development` | root-score | data-development=4.5, data-delivery=1; repo leonardo-company-matching→data-development(+1.5); repo leonardo-co |
+| medium | `project:data-architecture` | Project | `hub:data-delivery` | root-score | data-delivery=0.5; tree=data-delivery→data-delivery(+0.5) |
+| medium | `project:data-sharing` | Project | `hub:data-delivery` | root-score | data-delivery=1.75; repo leonardo-eda→data-delivery(+1.5); tree=both→data-delivery(+0.25) |
+| medium | `project:gvkey-matching` | Project | `hub:data-development` | root-score | data-development=1.5; repo leonardo-company-matching→data-development(+1.5) |
+| medium | `project:industry-report` | Project | `hub:data-delivery` | root-score | data-delivery=1; tree=labs-discovery→data-delivery(+1) |
+| medium | `project:irp-2026` | Project | `hub:data-delivery` | root-score | data-delivery=4.75; repo leonardo-IRP2025→data-delivery(+1.5); repo leonardo-kpi-extraction→data-delivery(+1); |
+| medium | `project:kpi-extraction` | Project | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-kpi-extraction→data-delivery(+1.5); tree=data-delivery→data-delivery(+0.5) |
+| medium | `project:name-matching` | Project | `hub:data-development` | root-score | data-development=1.5; repo leonardo-core→data-development(+1.5) |
+| medium | `project:optimal-portfolio` | Project | `hub:data-development` | root-score | data-development=1.5; repo leonardo-core→data-development(+1.5) |
+| medium | `project:transferability` | Project | `hub:data-development` | root-score | data-development=1.5, data-delivery=0.5; repo leonardo-core→data-development(+1.5); tree=data-delivery→data-de |
+| medium | `service:annotation-platform` | Service | `hub:platforms-and-infrastructure` | root-score | platforms-and-infrastructure=1.5, data-delivery=0.5; repo leonardo-annotation-platform→platforms-and-infrastru |
+| medium | `service:data-requests` | Service | `hub:data-delivery` | root-score | data-delivery=2; repo leonardo-eda→data-delivery(+1.5); tree=data-delivery→data-delivery(+0.5) |
+| medium | `service:help-desk` | Service | `hub:data-delivery` | root-score | data-delivery=0.5; tree=data-delivery→data-delivery(+0.5) |
+| medium | `service:tbl-platform` | Service | `hub:data-delivery` | root-score | data-delivery=0.5; tree=data-delivery→data-delivery(+0.5) |
 
 ## 2. Class choices to confirm
 
@@ -207,17 +207,61 @@ Pages whose files disagree on class (schema order wins):
   - `decision:tbl-maintenance-ours-2026-10-26`
   - `decision:wiki-cutover-and-public-welcome-2026-11-30`
   - `decision:wiki-day-always-log-2026-10-05`
+- `event:log` is the legacy frozen `wiki/log.md` (type: log → Event by TYPE_MAP). New events are log JSON files; consider `overrides.drops: [log]`.
 - Owner defaulted to `person:llohann` (required class, none in source): 48
-- Owners with no Person page yet (create or map): `person:marek-rei`, `person:marina-gadkary`, `person:matteo-burato`, `person:matteo-burato-m-burato-imperial-ac-uk`, `person:maurizio-zollo`, `person:walter-lerchner`, `person:walter-lerchner-llohann-dallagnol-speranca`
+- Owners with no Person page yet (create or map): `person:marek-rei`, `person:marina-gadkary`, `person:matteo-burato`, `person:maurizio-zollo`, `person:walter-lerchner`, `person:walter-lerchner-llohann-dallagnol-speranca`
 - Person pages (`space: general`): `person:llohann`. They need a parent in the General organization tree (idea, not built).
 
 ## 6. `box-ref-needed`
 
-No Box path in frontmatter. Body mentions are in `subjects.jsonl` (`mentions.box`).
+No Box path in frontmatter (nothing written to `externalRefs` automatically).
+
+Box paths named in page bodies. A human decides which become `box ·` references:
+
+- `decision:catastrophe-recovery-2026-08-13`: `Leonardo Data/Dataset development and Research/Annotations`
+- `decision:catastrophe-recovery-2026-08-13`: `Leonardo Data/Dataset development and Research/davinci_gen2`
+- `event:log`: `GOLDEN Dataset/v2A/LC_dataset_v2A_3d_counts.parquet`
+- `event:log`: `Leonardo Data/Data/GOLDEN Dataset/`
+- `event:log`: `Leonardo Data/Dataset development and Research/davinci_gen2`
+- `event:log`: `Leonardo Data/members_data.xlsx`
+- `event:log`: `Shared Data/{email}`
+- `hub:data-platforms`: `Leonardo Data/Data Platforms/Word Press bulk-add user.xlsx`
+- `hub:lc-consolidation`: `Leonardo Data/Data/GOLDEN Dataset/`
+- `project:catastrophe-recovery`: `Leonardo Data/Dataset development and Research/davinci_gen2`
+- `project:data-architecture`: `Leonardo Data/members_data.xlsx`
+- `project:data-sharing`: `Shared Data/{email}`
+- `proposal:2026-11-02-frozen-universes-box-input-gaps`: `Leonardo Data/Dataset development and Research/davinci_metadata_collection/**/input/`
+- `proposal:2026-11-25-4d-counts-duplicate-detection`: `GOLDEN Dataset/_lakewide_4d_counts_20261125/`
+- `proposal:2026-12-01-drop-empty-stakeholders`: `GOLDEN Dataset/_lakewide_4d_counts_20261125/LC_dataset_4d_counts_gen2_by_md5_20261125.parquet`
+- `proposal:2026-12-01-drop-empty-stakeholders`: `GOLDEN Dataset/_v2A1_experimental/LC_dataset_initiative_3d_counts_20260828.parquet`
+- `proposal:2026-12-01-leonardo-datasets`: `GOLDEN Dataset/<version>/`
+- `proposal:2026-12-01-leonardo-datasets`: `box-mirror/Leonardo Data/Data`
+- `proposal:2026-12-01-openmirror`: `Shared Data/n.mojtaba@imperial.ac.uk/management-journals-metadata-2026-11-25/`
+- `proposal:2026-12-01-tier-a-wiki-pages`: `box-mirror/<path>`
+- `proposal:2026-12-01-tier-a-wiki-pages`: `https://imperialcollegelondon.app.box.com/file/<file`
+- `reference:2026-10-29-walter-ceo-letters-table-profiles`: `Shared Data/l.dallagnol-speranca@imperial.ac.uk/20261029_walter-ceo-letters-table-profiles/`
+- `reference:box-sign-ndas`: `https://imperialcollegelondon.app.box.com/file/2093444347085`
+- `reference:box-sign-ndas`: `https://imperialcollegelondon.app.box.com/file/2126878394267`
+- `reference:box-sign-ndas`: `https://imperialcollegelondon.app.box.com/file/2279249733009`
+- `reference:box-sign-ndas`: `https://imperialcollegelondon.app.box.com/folder/136427378165`
+- `reference:data-inventory`: `Leonardo Data/members_data.xlsx`
+- `reference:members`: `Leonardo Data/members_data.xlsx`
+- `reference:members`: `Shared Data/{email}`
+- `reference:new-collections`: `Leonardo Data/Data`
+- `reference:new-collections`: `Leonardo Data/Dataset development and Research/`
+- `reference:new-collections`: `Leonardo Data/Dataset development and Research/davinci_metadata_collection/{davinci\`
+- `reference:new-collections`: `{BOX_DATA_PATH}/Dataset development…`
+- `service:data-requests`: `GOLDEN Dataset/_v2A1_experimental/LC_dataset_v2A1_3d_counts.parquet`
+- `service:data-requests`: `Shared Data/katia.bubenok-honchar25@imperial.ac.uk/LC_dataset_v2A.parquet`
+- `service:data-requests`: `Shared Data/sanjalivats25@gmail.com/compustat_fin_usd_masked_v2A1_ebit_sale_20261026.parquet`
+- `service:data-requests`: `Shared Data/{email}`
+- `service:leonardo-data`: `Leonardo Data/Data`
+- `service:leonardo-data`: `box-mirror/Leonardo Data/Data`
 
 ## 7. Near-duplicate ids and dangling references
 
 - `ai-integration-plan-proposal-2026-10` ~ `ai-integration-plan-proposal-2026-11`: confirm they are different subjects (similarity is id/title only; TEI not run)
+- `caddy` ~ `leonardo-caddy`: confirm they are different subjects (similarity is id/title only; TEI not run)
 - `data-meeting-2026-11-05` ~ `data-meeting-2026-11-19`: confirm they are different subjects (similarity is id/title only; TEI not run)
 - `iretriever` ~ `retriever`: confirm they are different subjects (similarity is id/title only; TEI not run)
 
@@ -229,12 +273,14 @@ Relations dropped because the target is not a page (kept in the file, not on the
 
 `Class id (rule)`; leaves are grouped under their parent.
 
-- **Hub** `hub:data-delivery` 'Data delivery tree' (seed-root)
+- **Hub** `hub:data-delivery` 'Data Delivery' (seed-root)
+  - **Event** `event:2026-08-26-friendly-point-ju` 'Contribution — Friendly point (Ju) 21–25 Aug 2026' (mention-lca)
+  - **Event** `event:mail-nina-irp-kpi` 'Nina: IRP 2026 KPI / Ju & Yunchen GitHub split' (mention-lca)
+  - **Decision** `decision:data-deliveries-monday-2026-08-17` 'Data deliveries → Monday Data Services (explicit sync only)' (mention-lca)
   - **Project** `project:ceo-letters` 'CEO letters' (root-score)
     - **Reference** `reference:2026-10-29-walter-ceo-letters-table-profiles` 'Walter CEO-letters DB table profiles (md5)' (fm-hub)
     - **Reference** `reference:2026-11-02-walter-ceo-letters-lake-final` 'Walter CEO letters + report classification in lake-final' (fm-hub)
   - **Project** `project:data-architecture` 'Data architecture / accounts' (root-score)
-    - **Event** `event:log` 'Wiki log (legacy, frozen)' (mention-narrowest)
     - **Event** `event:mail-kevin-data-infrastructure-framework-2026-11-19` 'Kevin Chuah — Data Infrastructure Framework 20261112 (Fw: Data map)' (fm-hub)
     - **Decision** `decision:2026-09-23-marek-lake-handover` 'Marek lake handover — ownership and hashing' (fm-hub)
     - **Decision** `decision:2026-10-12-collection-registry-discontinued` '`collection_registry.json` discontinued as SoT' (fm-hub)
@@ -246,22 +292,15 @@ Relations dropped because the target is not a page (kept in the file, not on the
     - **Proposal** `proposal:2026-09-15-marek-new-lake-architecture-awaiting-matteo` 'Marek’s new lake architecture — waiting on Matteo' (fm-hub)
     - **Proposal** `proposal:2026-09-23-marek-lake-handover-workflow` 'Marek lake handover workflow' (fm-hub)
     - **Proposal** `proposal:2026-09-29-lake-object-model-final` 'Lake object model — final baseline (chat ingest)' (fm-hub)
-    - **Reference** `reference:data-inventory` 'Data inventory' (mention-narrowest)
-    - **Reference** `reference:imperial-onedrive` 'Imperial personal OneDrive (rclone)' (mention-narrowest)
-    - **Reference** `reference:labs-discovery` 'Labs discovery tree' (mention-narrowest)
-    - **Reference** `reference:members` 'Members roster (Box) — Data Lab people data' (mention-single)
+    - **Reference** `reference:members` 'Members roster (Box) — Data Lab people data' (mention-dominant)
   - **Project** `project:data-sharing` 'Data sharing, masked dataset, policies' (root-score)
-    - **Decision** `decision:data-deliveries-monday-2026-08-17` 'Data deliveries → Monday Data Services (explicit sync only)' (mention-narrowest)
     - **Proposal** `proposal:2026-12-01-leonardo-datasets` 'Deploy leonardo-datasets' (fm-hub)
-    - **Reference** `reference:box-sign-ndas` 'Box Sign — GOLDEN NDA templates' (mention-narrowest)
-    - **Reference** `reference:llohann-standing-duties` 'Llohann — agent handoff (what he does)' (mention-narrowest)
-    - **Reference** `reference:monday-account` 'Monday.com — Leonardo Centre' (mention-narrowest)
   - **Project** `project:industry-report` 'Industry Report' (root-score)
   - **Project** `project:irp-2026` 'IRP 2026' (root-score)
   - **Project** `project:kpi-extraction` 'KPI extraction' (root-score)
-    - **Event** `event:2026-08-26-friendly-point-ju` 'Contribution — Friendly point (Ju) 21–25 Aug 2026' (mention-narrowest)
-    - **Event** `event:mail-nina-irp-kpi` 'Nina: IRP 2026 KPI / Ju & Yunchen GitHub split' (mention-narrowest)
-  - **Project** `project:transferability` 'Transferability and maintainability' (root-score:tie)
+  - **Project** `project:megazord` 'Megazord' (root-score:tie)
+    - **Decision** `decision:identity-off-intake-2026-08-13` 'Identity off the LC ingest critical path' (mention-dominant)
+  - **Project** `project:sql-database` 'Relational Database' (root-score:tie)
   - **Programme** `programme:business-impact-lab` 'Business Impact Lab' (root-score)
   - **Programme** `programme:chemical-lab` 'Chemical Lab' (root-score)
   - **Programme** `programme:country-lab` 'Country Lab' (root-score)
@@ -273,54 +312,47 @@ Relations dropped because the target is not a page (kept in the file, not on the
   - **Programme** `programme:social-impact-lab` 'Social Impact Lab' (root-score)
   - **Programme** `programme:strategy-2030` 'Strategy / 2030 Roadmap' (root-score)
   - **Programme** `programme:systems-lab` 'Systems Lab' (root-score)
-  - **Service** `service:annotation-platform` 'Audition / Annotation platform' (root-score:tie)
-    - **Event** `event:data-meeting-2026-11-19` 'Data Meeting — spin-out licence map + release/QA update (2026-11-19)' (fm-hub)
-    - **Event** `event:mail-audition-web-platform` 'Source: Fw: Audition web platform' (repo-match)
-    - **Reference** `reference:no-ssh-annotator-options-2026-10-26` 'No-SSH annotators — options brief (scoping only)' (fm-hub)
-    - **Reference** `reference:no-ssh-annotators-thread-2026-10-26` 'Source: No ssh annotators (Matteo ↔ Llohann + CEO scope adds)' (fm-hub)
   - **Service** `service:data-requests` 'EDA data requests' (root-score)
     - **Event** `event:sr-20260827-coverage-analysis` 'SR 20260827 — SustainabilityReports coverage analysis' (fm-hub)
-    - **Decision** `decision:codebase-rescan-2026-08-13` 'Decision: assimilate PLAN + codebase rescan into wiki' (mention-narrowest)
     - **Proposal** `proposal:2026-09-07-sr-purchase-sha256-lake-handoff` 'Handoff — SR purchase vs lake sha256 coverage' (fm-hub)
+    - **Reference** `reference:box-sign-ndas` 'Box Sign — GOLDEN NDA templates' (mention-lca)
+    - **Reference** `reference:monday-account` 'Monday.com — Leonardo Centre' (mention-lca)
     - **Reference** `reference:sr-20260827-coverage-v2-downloads` 'SR 20260827 coverage v2 vendor CSVs (Downloads)' (fm-hub)
-  - **Service** `service:dynamic-dashboard` 'Dynamic dashboard' (root-score)
-    - **Decision** `decision:tbl-detached-2026-08-13` 'TBL is Moji-owned; detached from Data Lab' (mention-narrowest)
-    - **Decision** `decision:tbl-maintenance-ours-2026-10-26` 'TBL: Moji designed; Leonardo maintains' (mention-narrowest)
-    - **Reference** `reference:auth-stores` 'Auth stores' (mention-narrowest)
-    - **Reference** `reference:hetzner-platforms-inventory` 'Hetzner platforms host inventory (`65.109.151.165`)' (mention-narrowest)
+  - **Service** `service:davinci` 'DaVinci development' (root-score:tie)
+    - **Proposal** `proposal:2026-11-25-4d-counts-duplicate-detection` '4d counts as near-duplicate report fingerprint' (fm-hub)
+    - **Reference** `reference:crawled-pdf-filename-disambiguator` 'Crawled PDF/JSON filename disambiguator' (fm-hub)
+  - **Service** `service:dynamic-dashboard` 'Dynamic dashboard' (root-score:tie)
+    - **Reference** `reference:hetzner-platforms-inventory` 'Hetzner platforms host inventory (`65.109.151.165`)' (mention-lca)
   - **Service** `service:help-desk` 'Help desk + public data API' (root-score)
   - **Service** `service:tbl-platform` 'TBL platform' (root-score)
+    - **Decision** `decision:tbl-detached-2026-08-13` 'TBL is Moji-owned; detached from Data Lab' (mention-dominant)
+    - **Decision** `decision:tbl-maintenance-ours-2026-10-26` 'TBL: Moji designed; Leonardo maintains' (mention-dominant)
   - **Hub** `hub:data-lab` 'Data Lab' (root-score)
     - **Event** `event:data-meeting-2026-11-05` 'Data Meeting — aborted / no quorum (2026-11-05)' (fm-hub)
     - **Event** `event:meeting-spin-out-2026-11-10` 'Spin-out ops setup — data meeting reuse + ownership deck (2026-11-10)' (fm-hub)
   - **Hub** `hub:dataset-release` 'Dataset release' (root-score:tie)
+    - **Event** `event:log` 'Wiki log (legacy, frozen)' (mention-dominant)
     - **Event** `event:mail-data-infra-new-collections-2026-10-08` 'Re: Data infrastructure meeting — new collections / Option 2 + ~14k SR.com + TODO' (fm-hub)
     - **Event** `event:mail-sr-com-deliveries-2025-2026` 'SustainabilityReports.com delivery emails (2025–2026)' (fm-hub)
+    - **Decision** `decision:codebase-rescan-2026-08-13` 'Decision: assimilate PLAN + codebase rescan into wiki' (mention-dominant)
     - **Decision** `decision:dataset-release-ontology` 'Dataset-release vs embeddings' (key-contains-subject)
-    - **Decision** `decision:lc-ingest-name-2026-08-13` 'Working name is LC ingest' (mention-single)
+    - **Decision** `decision:json-to-parquet-dropped-2026-08-13` 'Drop hub [[json-to-parquet]] — JSON→parquet is LC ingest' (mention-dominant)
+    - **Decision** `decision:lc-ingest-name-2026-08-13` 'Working name is LC ingest' (mention-dominant)
+    - **Decision** `decision:llohann-duties-release-split-2026-11-05` 'Decision — Standing duties: release ops → Marek; QA → Matteo' (mention-dominant)
     - **Decision** `decision:rfyear-period-end-month-le-6-2026-10-28` 'rfyear from period end: month ≤ 6 → year − 1 (28.10.2026 rule)' (fm-hub)
     - **Decision** `decision:rfyear-specified-or-jan-may-t-minus-1-2026-11-18` 'rfyear: specified fiscal year, else Jan–May → t−1 / Jun–Dec → t (18.11.2026)' (fm-hub)
+    - **Decision** `decision:text-pipeline-dropped-2026-08-13` 'Drop hub [[text-pipeline]]' (mention-lca)
     - **Project** `project:dataset-release-slice` 'Dataset release (lake slice)' (fm-parent)
       - **Decision** `decision:2026-10-13-collection-status-and-priority` 'Collection `status` + priority rules for Marek handoff' (fm-hub)
       - **Decision** `decision:parallel-linode-flat-shard-parquet-2026-09-04` 'Standard data-lake pipeline: parallel Linode, flat release, shard in parquet names' (fm-hub)
-      - **Proposal** `proposal:2026-09-16-pdf-render-ppm-sha256-pymupdf` 'PDF visual hash via ppmraw / PyMuPDF (vs strip-rewrite)' (mention-single)
+      - **Proposal** `proposal:2026-09-16-pdf-render-ppm-sha256-pymupdf` 'PDF visual hash via ppmraw / PyMuPDF (vs strip-rewrite)' (mention-dominant)
       - **Proposal** `proposal:2026-10-02-data-lake-process-registry` 'Process registry for leonardo-data-lake (blobs + hash)' (fm-hub)
       - **Proposal** `proposal:2026-10-02-lake-final-runs-process-name` 'lake-final `runs/` object naming' (fm-hub)
-      - **Reference** `reference:cloud-pipeline-start-and-processes` 'Cloud pipeline: start command + process registry' (mention-single)
+      - **Reference** `reference:cloud-pipeline-start-and-processes` 'Cloud pipeline: start command + process registry' (mention-dominant)
       - **Reference** `reference:new-collections` 'Collections' (fm-hub)
       - **Reference** `reference:pdf-sha256-speed-bench` 'PDF SHA-256 speed bench (strip vs GS)' (fm-hub)
       - **Reference** `reference:refinitiv-20261015-v5-null-gvkey` 'Refinitiv 20261015 — v5 null-gvkey findings' (fm-hub)
-    - **Project** `project:megazord` 'Megazord' (hub-repo-overlap)
-      - **Decision** `decision:identity-off-intake-2026-08-13` 'Identity off the LC ingest critical path' (mention-narrowest)
-      - **Reference** `reference:lid` 'LID (Leonardo ID)' (mention-narrowest)
     - **Project** `project:push-and-pull-to-lake` 'Push and pull to the lake (S3-compatible)' (hub-repo-overlap)
-    - **Project** `project:sql-database` 'Relational Database' (hub-repo-overlap)
-    - **Service** `service:davinci` 'DaVinci development' (hub-repo-overlap)
-      - **Decision** `decision:data-path-scratch-2026-10-05` '`$DATA_PATH` is scratch; Box is persistent' (mention-narrowest)
-      - **Proposal** `proposal:2026-11-25-4d-counts-duplicate-detection` '4d counts as near-duplicate report fingerprint' (fm-hub)
-      - **Reference** `reference:crawled-pdf-filename-disambiguator` 'Crawled PDF/JSON filename disambiguator' (fm-hub)
-    - **Service** `service:embeddings` 'Embeddings + LLM deployment' (hub-repo-overlap)
-      - **Proposal** `proposal:2026-12-01-box-transverse` 'Box Transverse: Tier A vectorized, operated by Lian' (fm-hub)
     - **Proposal** `proposal:2026-10-13-marek-handoff-collection-priority-list` 'Dataset release → Marek handoff (for now)' (fm-hub)
     - **Proposal** `proposal:2026-11-02-frozen-universes-box-input-gaps` 'Box `davinci_metadata_collection` inputs vs frozen-universes' (fm-hub)
     - **Proposal** `proposal:2026-11-25-weknora-docs-platform` 'Docs platform: evaluate WeKnora (editing + external) vs BookStack' (fm-hub)
@@ -328,35 +360,36 @@ Relations dropped because the target is not a page (kept in the file, not on the
     - **Reference** `reference:2026-11-02-collection-priorities-and-descriptions` 'Collection descriptions' (fm-hub)
     - **Reference** `reference:2026-11-17-spin-out-ownership-deck` 'Spin-out prep deck — dataset release + ownership (final human revision)' (fm-hub)
     - **Reference** `reference:2026-11-18-rfyear-again-matteo-settled` 'Fw: Rfyear - again (Matteo settled)' (fm-hub)
-    - **Reference** `reference:purchase-order-manifest` 'Purchase order manifest' (mention-single)
-- **Hub** `hub:data-development` 'Development tree' (seed-root)
+    - **Reference** `reference:llohann-standing-duties` 'Llohann — agent handoff (what he does)' (mention-dominant)
+    - **Reference** `reference:purchase-order-manifest` 'Purchase order manifest' (mention-dominant)
+- **Hub** `hub:data-development` 'Data Development' (seed-root)
   - **Project** `project:audit` 'audit' (root-score)
   - **Project** `project:catastrophe-recovery` 'Catastrophe recovery + transferability' (root-score)
     - **Decision** `decision:catastrophe-recovery-2026-08-13` 'Catastrophe recovery: three SoTs + live hosts' (key-contains-subject)
   - **Project** `project:company-matching` 'Company matching' (root-score)
+    - **Reference** `reference:lid` 'LID (Leonardo ID)' (mention-dominant)
   - **Project** `project:gvkey-matching` 'gvkey_matching' (root-score)
   - **Project** `project:name-matching` 'Name matching' (root-score)
   - **Project** `project:optimal-portfolio` 'Optimal Portfolio Package' (root-score)
+  - **Project** `project:transferability` 'Transferability and maintainability' (root-score)
   - **Service** `service:leonardo-utils` 'leonardo-utils (retired)' (entity-hint)
   - **Hub** `hub:lc-consolidation` 'LC consolidation' (root-score)
-    - **Decision** `decision:json-to-parquet-dropped-2026-08-13` 'Drop hub [[json-to-parquet]] — JSON→parquet is LC ingest' (mention-narrowest)
     - **Decision** `decision:lc-consolidation-tree-2026-08-17` 'LC consolidation hub; development and AI-automation as peer trees' (key-contains-subject)
     - **Project** `project:bleeding-edge-experiments` 'Bleeding edge experiments pipeline' (fm-parent)
     - **Project** `project:dataset-augmentation-pipeline` 'Dataset augmentation pipeline' (fm-parent)
     - **Project** `project:leonardo-davinci-consolidation` 'leonardo-davinci-consolidation (repo)' (fm-parent)
     - **Project** `project:predicted-company-name-pipeline` 'Predicted company name pipeline' (fm-parent)
     - **Project** `project:simone-pipeline` 'Simone pipeline' (fm-parent)
-    - **Reference** `reference:lc-ingest` 'LC ingest (two paths)' (mention-narrowest)
-    - **Reference** `reference:retired-lake-consolidation` 'Retired lake consolidation scripts' (mention-narrowest)
-- **Hub** `hub:ai-automation` 'AI automation' (seed-root)
+    - **Reference** `reference:lc-ingest` 'LC ingest (two paths)' (mention-dominant)
+    - **Reference** `reference:retired-lake-consolidation` 'Retired lake consolidation scripts' (mention-lca)
+- **Hub** `hub:ai-automation` 'AI Automation' (seed-root)
   - **Event** `event:ai-integration-brainstorming-2026-10-23` 'AI Integration Brainstorming / Planning — Marina × Llohann (2026-10-23)' (fm-hub)
   - **Event** `event:ai-integration-plan-proposal-2026-10` 'AI Integration Plan — Proposal deck (Oct 2026)' (fm-hub)
   - **Event** `event:ai-integration-plan-proposal-2026-11` 'AI Integration Plan — Proposal deck (Nov 2026 revision)' (fm-hub)
   - **Event** `event:data-meeting-2026-10-22` 'Data Meeting — AI ambitions + dataset release (2026-10-22)' (fm-hub)
   - **Decision** `decision:docmost-lt4-sot-2026-11-30` 'Stick to Docmost LT4 as the Leonardo Wiki platform' (fm-hub)
   - **Decision** `decision:gastown-beads-sot-2026-11-28` 'Gas Town ground-down: Beads SoT, Monday start/end, knowledge MCP' (fm-hub)
-  - **Decision** `decision:ideas-and-day-tree-2026-08-17` 'Ideas dump + daily work tree' (mention-single)
-  - **Decision** `decision:llohann-duties-release-split-2026-11-05` 'Decision — Standing duties: release ops → Marek; QA → Matteo' (mention-narrowest)
+  - **Decision** `decision:ideas-and-day-tree-2026-08-17` 'Ideas dump + daily work tree' (mention-dominant)
   - **Decision** `decision:wiki-cutover-and-public-welcome-2026-11-30` 'Wiki cutover rule & single public welcome subtree' (fm-hub)
   - **Service** `service:leonardo-brain` 'leonardo.brain — Hetzner Box mount owner' (entity-hint)
   - **Service** `service:leonardo-nodes` 'leonardo-nodes (auditable pipelines) (routing)' (repo-name-root)
@@ -377,16 +410,24 @@ Relations dropped because the target is not a page (kept in the file, not on the
   - **Proposal** `proposal:2026-11-20-bookstack-federated-wiki` 'BookStack hosts the federated wiki; repos keep skills (+ optional hot/logs)' (fm-hub)
   - **Reference** `reference:gastown-adoption-scope-2026-11-28` 'Gas Town ground-down adoption (leonardo.data)' (fm-hub)
 - **Hub** `hub:platforms-and-infrastructure` 'Platforms and infrastructure' (seed-root)
+  - **Service** `service:annotation-platform` 'Audition / Annotation platform' (root-score)
+    - **Event** `event:data-meeting-2026-11-19` 'Data Meeting — spin-out licence map + release/QA update (2026-11-19)' (fm-hub)
+    - **Event** `event:mail-audition-web-platform` 'Source: Fw: Audition web platform' (repo-match)
+    - **Reference** `reference:no-ssh-annotator-options-2026-10-26` 'No-SSH annotators — options brief (scoping only)' (fm-hub)
+    - **Reference** `reference:no-ssh-annotators-thread-2026-10-26` 'Source: No ssh annotators (Matteo ↔ Llohann + CEO scope adds)' (fm-hub)
   - **Service** `service:leonardo-caddy` 'leonardo-caddy' (repo-name-root)
   - **Service** `service:leonardo-data` 'leonardo.data — Hetzner data / Box account' (entity-hint)
-    - **Decision** `decision:wiki-day-always-log-2026-10-05` 'Always log work on the TODO tree (`wiki-day`)' (mention-single)
+    - **Decision** `decision:data-path-scratch-2026-10-05` '`$DATA_PATH` is scratch; Box is persistent' (mention-dominant)
+    - **Decision** `decision:wiki-day-always-log-2026-10-05` 'Always log work on the TODO tree (`wiki-day`)' (mention-dominant)
     - **Proposal** `proposal:2026-08-21-rename-repo-leonardo-data-lake` 'Rename repo → `leonardo-data-lake`' (key-contains-subject)
-    - **Reference** `reference:monday-mcp-auth` 'Monday MCP auth (Cursor Desktop vs agent CLI)' (mention-single)
+    - **Reference** `reference:imperial-onedrive` 'Imperial personal OneDrive (rclone)' (mention-dominant)
+    - **Reference** `reference:monday-mcp-auth` 'Monday MCP auth (Cursor Desktop vs agent CLI)' (mention-dominant)
   - **Hub** `hub:data-platforms` 'Data Lab platforms (three)' (root-score)
     - **Decision** `decision:data-platforms-2026-08-13` 'Three Data Lab platforms; LC ingest vs development' (key-contains-subject)
     - **Project** `project:auth-unification` 'Unified auth' (hub-repo-overlap)
+      - **Reference** `reference:auth-stores` 'Auth stores' (mention-dominant)
       - **Reference** `reference:auth-unification-plan-2026-10-23` 'Auth unification — scoped plan (2026-10-23)' (fm-hub)
-      - **Reference** `reference:visualization-v1-production` 'Visualization v1 production (data.leonardocentre.org)' (mention-narrowest)
+      - **Reference** `reference:data-inventory` 'Data inventory' (mention-lca)
     - **Project** `project:database` 'Database folder' (hub-repo-overlap)
     - **Project** `project:frontend` 'React + TypeScript + Vite' (hub-repo-overlap)
       - **Decision** `decision:dviz-wp-cutover-2026-09-21` 'Dynamic visualizations production reads WordPress' (repo-match)
@@ -394,16 +435,19 @@ Relations dropped because the target is not a page (kept in the file, not on the
     - **Project** `project:iretriever` 'iretriever package' (hub-repo-overlap)
     - **Project** `project:nginx` 'nginx' (hub-repo-overlap)
     - **Service** `service:caddy` 'Caddy edge (co-owned)' (hub-repo-overlap)
-      - **Reference** `reference:wordpress-mcp-auth` 'WordPress user-admin MCP auth' (mention-narrowest)
     - **Service** `service:cybersecurity` 'Cybersecurity (platforms)' (fm-parent)
       - **Decision** `decision:gp-premium-defer-contributor-2026-11-17` 'Defer GP Premium update (Contributor+ only)' (fm-hub)
       - **Reference** `reference:wordfence-triage-2026-11-17` 'Wordfence residual triage (2026-11-17)' (fm-hub)
       - **Reference** `reference:wp-user-roles` 'WordPress user role slugs' (repo-match)
+    - **Service** `service:embeddings` 'Embeddings + LLM deployment' (hub-repo-overlap)
+      - **Proposal** `proposal:2026-12-01-box-transverse` 'Box Transverse: Tier A vectorized, operated by Lian' (fm-hub)
     - **Service** `service:retriever` 'GOLDEN Retriever product' (hub-repo-overlap)
       - **Decision** `decision:retriever-canonical-2026-08-13` 'Retriever canonical repo is original, not `-taipy`' (key-contains-subject)
-      - **Decision** `decision:text-pipeline-dropped-2026-08-13` 'Drop hub [[text-pipeline]]' (mention-narrowest)
       - **Reference** `reference:retriever-production-deploy` 'Retriever production deploy' (fm-hub)
     - **Service** `service:static-dashboard` 'Static dashboard' (hub-repo-overlap)
+      - **Reference** `reference:visualization-v1-production` 'Visualization v1 production (data.leonardocentre.org)' (mention-dominant)
+    - **Reference** `reference:labs-discovery` 'Labs discovery tree' (mention-dominant)
+  - **Reference** `reference:wordpress-mcp-auth` 'WordPress user-admin MCP auth' (mention-lca)
 
 Without parent (not in a root): 
 - `person:llohann` (Person, person-in-general)

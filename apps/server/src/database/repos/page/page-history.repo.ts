@@ -29,6 +29,10 @@ export class PageHistoryRepo {
     'spaceId',
     'workspaceId',
     'createdAt',
+    'reason',
+    'reasonAuthorId',
+    'reasonSetAt',
+    'provenance',
   ];
 
   async findById(

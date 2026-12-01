@@ -31,6 +31,7 @@ from common import (
     slug,
     write_jsonl,
 )
+
 from ontology_map import CLASS_ORDER, as_list, map_frontmatter, norm_key, v4_id
 
 CORTEX = "leonardo-internal"
@@ -91,7 +92,9 @@ def build_props(
         box_needed.extend(m.box_refs_needed)
         unresolved_skills.extend(m.unresolved_skills)
         if m.legacy_id:
-            props["altLabel"] = list(dict.fromkeys(as_list(props.get("altLabel")) + [m.legacy_id]))
+            props["altLabel"] = list(
+                dict.fromkeys(as_list(props.get("altLabel")) + [m.legacy_id])
+            )
     if "title" not in props and rows:
         props["title"] = rows[0]["title"]
     own = props.get("id")
@@ -143,7 +146,12 @@ def main() -> int:
         for s in r["sections"]:
             if r["disposition"] != "process-rules" and s["kind"] == "process-rule":
                 process_sections.append((r, s))
-            elif s["kind"] in ("skill-pointer", "monday-link", "graph-links", "source-paths"):
+            elif s["kind"] in (
+                "skill-pointer",
+                "monday-link",
+                "graph-links",
+                "source-paths",
+            ):
                 compiled_away[s["kind"]] += 1
         if r["disposition"] == "process-rules":
             process_files.append(r)
@@ -204,14 +212,18 @@ def main() -> int:
 
         canonical = None
         if real:
-            canonical = sorted(
+            canonical = min(
                 real,
                 key=lambda m: (1 if m["repo"] == CORTEX else 0, -m["bytes"], m["path"]),
-            )[0]["path"]
+            )["path"]
 
         tmembers = []
         for m in [*members, *redirect_rows.get(key, [])]:
-            role = "redirect-stub" if m["disposition"] == "redirect" else role_of(m, canonical or "")
+            role = (
+                "redirect-stub"
+                if m["disposition"] == "redirect"
+                else role_of(m, canonical or "")
+            )
             tmembers.append(
                 {
                     "path": m["path"],
@@ -247,8 +259,13 @@ def main() -> int:
         mention_ids: list[str] = []
         for m in real:
             mention_ids.extend(m["mentions"]["ids"])
+        counts: Counter[str] = Counter()
+        for m in real:
+            counts.update(m["mentions"].get("id_counts") or {})
+        counts.pop(key, None)
         mentions = {
             "ids": list(dict.fromkeys(i for i in mention_ids if i != key)),
+            "id_counts": dict(counts),
             "repos": sorted({x for m in members for x in m["mentions"]["repos"]}),
             "skills": sorted({x for m in members for x in m["mentions"]["skills"]}),
             "box": sorted({x for m in members for x in m["mentions"]["box"]}),
@@ -263,7 +280,9 @@ def main() -> int:
                 (m["class_rule"] for m in real if m["class_candidate"] == cls), ""
             ),
             "action": action,
-            "title": (canonical and next(m["title"] for m in real if m["path"] == canonical))
+            "title": (
+                canonical and next(m["title"] for m in real if m["path"] == canonical)
+            )
             or members[0]["title"],
             "canonical": canonical,
             "members": tmembers,
@@ -286,10 +305,13 @@ def main() -> int:
                 dict.fromkeys(
                     norm_key(h)
                     for m in real
-                    for h in as_list(m["fm"].get("parent")) + as_list(m["fm"].get("isPartOf"))
+                    for h in as_list(m["fm"].get("parent"))
+                    + as_list(m["fm"].get("isPartOf"))
                 )
             ),
-            "fm_tree": next((m["fm"].get("tree") for m in real if m["fm"].get("tree")), None),
+            "fm_tree": next(
+                (m["fm"].get("tree") for m in real if m["fm"].get("tree")), None
+            ),
             "repos_home": sorted({m["repo"] for m in members}),
         }
         if cls:
@@ -305,7 +327,9 @@ def main() -> int:
                 if rr.get("legacy_id"):
                     alias_stems.append(rr["legacy_id"])
             if alias_stems:
-                p["altLabel"] = list(dict.fromkeys(as_list(p.get("altLabel")) + alias_stems))
+                p["altLabel"] = list(
+                    dict.fromkeys(as_list(p.get("altLabel")) + alias_stems)
+                )
             t["props_preview"] = {k: v for k, v in p.items() if not k.startswith("_")}
             t["git_paths"] = p["_git_paths"]
             t["repos"] = p["_repos"]
@@ -315,7 +339,9 @@ def main() -> int:
             t["reports"] = p["_reports"]
         else:
             t["git_paths"] = [m["path"] for m in members]
-            t["repos"] = sorted({x for m in repo_rows for x in m["fm"].get("repos") or []})
+            t["repos"] = sorted(
+                {x for m in repo_rows for x in m["fm"].get("repos") or []}
+            )
             t["reports"] = []
         targets.append(t)
 
@@ -328,8 +354,13 @@ def main() -> int:
     sims: dict[str, set[str]] = defaultdict(set)
     for i, a in enumerate(keys):
         for b in keys[i + 1 :]:
-            if difflib.SequenceMatcher(None, a, b).ratio() >= 0.88 and not (
-                a[:10].isdigit() or b[:4].isdigit()
+            if (
+                (
+                    difflib.SequenceMatcher(None, a, b).ratio() >= 0.88
+                    and not (a[:10].isdigit() or b[:4].isdigit())
+                )
+                or a == f"leonardo-{b}"
+                or b == f"leonardo-{a}"
             ):
                 sims[a].add(b)
                 sims[b].add(a)
@@ -345,11 +376,15 @@ def main() -> int:
         t["alias_keys"] = sorted(a for a, k in alias_keys.items() if k == t["key"])
 
     n = write_jsonl(TARGETS, targets)
-    write_process_report(process_files, process_sections, skills, compiled_away, targets)
+    write_process_report(
+        process_files, process_sections, skills, compiled_away, targets
+    )
 
     created = [t for t in targets if t["action"] == "create"]
     merged = [t for t in targets if t["merge"]]
-    print(f"targets: {n} ({len(created)} pages, {n - len(created)} fold/alias) → {TARGETS}")
+    print(
+        f"targets: {n} ({len(created)} pages, {n - len(created)} fold/alias) → {TARGETS}"
+    )
     print(f"  by class: {dict(Counter(t['class'] for t in created))}")
     print(
         f"  merged (≥2 real files): {len(merged)}; routing-stub collapses: "
@@ -413,7 +448,9 @@ def write_process_report(
         "| Source | Section | Lines | Chars | Suggested home |",
         "|--------|---------|-------|-------|----------------|",
     ]
-    for r, s in sorted(process_sections, key=lambda x: (x[0]["path"], x[1]["start_line"])):
+    for r, s in sorted(
+        process_sections, key=lambda x: (x[0]["path"], x[1]["start_line"])
+    ):
         hs = slug(s["heading"])
         match = [n for n in skills if n in hs or hs in n][:2]
         if not match:
@@ -438,7 +475,9 @@ def write_process_report(
             missing[sk].append(t["key"])
     if missing:
         for sk, ts in sorted(missing.items()):
-            lines.append(f"- `{sk}`: named on {', '.join(sorted(ts)[:6])}; no github-skill link yet")
+            lines.append(
+                f"- `{sk}`: named on {', '.join(sorted(ts)[:6])}; no github-skill link yet"
+            )
     else:
         lines.append("_none_")
     lines.append("")

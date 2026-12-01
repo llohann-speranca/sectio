@@ -110,6 +110,9 @@ class Docmost:
         raise RuntimeError(f"{method} {path} rate limited")
 
 
+NO_FOLDERS = False  # set from --no-folders in main()
+
+
 def load_docs() -> list[Doc]:
     docs: list[Doc] = []
     for wiki in sorted(CODEBASE.glob("leonardo-*/wiki")):
@@ -130,30 +133,13 @@ def load_docs() -> list[Doc]:
                     fm = {}
                 body = raw[m.end() :]
             h1 = H1_RE.search(body)
-            title = str(fm.get("title") or (h1.group(1) if h1 else rel.stem))[
-                :250
-            ]
-            entity_hint = None
-            if str(fm.get("type")) == "entity":
-                low = title.lower()
-                if "person" in low or rel.parts[:1] == ("entities",):
-                    entity_hint = (
-                        "person"
-                        if "llohann" in rel.stem or "person" in low
-                        else "system"
-                        if "leonardo-" in rel.stem
-                        else None
-                    )
-            source_as_event = str(fm.get("type")) == "source" and (
-                "mail" in rel.as_posix() or "meeting" in rel.as_posix()
-            )
+            title = str(fm.get("title") or (h1.group(1) if h1 else rel.stem))[:250]
             mapped = map_frontmatter(
                 fm,
                 repo=repo,
                 stem=rel.stem,
                 source_path=f"{repo}/wiki/{rel.as_posix()}",
-                entity_hint=entity_hint,
-                source_as_event=source_as_event,
+                rel_path=f"wiki/{rel.as_posix()}",
             )
             docs.append(
                 Doc(
@@ -187,10 +173,11 @@ def emit_markdown(doc: Doc) -> str:
             lines.append(f"{k}: {v}")
     lines.append("---")
     lines.append("")
-    lines.append(
-        f"> Ingest copy of `{doc.source}`. Git markdown remains SoT until cutover."
-    )
-    lines.append("")
+    if not NO_FOLDERS:  # v4 pages never carry git paths
+        lines.append(
+            f"> Ingest copy of `{doc.source}`. Git markdown remains SoT until cutover."
+        )
+        lines.append("")
     for section in doc.body_sections:
         lines.append(section)
         lines.append("")
@@ -269,7 +256,11 @@ def load_sectio_index(space_id: str) -> dict[str, tuple[str, str]]:
 
 
 def ensure_child(
-    dm: Docmost, space_id: str, parent_id: str | None, title: str, markdown: str | None = None
+    dm: Docmost,
+    space_id: str,
+    parent_id: str | None,
+    title: str,
+    markdown: str | None = None,
 ) -> dict:
     # Try to find existing child by title via sidebar
     result = dm.call(
@@ -301,15 +292,17 @@ def main() -> None:
     ap.add_argument(
         "--no-folders",
         action="store_true",
-        help="Do not create folder scaffolds or System repo pages; parent follows isPartOf",
+        help="No folder scaffolds, System repo pages or git-path notes; parent follows isPartOf",
     )
     args = ap.parse_args()
+    global NO_FOLDERS
+    NO_FOLDERS = args.no_folders
     dm = Docmost()
     if args.rewrite_only:
         print("rewrite-only: use second-pass logic via full ingest for now")
         return
 
-    space_id, space_slug = ensure_space(dm)
+    space_id, _space_slug = ensure_space(dm)
     docs = load_docs()
     active = [d for d in docs if not d.skip]
     skipped = [d for d in docs if d.skip]
@@ -352,9 +345,7 @@ def main() -> None:
                 else:
                     md_lines.append(f"{k}: {v}")
             md_lines.extend(["---", "", f"System page for git repo `{repo}`."])
-            hub = ensure_child(
-                dm, space_id, root_id, repo, "\n".join(md_lines)
-            )
+            hub = ensure_child(dm, space_id, root_id, repo, "\n".join(md_lines))
             repo_hubs[repo] = hub["id"]
             print(f"system {repo} -> {hub['id']}")
     else:
@@ -382,9 +373,32 @@ def main() -> None:
                 parent = section_ids[key]
         else:
             # Resolve parent from isPartOf when the parent page already exists.
+            # Exact id first, then same key under any prefix.
             part = d.props.get("isPartOf")
-            if isinstance(part, str) and part in sectio_index:
-                parent = sectio_index[part][0]
+            if isinstance(part, str):
+                if part in sectio_index:
+                    parent = sectio_index[part][0]
+                else:
+                    tail = part.split(":", 1)[-1]
+                    hit = next(
+                        (
+                            v
+                            for k, v in sectio_index.items()
+                            if k.split(":", 1)[-1] == tail
+                        ),
+                        None,
+                    )
+                    parent = hit[0] if hit else None
+            if (
+                not parent
+                and d.props.get("type") != "Hub"
+                and not (d.props.get("id") and d.props["id"] in sectio_index)
+            ):
+                reports.append(
+                    f"{d.source}: skipped create, parent {part!r} not in the space "
+                    "(use deploy/reingest/apply.py for tree-ordered upserts)"
+                )
+                continue
         md = emit_markdown(d)
         sectio_id = str(d.props.get("id") or "")
         existing = sectio_index.get(sectio_id) if sectio_id else None
@@ -425,7 +439,9 @@ def main() -> None:
         by_stem.setdefault(d.stem.lower(), []).append(d)
         done = created + updated
         if done % 25 == 0:
-            print(f"  upserted {done}/{len(active)} (created={created}, updated={updated})")
+            print(
+                f"  upserted {done}/{len(active)} (created={created}, updated={updated})"
+            )
 
     resolved = unresolved = 0
     unresolved_links: list[str] = []

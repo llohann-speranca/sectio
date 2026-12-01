@@ -309,6 +309,20 @@ export class PageController {
       });
     }
 
+    if (createPageDto.reason?.trim() || createPageDto.provenance) {
+      const withContent = await this.pageRepo.findById(page.id, {
+        includeContent: true,
+      });
+      if (withContent) {
+        await this.pageHistoryRepo.saveHistory(withContent, {
+          contributorIds: [user.id],
+          reason: createPageDto.reason?.trim(),
+          reasonAuthorId: user.id,
+          provenance: createPageDto.provenance ?? undefined,
+        });
+      }
+    }
+
     if (
       createPageDto.format &&
       createPageDto.format !== 'json' &&

@@ -79,7 +79,9 @@ def main() -> None:
             (CFG / "admin-password").read_text().strip(),
         )
         owner_mode = "admin-then-sql"
-        print("WARN: commissioned under admin session; will retarget owner_id to Imperial")
+        print(
+            "WARN: commissioned under admin session; will retarget owner_id to Imperial"
+        )
 
     def call(path: str, **kw):
         r = s.post(f"{BASE}/api/{path}", timeout=120, **kw)
@@ -100,9 +102,7 @@ def main() -> None:
     agent_id = lian["userId"]
     print("agent", agent_id, lian.get("email"))
 
-    imperial_id = _db(
-        f"SELECT id FROM users WHERE email = '{IMPERIAL_EMAIL}' LIMIT 1;"
-    )
+    imperial_id = _db(f"SELECT id FROM users WHERE email = '{IMPERIAL_EMAIL}' LIMIT 1;")
     if not imperial_id:
         raise RuntimeError(f"Imperial user not found: {IMPERIAL_EMAIL}")
 

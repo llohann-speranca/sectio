@@ -20,7 +20,6 @@ from collections import Counter, defaultdict
 from typing import Any
 
 import yaml
-
 from common import (
     MANIFEST,
     ORG_YAML,
@@ -33,6 +32,8 @@ from common import (
     skill_index,
     write_jsonl,
 )
+from targets import build_props
+
 from ontology_map import (
     CLASS_ORDER,
     OWNER_REQUIRED,
@@ -40,7 +41,6 @@ from ontology_map import (
     norm_key,
     repo_link,
 )
-from targets import build_props
 
 STRUCTURAL = {"Hub", "Programme", "Project", "Service"}
 UMBRELLA = {"data-lab"}  # pre-v4 root hub; replaced by the four roots (human decides)
@@ -193,14 +193,19 @@ def ensure_org(force: bool = False) -> dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--force-org", action="store_true", help="regenerate organization.yaml")
+    ap.add_argument(
+        "--force-org", action="store_true", help="regenerate organization.yaml"
+    )
     args = ap.parse_args()
 
     org = ensure_org(args.force_org)
     roots = org["roots"]
     default_owner = org.get("default_owner", "person:llohann")
     ov = org.get("overrides") or {}
-    ov_parents = {norm_key(k) if ":" not in k else k: v for k, v in (ov.get("parents") or {}).items()}
+    ov_parents = {
+        norm_key(k) if ":" not in k else k: v
+        for k, v in (ov.get("parents") or {}).items()
+    }
 
     remotes = repo_remotes()
     repo_urls = {r: v["url"] for r, v in remotes.items()}
@@ -245,8 +250,11 @@ def main() -> int:
             return final_id[alias_to_key[key]]
         return None
 
-    def id_resolver(stem: str) -> str:
-        return resolve_key(stem) or f"unresolved:{norm_key(stem)}"
+    def id_resolver(stem: str) -> str | None:
+        hit = resolve_key(stem)
+        if hit or ":" in stem:  # explicit ids the corpus does not know stay as written
+            return hit
+        return f"unresolved:{norm_key(stem)}"
 
     def target_for(stem: str) -> dict[str, Any] | None:
         key = norm_key(stem)
@@ -273,23 +281,30 @@ def main() -> int:
         t = pages[k]
         sc: dict[str, float] = defaultdict(float)
         ev: list[str] = []
-        for repo in sorted(repos_of[k]):
+        primary = (as_list(built[k].get("_repos")) or [""])[
+            0
+        ]  # first listed = owning repo
+        for repo in as_list(built[k].get("_repos")):
             rid = repo_root.get(repo)
             if rid:
-                sc[rid] += 1
-                ev.append(f"repo {repo}→{rid.split(':')[1]}")
+                w = 1.5 if repo == primary else 1.0
+                sc[rid] += w
+                ev.append(f"repo {repo}→{rid.split(':')[1]}(+{w:g})")
         tree = str(t.get("fm_tree") or "")
         tree_map = {
             "development": ("hub:data-development", 2.0),
             "ai-automation": ("hub:ai-automation", 2.0),
-            "data-delivery": ("hub:data-delivery", 1.0),
-            "both": ("hub:data-delivery", 0.5),
+            "data-delivery": (
+                "hub:data-delivery",
+                0.5,
+            ),  # the tree also covers platforms
+            "both": ("hub:data-delivery", 0.25),
             "labs-discovery": ("hub:data-delivery", 1.0),
         }
         if tree in tree_map:
             rid, w = tree_map[tree]
             sc[rid] += w
-            ev.append(f"tree={tree}→{rid.split(':')[1]}(+{w})")
+            ev.append(f"tree={tree}→{rid.split(':')[1]}(+{w:g})")
         if not sc:
             for repo in t["mentions"]["repos"]:
                 rid = repo_root.get(repo)
@@ -310,7 +325,11 @@ def main() -> int:
             return repo_root[key], "repo-name-root", f"page is about repo {key}"
         sc, ev = root_scores(k)
         if not sc:
-            return "hub:data-delivery", "fallback-root", "no repo/tree evidence; default root"
+            return (
+                "hub:data-delivery",
+                "fallback-root",
+                "no repo/tree evidence; default root",
+            )
         ranked = sorted(sc.items(), key=lambda kv: (-kv[1], order.index(kv[0])))
         tie = len(ranked) > 1 and ranked[0][1] == ranked[1][1]
         scores = ", ".join(f"{r.split(':')[1]}={v:g}" for r, v in ranked)
@@ -332,18 +351,25 @@ def main() -> int:
     structural_keys = sorted(k for k in pages if cls_of[k] in STRUCTURAL)
     hub_keys = [k for k in structural_keys if cls_of[k] == "Hub" and k not in UMBRELLA]
     root_of: dict[str, str] = {}
+    all_keys = sorted(pages)
 
-    for k in sorted(pages):
+    # pass 1: roots, overrides, people, structural pages (Hub/Programme/Project/Service)
+    for k in all_keys:
         t = pages[k]
         fid = final_id[k]
         cls = cls_of[k]
         if fid in root_by_id:
-            rule[k], evidence[k], confidence[k] = "seed-root", "provisional root (plan §4)", "high"
+            rule[k], evidence[k], confidence[k] = (
+                "seed-root",
+                "provisional root (plan §4)",
+                "high",
+            )
             continue
-        # a. override
         ovp = ov_parents.get(k) or ov_parents.get(fid)
         if ovp:
-            set_parent(k, resolve_key(ovp) or ovp, "override", "organization.yaml", "high")
+            set_parent(
+                k, resolve_key(ovp) or ovp, "override", "organization.yaml", "high"
+            )
             continue
         if cls == "Person":
             rule[k], evidence[k], confidence[k] = (
@@ -352,63 +378,128 @@ def main() -> int:
                 "high",
             )
             continue
-        if cls in STRUCTURAL:
-            # b. explicit frontmatter parent
-            for p in t.get("fm_parent") or []:
-                pid = resolve_key(p)
-                if pid and pid != fid:
-                    set_parent(k, pid, "fm-parent", f"frontmatter parent: {p}", "high")
-                    break
-            if k in parent:
-                continue
-            rid, r, e = best_root(k)
-            root_of[k] = rid
-            conf = "low" if r in ("fallback-root", "root-score:tie") else "medium"
-            set_parent(k, rid, r, e, conf)
+        if cls not in STRUCTURAL:
             continue
-        # non-structural (Decision, Event, Proposal, Reference)
+        for p in t.get("fm_parent") or []:  # explicit frontmatter parent
+            pid = resolve_key(p)
+            if pid and pid != fid:
+                set_parent(k, pid, "fm-parent", f"frontmatter parent: {p}", "high")
+                break
+        if k in parent:
+            continue
+        rid, r, e = best_root(k)
+        root_of[k] = rid
+        conf = "low" if r in ("fallback-root", "root-score:tie") else "medium"
+        set_parent(k, rid, r, e, conf)
+
+    # narrowing: a structural page goes under a Hub that mentions it and covers its repos
+    for k in structural_keys:
+        if rule.get(k) not in (
+            "root-score",
+            "root-score:tie",
+            "repo-name-root",
+            "entity-hint",
+        ):
+            continue
+        fid = final_id[k]
+        cands: list[tuple[int, int, str]] = []
+        for h in hub_keys:
+            if h == k or final_id[h] in root_by_id or root_of.get(h) != root_of.get(k):
+                continue
+            overlap = repos_of[k] & repos_of[h]
+            mentioned = norm_key(k) in pages[h]["mentions"]["ids"]
+            cover = len(overlap) / len(repos_of[k]) if repos_of[k] else 0.0
+            if (mentioned and overlap and cover >= 0.6) or cover >= 0.8:
+                cands.append((0 if mentioned else 1, -len(overlap), h))
+        if cands:
+            h = min(cands)[2]
+            if not is_descendant(final_id[h], fid, parent, final_id):
+                set_parent(
+                    k,
+                    final_id[h],
+                    "hub-repo-overlap",
+                    f"hub {h} mentions/lists it and covers repos {sorted(repos_of[k] & repos_of[h])}",
+                    "medium",
+                )
+
+    def ancestors(k: str) -> list[str]:
+        """Page ids from k's parent up to its root (inclusive)."""
+        chain: list[str] = []
+        cur = parent.get(k)
+        while cur and cur not in chain and len(chain) < 30:
+            chain.append(cur)
+            nxt = next((kk for kk, v in final_id.items() if v == cur), None)
+            cur = parent.get(nxt) if nxt else None
+        return chain
+
+    # pass 2: everything else (Decision, Event, Proposal, Reference)
+    for k in all_keys:
+        if k in parent or k in rule:
+            continue
+        t = pages[k]
+        fid = final_id[k]
         repo_hint: list[str] = []
         for h in [*t.get("fm_hubs", []), *t.get("fm_parent", [])]:
             pid = resolve_key(h)
             tgt = target_for(h)
-            if pid and pid != fid and (pid in root_by_id or (tgt and cls_of[tgt["key"]] in STRUCTURAL)):
+            if (
+                pid
+                and pid != fid
+                and (pid in root_by_id or (tgt and cls_of[tgt["key"]] in STRUCTURAL))
+            ):
                 set_parent(k, pid, "fm-hub", f"frontmatter hub: {h}", "high")
                 break
             if h.startswith("leonardo-"):
                 repo_hint.append(h)
         if k in parent:
             continue
-        # key names its subject (longest structural key contained in the page key)
-        cands = [
+        # the id names its subject (longest structural key contained in the page key)
+        named = [
             s
             for s in structural_keys
-            if s != k and len(s) >= 6 and s not in UMBRELLA and (k.startswith(s) or f"-{s}-" in f"-{k}-")
+            if s != k
+            and len(s) >= 6
+            and s not in UMBRELLA
+            and (k.startswith(s) or f"-{s}-" in f"-{k}-")
         ]
-        if cands:
-            s = max(cands, key=len)
-            set_parent(k, final_id[s], "key-contains-subject", f"id contains '{s}'", "medium")
-            continue
-        # most-mentioned structural page
-        ment = [
-            (m, cls_of[pages[m]["key"]])
-            for m in (target_for(i)["key"] if target_for(i) else None for i in t["mentions"]["ids"])
-            if m and cls_of.get(m) in STRUCTURAL and m not in UMBRELLA and m != k
-        ]
-        if ment:
-            counts = Counter(m for m, _ in ment)
-            top = counts.most_common()
-            best = [m for m, c in top if c == top[0][1]]
-            narrow = sorted(best, key=lambda m: (len(repos_of[m]) or 99, CLASS_ORDER[cls_of[m]], m))
-            conf = "medium" if len(narrow) == 1 and len(counts) <= 3 else "low"
+        if named:
+            s = max(named, key=len)
             set_parent(
-                k,
-                final_id[narrow[0]],
-                "mention-narrowest" if len(counts) > 1 else "mention-single",
-                "mentions " + ", ".join(sorted(counts))[:200],
-                conf,
+                k, final_id[s], "key-contains-subject", f"id contains '{s}'", "medium"
             )
             continue
-        # home repo → narrowest structural page that lists the repo
+        # most-mentioned structural pages; ties resolve to their lowest common ancestor
+        counts: Counter[str] = Counter()
+        for i, n in (t["mentions"].get("id_counts") or {}).items():
+            tgt = target_for(i)
+            if (
+                tgt
+                and cls_of.get(tgt["key"]) in STRUCTURAL
+                and tgt["key"] not in UMBRELLA
+            ) and tgt["key"] != k:
+                counts[tgt["key"]] += n
+        if counts:
+            ranked = counts.most_common()
+            top_n = ranked[0][1]
+            top = [m for m, n in ranked if n == top_n]
+            summary = ", ".join(f"{m}×{n}" for m, n in ranked[:5])
+            if len(top) == 1:
+                second = ranked[1][1] if len(ranked) > 1 else 0
+                conf = "medium" if top_n >= max(2, 2 * second) else "low"
+                set_parent(
+                    k, final_id[top[0]], "mention-dominant", f"mentions {summary}", conf
+                )
+                continue
+            chains = [[final_id[m], *ancestors(m)] for m in top]
+            common = [c for c in chains[0] if all(c in ch for ch in chains[1:])]
+            set_parent(
+                k,
+                common[0] if common else final_id[min(top)],
+                "mention-lca",
+                f"tied mentions {summary}; lowest common ancestor",
+                "low",
+            )
+            continue
         homes = [r for r in t["repos_home"] if r != "leonardo-internal"] + repo_hint
         match = sorted(
             (
@@ -420,39 +511,30 @@ def main() -> int:
         )
         if match:
             set_parent(
-                k, final_id[match[0]], "repo-match", f"home repo {sorted(homes)}→{match[0]}", "low"
+                k,
+                final_id[match[0]],
+                "repo-match",
+                f"home repo {sorted(homes)}→{match[0]}",
+                "low",
             )
             continue
         rid = next((repo_root[h] for h in homes if h in repo_root), None)
         if rid:
-            set_parent(k, rid, "repo-root", f"home repo {sorted(homes)}→{rid.split(':')[1]}", "low")
+            set_parent(
+                k,
+                rid,
+                "repo-root",
+                f"home repo {sorted(homes)}→{rid.split(':')[1]}",
+                "low",
+            )
             continue
-        set_parent(k, "hub:data-delivery", "fallback-root", "no hub, mention or repo evidence", "low")
-
-    # ---- narrowing: structural pages under a Hub that mentions them and shares repos
-    for k in structural_keys:
-        if rule.get(k) not in ("root-score", "root-score:tie", "repo-name-root", "entity-hint"):
-            continue
-        fid = final_id[k]
-        cands: list[tuple[int, int, str]] = []
-        for h in hub_keys:
-            if h == k or final_id[h] in root_by_id or root_of.get(h) != root_of.get(k):
-                continue
-            overlap = repos_of[k] & repos_of[h]
-            mentioned = norm_key(k) in pages[h]["mentions"]["ids"]
-            cover = len(overlap) / len(repos_of[k]) if repos_of[k] else 0.0
-            if (mentioned and overlap) or cover >= 0.6:
-                cands.append((0 if mentioned else 1, -len(overlap), h))
-        if cands:
-            h = sorted(cands)[0][2]
-            if not is_descendant(final_id[h], fid, parent, final_id):
-                set_parent(
-                    k,
-                    final_id[h],
-                    "hub-repo-overlap",
-                    f"hub {h} lists/mentions it and shares repos {sorted(repos_of[k] & repos_of[h])}",
-                    "medium",
-                )
+        set_parent(
+            k,
+            "hub:data-delivery",
+            "fallback-root",
+            "no hub, mention or repo evidence",
+            "low",
+        )
 
     # ---- cycles
     id_to_key = {v: k for k, v in final_id.items()}
@@ -464,7 +546,9 @@ def main() -> int:
             nxt = id_to_key.get(parent[cur])
             if nxt is None or nxt in seen or len(seen) > 25:
                 rid, _, e = best_root(k)
-                set_parent(k, rid, "cycle-broken", f"parent chain loops via {nxt}; {e}", "low")
+                set_parent(
+                    k, rid, "cycle-broken", f"parent chain loops via {nxt}; {e}", "low"
+                )
                 break
             cur = nxt
 
@@ -513,7 +597,9 @@ def main() -> int:
             if resolve_key(h) and resolve_key(h) not in (pid, fid)
         ]
         if extra_hubs:
-            props["isAbout"] = list(dict.fromkeys(as_list(props.get("isAbout")) + extra_hubs))
+            props["isAbout"] = list(
+                dict.fromkeys(as_list(props.get("isAbout")) + extra_hubs)
+            )
         if pid:
             props["isPartOf"] = pid
         else:
@@ -528,13 +614,19 @@ def main() -> int:
 
         gate: dict[str, Any] = {"owner_defaulted": owner_defaulted}
         if cls == "Decision":
-            about_events = [a for a in as_list(props.get("isAbout")) if id_to_key.get(a) in event_keys]
+            about_events = [
+                a
+                for a in as_list(props.get("isAbout"))
+                if id_to_key.get(a) in event_keys
+            ]
             refs = as_list(props.get("externalRefs"))
             if about_events:
                 gate["decision_grounding"] = "isAbout-event"
             elif event_mentions.get(k):
                 ev_id = final_id[event_mentions[k][0]]
-                props["isAbout"] = list(dict.fromkeys(as_list(props.get("isAbout")) + [ev_id]))
+                props["isAbout"] = list(
+                    dict.fromkeys(as_list(props.get("isAbout")) + [ev_id])
+                )
                 gate["decision_grounding"] = "event-mentions-decision"
             elif refs:
                 gate["decision_grounding"] = "externalRefs"
@@ -543,7 +635,13 @@ def main() -> int:
         if cls == "Task":
             gate["task"] = "needs monday ref"
 
-        inferred = rule.get(k, "") not in ("override", "fm-parent", "fm-hub", "seed-root", "person-in-general")
+        inferred = rule.get(k, "") not in (
+            "override",
+            "fm-parent",
+            "fm-hub",
+            "seed-root",
+            "person-in-general",
+        )
         rows.append(
             {
                 "key": k,
@@ -585,10 +683,24 @@ def main() -> int:
                 dict.fromkeys(as_list(existing["props"].get("externalRefs")) + links)
             )
             existing["props"].setdefault("owner", default_owner)
-            existing["root_text"] = {"what_goes_here": r["what_goes_here"], "what_does_not": r["what_does_not"]}
+            old_title = existing["props"].get("title")
+            if old_title and old_title != r["title"]:
+                existing["props"]["altLabel"] = list(
+                    dict.fromkeys(
+                        as_list(existing["props"].get("altLabel")) + [old_title]
+                    )
+                )
+            existing["props"]["title"] = r["title"]
+            existing["title"] = r["title"]
+            existing["root_text"] = {
+                "what_goes_here": r["what_goes_here"],
+                "what_does_not": r["what_does_not"],
+            }
             existing["parent_rule"] = "seed-root"
             continue
-        absorbed_targets = [k for k, rid in absorbed.items() if rid == r["id"] and k in pages]
+        absorbed_targets = [
+            k for k, rid in absorbed.items() if rid == r["id"] and k in pages
+        ]
         members = [m for k in absorbed_targets for m in pages[k]["members"]]
         sections = [s for k in absorbed_targets for s in pages[k]["sections"]]
         legacy = [f"page:{k}" for k in absorbed_targets]
@@ -619,7 +731,9 @@ def main() -> int:
                 "git_paths": sorted({m["path"] for m in members}),
                 "body_sections": [],
                 "box_refs_needed": [],
-                "unresolved_skills": [s for s in r.get("skills") or [] if s not in skill_urls],
+                "unresolved_skills": [
+                    s for s in r.get("skills") or [] if s not in skill_urls
+                ],
                 "similar_to": [],
                 "split_candidates": [],
                 "gates": {"owner_defaulted": True},
@@ -643,12 +757,7 @@ def main() -> int:
     }
     unlinked = sorted(
         {t["key"] for t in folds if t["key"] not in linked_repos}
-        | {
-            repo
-            for t in folds
-            for repo in t["repos"]
-            if repo not in linked_repos
-        }
+        | {repo for t in folds for repo in t["repos"] if repo not in linked_repos}
     )
 
     n = write_jsonl(MANIFEST, sorted(rows, key=lambda r: (r["parent"] or "", r["id"])))
@@ -683,7 +792,10 @@ def main() -> int:
 
 
 def is_descendant(
-    maybe_child_id: str, ancestor_id: str, parent: dict[str, str], final_id: dict[str, str]
+    maybe_child_id: str,
+    ancestor_id: str,
+    parent: dict[str, str],
+    final_id: dict[str, str],
 ) -> bool:
     """True if `ancestor_id` is already on the parent chain of `maybe_child_id`."""
     id_to_key = {v: k for k, v in final_id.items()}
@@ -747,8 +859,10 @@ def write_proposal(
         "",
         f"- Target pages: {len(rows)} ({', '.join(f'{c} {n}' for c, n in sorted(classes.items(), key=lambda kv: CLASS_ORDER[kv[0]]))})",
         f"- Roots (Hub without parent): {sum(1 for r in rows if not r['parent'] and r['class'] == 'Hub')}",
-        f"- Inferred parents (need a human look): {len(inferred)}; "
-        f"of which low confidence: {sum(1 for r in inferred if r['confidence'] == 'low')}",
+        (
+            f"- Inferred parents (need a human look): {len(inferred)}; "
+            f"of which low confidence: {sum(1 for r in inferred if r['confidence'] == 'low')}"
+        ),
         f"- Explicit parents (frontmatter / override / seed): {len(rows) - len(inferred)}",
         f"- Merges (target drawn from ≥2 files): {sum(1 for t in targets if t['merge'])}",
         f"- Routing stubs collapsed into canonical pages: {sum(len(t['routing_stubs']) for t in targets)}",
@@ -766,7 +880,11 @@ def write_proposal(
             f"| `{r['id']}` {r['title']} | {', '.join(r.get('absorbs') or []) or '-'} | "
             f"{len(r.get('repos') or [])} | {len(r.get('skills') or [])} | {len(kids)} |"
         )
-    L += ["", "Each root carries a *what goes here / what does not* paragraph (see organization.yaml).", ""]
+    L += [
+        "",
+        "Each root carries a *what goes here / what does not* paragraph (see organization.yaml).",
+        "",
+    ]
 
     # 1 inferred
     L += [
@@ -778,7 +896,9 @@ def write_proposal(
         "|------------|------|-------|-----------------|------|----------|",
     ]
     conf_order = {"low": 0, "medium": 1, "high": 2}
-    for r in sorted(inferred, key=lambda r: (conf_order[r["confidence"]], r["parent_rule"], r["id"])):
+    for r in sorted(
+        inferred, key=lambda r: (conf_order[r["confidence"]], r["parent_rule"], r["id"])
+    ):
         L.append(
             f"| {r['confidence']} | `{r['id']}` | {r['class']} | `{r['parent']}` | "
             f"{r['parent_rule']} | {(r['parent_evidence'] or '')[:110]} |"
@@ -786,10 +906,16 @@ def write_proposal(
 
     # 2 classes
     L += ["", "## 2. Class choices to confirm", ""]
-    L.append("Heuristics (see `ontology_map.py`): overrides go in `organization.yaml` `classes`.")
+    L.append(
+        "Heuristics (see `ontology_map.py`): overrides go in `organization.yaml` `classes`."
+    )
     L.append("")
     for cls in ("Hub", "Programme", "Service"):
-        ks = sorted(r["id"] for r in rows if r["class"] == cls and r["parent_rule"] != "seed-root")
+        ks = sorted(
+            r["id"]
+            for r in rows
+            if r["class"] == cls and r["parent_rule"] != "seed-root"
+        )
         L.append(f"- **{cls}** ({len(ks)}): " + ", ".join(f"`{k}`" for k in ks))
     conflicts = [r for r in rows if r["class_conflict"]]
     if conflicts:
@@ -804,8 +930,10 @@ def write_proposal(
         )
     L += [
         "- `data-platforms` (Hub) overlaps the root `hub:platforms-and-infrastructure`: merge candidate.",
-        "- Labs (`*-lab`, strategy, research) are Programmes under `hub:data-delivery` until the "
-        "General organization tree exists (they become Teams there).",
+        (
+            "- Labs (`*-lab`, strategy, research) are Programmes under `hub:data-delivery` until the "
+            "General organization tree exists (they become Teams there)."
+        ),
         "",
     ]
 
@@ -813,7 +941,9 @@ def write_proposal(
     L += ["## 3. Merges (one target, several files)", ""]
     for t in sorted(targets, key=lambda t: t["key"]):
         if t["merge"]:
-            real = [m["path"] for m in t["members"] if m["role"] in ("canonical", "merge")]
+            real = [
+                m["path"] for m in t["members"] if m["role"] in ("canonical", "merge")
+            ]
             L.append(f"- `{t['id']}` ← " + "; ".join(f"`{p}`" for p in real))
     L += ["", "## 4. Folds", ""]
     L.append(
@@ -836,7 +966,9 @@ def write_proposal(
         + ", ".join(sorted({t["key"] for t in folds}))
     )
     if unlinked:
-        L.append(f"- Repos with no hub linking them (add to a root's `repos`): {', '.join(unlinked)}")
+        L.append(
+            f"- Repos with no hub linking them (add to a root's `repos`): {', '.join(unlinked)}"
+        )
 
     # 5 gates
     L += ["", "## 5. Gate items", ""]
@@ -847,8 +979,18 @@ def write_proposal(
     for r in unmet[:60]:
         L.append(f"  - `{r['id']}`")
     if len(unmet) > 60:
-        L.append(f"  - … {len(unmet) - 60} more in manifest `gates.decision_grounding == UNMET`")
+        L.append(
+            f"  - … {len(unmet) - 60} more in manifest `gates.decision_grounding == UNMET`"
+        )
     defaulted = [r for r in rows if r["gates"].get("owner_defaulted")]
+    legacy = [
+        r for r in rows if any(m["path"].endswith("/wiki/log.md") for m in r["members"])
+    ]
+    for r in legacy:
+        L.append(
+            f"- `{r['id']}` is the legacy frozen `wiki/log.md` (type: log → Event by TYPE_MAP). "
+            "New events are log JSON files; consider `overrides.drops: [log]`."
+        )
     L.append(
         f"- Owner defaulted to `{org.get('default_owner')}` (required class, none in source): {len(defaulted)}"
     )
@@ -867,11 +1009,29 @@ def write_proposal(
     boxes = [(r["id"], b) for r in rows for b in r["box_refs_needed"]]
     L += ["", "## 6. `box-ref-needed`", ""]
     if boxes:
-        L.append("Box paths found in frontmatter. Written as `box · … · unknown` until a human resolves file id / etag:")
+        L.append(
+            "Box paths found in frontmatter. Written as `box · … · unknown` until a human resolves file id / etag:"
+        )
         for i, b in boxes:
             L.append(f"- `{i}`: `{b}`")
     else:
-        L.append("No Box path in frontmatter. Body mentions are in `subjects.jsonl` (`mentions.box`).")
+        L.append(
+            "No Box path in frontmatter (nothing written to `externalRefs` automatically)."
+        )
+    body_box = [
+        (t["id"], b)
+        for t in targets
+        if t.get("id")
+        for b in t["mentions"].get("box", [])
+    ]
+    if body_box:
+        L += [
+            "",
+            "Box paths named in page bodies. A human decides which become `box ·` references:",
+            "",
+        ]
+        for i, b in sorted(body_box):
+            L.append(f"- `{i}`: `{b[:140]}`")
 
     # 7 duplicates, dangling
     L += ["", "## 7. Near-duplicate ids and dangling references", ""]
@@ -882,9 +1042,15 @@ def write_proposal(
             if pair not in seen_pairs:
                 seen_pairs.add(pair)
     for a, b in sorted(seen_pairs):
-        L.append(f"- `{a}` ~ `{b}`: confirm they are different subjects (similarity is id/title only; TEI not run)")
+        L.append(
+            f"- `{a}` ~ `{b}`: confirm they are different subjects (similarity is id/title only; TEI not run)"
+        )
     if dangling:
-        L += ["", "Relations dropped because the target is not a page (kept in the file, not on the page):", ""]
+        L += [
+            "",
+            "Relations dropped because the target is not a page (kept in the file, not on the page):",
+            "",
+        ]
         agg: dict[str, list[str]] = defaultdict(list)
         for k, rel, tgt in dangling:
             agg[tgt].append(k)
@@ -892,18 +1058,30 @@ def write_proposal(
             L.append(f"- `[[{tgt}]]` ← {len(ks)} page(s), e.g. `{ks[0]}`")
 
     # outline
-    L += ["", "## 8. Outline (all pages)", "", "`Class id (rule)`; leaves are grouped under their parent.", ""]
+    L += [
+        "",
+        "## 8. Outline (all pages)",
+        "",
+        "`Class id (rule)`; leaves are grouped under their parent.",
+        "",
+    ]
 
     def walk(node_id: str, depth: int) -> None:
         r = by_id[node_id]
         kids = children.get(node_id, [])
-        L.append(f"{'  ' * depth}- **{r['class']}** `{r['id']}` {r['title']!r} ({r['parent_rule']})")
+        L.append(
+            f"{'  ' * depth}- **{r['class']}** `{r['id']}` {r['title']!r} ({r['parent_rule']})"
+        )
         for k in kids:
             walk(k["id"], depth + 1)
 
     for r in roots:
         walk(r["id"], 0)
-    orphan = [r for r in rows if r["parent"] is None and r["id"] not in {x["id"] for x in roots}]
+    orphan = [
+        r
+        for r in rows
+        if r["parent"] is None and r["id"] not in {x["id"] for x in roots}
+    ]
     if orphan:
         L += ["", "Without parent (not in a root): "]
         L += [f"- `{r['id']}` ({r['class']}, {r['parent_rule']})" for r in orphan]

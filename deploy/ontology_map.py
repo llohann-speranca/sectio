@@ -267,7 +267,11 @@ def map_type(
         )
     if t == "project":
         if is_repo_page(fm, stem):
-            return None, ["repo page → github link on the hub that uses it"], "skip:repo-page"
+            return (
+                None,
+                ["repo page → github link on the hub that uses it"],
+                "skip:repo-page",
+            )
         cls, rule = classify_project(fm, stem, hub_ids=hub_ids)
         return cls, reports, rule
     if t == "entity":
@@ -300,9 +304,13 @@ def map_owner(raw: Any) -> tuple[str | None, list[str]]:
     s = str(raw).strip()
     if not s or s.lower() == "unknown":
         return None, reports
-    if " / " in s:
+    parts = re.split(r"\s*(?:/|,|&|\band\b)\s*", s)
+    if len(parts) > 1 and parts[0]:
         reports.append(f"owner multi-valued; took first: {s}")
-        s = s.split(" / ", 1)[0].strip()
+        s = parts[0].strip()
+    s = re.sub(r"\s*[(<\[].*$", "", s).strip()  # "Name (email)" → "Name"
+    if not s:
+        return None, reports
     if s in PERSON_NAME_TO_ID:
         return PERSON_NAME_TO_ID[s], reports
     if s.startswith("person:"):
@@ -329,7 +337,9 @@ def monday_item_urls(board: Any, items: Any) -> tuple[list[str], list[str]]:
         if not board_s:
             reports.append(f"monday item {item} missing board")
             continue
-        urls.append(f"https://{MONDAY_TENANT}.monday.com/boards/{board_s}/pulses/{item}")
+        urls.append(
+            f"https://{MONDAY_TENANT}.monday.com/boards/{board_s}/pulses/{item}"
+        )
     return urls, reports
 
 
@@ -364,7 +374,7 @@ def repo_system_page(repo: str, remote_url: str | None = None) -> None:
 
     Kept so older callers fail soft. Use ``repo_link`` to get the externalRefs entry.
     """
-    return None
+    return
 
 
 def classify_ref(item: str) -> str:
@@ -378,7 +388,7 @@ def classify_ref(item: str) -> str:
         return "box"
     if URL_RE.match(s):
         return "monday" if "monday.com/boards/" in s else "url"
-    if s.startswith("path:") or s.startswith("path ·") or s.startswith("git:"):
+    if s.startswith(("path:", "path ·", "git:")):
         return "git-path"
     if GIT_PATH_RE.match(s):
         return "git-path"
@@ -398,7 +408,9 @@ def _dedupe(items: list[str]) -> list[str]:
 # ---------------------------------------------------------------------- main mapper
 
 
-def legacy_prefix(t: str, *, source_as_event: bool = False, entity: str | None = None) -> str:
+def legacy_prefix(
+    t: str, *, source_as_event: bool = False, entity: str | None = None
+) -> str:
     """Prefix the pre-v4 ingest used for this page type (old ids stay resolvable)."""
     if t == "project":
         return "hub"
@@ -471,12 +483,12 @@ def map_frontmatter(
         return out
 
     def resolve(s: str) -> str:
-        if ":" in s:
-            return s
         if id_resolver:
             hit = id_resolver(s)
             if hit:
                 return hit
+        if ":" in s:
+            return s  # explicit id the resolver does not know: keep as written
         return sectio_id("hub", s)
 
     fid = str(fm.get("id") or stem)
@@ -490,7 +502,9 @@ def map_frontmatter(
     ent = None
     if t == "entity":
         ent = "person" if typ == "Person" else "system" if typ == "Service" else None
-    old_prefix = legacy_prefix(t, source_as_event=typ == "Event" and t == "source", entity=ent)
+    old_prefix = legacy_prefix(
+        t, source_as_event=typ == "Event" and t == "source", entity=ent
+    )
     legacy = sectio_id(old_prefix, fid)
     if legacy != out.props["id"]:
         out.legacy_id = legacy
@@ -529,7 +543,9 @@ def map_frontmatter(
                     out.unresolved_repos.append(r)
                     out.reports.append(f"repo {r} has no github remote; not linked")
         else:
-            out.reports.append(f"repos {out.repos} not linked: {typ} is not a link holder")
+            out.reports.append(
+                f"repos {out.repos} not linked: {typ} is not a link holder"
+            )
 
     # -- skills → github-skill URLs when known
     skills = as_list(fm.get("skills_local")) + as_list(fm.get("skill"))
@@ -553,7 +569,9 @@ def map_frontmatter(
         if kind == "git-path" or rel.endswith((".md", ".json")):
             out.git_paths.append(rel)
         elif kind in ("url", "box", "monday", "chat"):
-            refs.append(box_ref(rel) if kind == "box" and not rel.startswith("box ·") else rel)
+            refs.append(
+                box_ref(rel) if kind == "box" and not rel.startswith("box ·") else rel
+            )
         else:
             about.append(resolve(rel))
 
@@ -619,7 +637,8 @@ def map_frontmatter(
 
     # -- Monday
     urls, mrep = monday_item_urls(
-        fm.get("monday_board"), as_list(fm.get("monday_items")) + as_list(fm.get("monday_item"))
+        fm.get("monday_board"),
+        as_list(fm.get("monday_items")) + as_list(fm.get("monday_item")),
     )
     out.reports.extend(mrep)
     refs.extend(urls)
@@ -645,7 +664,8 @@ def map_frontmatter(
         out.body_sections.append(f"Intention: {fm['intention']}")
     if out.unresolved_skills:
         out.body_sections.append(
-            "Skills (no github URL yet): " + ", ".join(f"`{s}`" for s in out.unresolved_skills)
+            "Skills (no github URL yet): "
+            + ", ".join(f"`{s}`" for s in out.unresolved_skills)
         )
     for key in ("audience", "notes", "annotation_method"):
         if fm.get(key):

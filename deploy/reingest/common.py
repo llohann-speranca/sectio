@@ -19,7 +19,7 @@ import yaml
 DEPLOY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DEPLOY))
 
-from ontology_map import norm_key  # noqa: E402
+from ontology_map import norm_key
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
@@ -130,7 +130,9 @@ def repo_remotes() -> dict[str, dict[str, str]]:
     return out
 
 
-def skill_index(remotes: dict[str, dict[str, str]] | None = None) -> dict[str, dict[str, str]]:
+def skill_index(
+    remotes: dict[str, dict[str, str]] | None = None,
+) -> dict[str, dict[str, str]]:
     """skill name → {repo, path, url}. `leonardo-*/.cursor/skills/*/SKILL.md` in git.
 
     Skills stay in git; the page links them (github-skill). Names defined in several
@@ -138,7 +140,9 @@ def skill_index(remotes: dict[str, dict[str, str]] | None = None) -> dict[str, d
     """
     remotes = remotes if remotes is not None else repo_remotes()
     out: dict[str, dict[str, str]] = {}
-    repos = sorted(CODEBASE.iterdir(), key=lambda p: (p.name != "leonardo-internal", p.name))
+    repos = sorted(
+        CODEBASE.iterdir(), key=lambda p: (p.name != "leonardo-internal", p.name)
+    )
     for d in repos:
         if d.name not in remotes:
             continue

@@ -39,6 +39,7 @@ from common import (
     slug,
     write_jsonl,
 )
+
 from ontology_map import as_list, map_frontmatter, norm_key, type_from_path
 
 # Sections that are process rules / procedures: they belong in AGENTS.md or a skill.
@@ -49,10 +50,12 @@ PROCESS_HEADING_RE = re.compile(
 )
 PROCESS_TYPES = {"project", "concept", "note", "plan", "tree", "process"}
 # Sections that restate metadata which is now a property or a link.
-SKILL_HEADING_RE = re.compile(r"\b(repo skills? to load|local dispatcher|skills?)\b", re.I)
-MONDAY_HEADING_RE = re.compile(r"^monday\b", re.I)
-GRAPH_HEADING_RE = re.compile(r"^graph\b", re.I)
-SOURCES_HEADING_RE = re.compile(r"^(sources?|source files?)$", re.I)
+SKILL_HEADING_RE = re.compile(
+    r"\b(repo skills? to load|local dispatcher|skills?)\b", re.IGNORECASE
+)
+MONDAY_HEADING_RE = re.compile(r"^monday\b", re.IGNORECASE)
+GRAPH_HEADING_RE = re.compile(r"^graph\b", re.IGNORECASE)
+SOURCES_HEADING_RE = re.compile(r"^(sources?|source files?)$", re.IGNORECASE)
 
 
 def parse_sections(body: str, line_offset: int) -> list[dict[str, Any]]:
@@ -110,6 +113,17 @@ def section_kind(heading: str, ftype: str, is_process_file: bool) -> str:
     if ftype in PROCESS_TYPES and PROCESS_HEADING_RE.search(h):
         return "process-rule"
     return "knowledge"
+
+
+def clean_box(raw: str) -> str:
+    """Cut a Box path match at prose punctuation."""
+    out = re.split(r";|\. |, | — | - ", raw.strip())[0]
+    return out.strip().rstrip(".,:)")
+
+
+def link_counts(text: str) -> dict[str, int]:
+    c: Counter[str] = Counter(norm_key(m.group(1)) for m in WIKILINK_RE.finditer(text))
+    return dict(c)
 
 
 def link_keys(text: str) -> list[str]:
@@ -183,7 +197,11 @@ def main() -> int:
         )
         first_h1 = H1_RE.search(body)
         redirect_to = None
-        if first_h1 and first_h1.group(1).strip().lower() == "moved" and not is_process_file:
+        if (
+            first_h1
+            and first_h1.group(1).strip().lower() == "moved"
+            and not is_process_file
+        ):
             targets_ = [k for k in link_keys(body) if k != f["key"]]
             redirect_to = targets_[0] if targets_ else None
         if is_process_file:
@@ -225,6 +243,7 @@ def main() -> int:
             )
 
         wl = link_keys(body)
+        id_counts = {k: n for k, n in link_counts(body).items() if k in known}
         ids_resolved = [k for k in wl if k in known]
         ids_unresolved = [k for k in wl if k not in known]
         body_repos = sorted(
@@ -233,9 +252,10 @@ def main() -> int:
             if re.search(rf"(?<![\w-]){re.escape(r)}(?![\w-])", body)
         )
         box = sorted(
-            {m.group(0).strip().rstrip(".,;:") for m in BOX_RE.finditer(body)}
+            {clean_box(m.group(0)) for m in BOX_RE.finditer(body)}
             | {b for b in mapped.box_refs_needed}
         )
+        box = [b for b in box if b and "high security" not in b.lower()]
         skill_names = set(as_list(fm.get("skills_local")) + as_list(fm.get("skill")))
         for entry in fm.get("skills_repo") or []:
             if isinstance(entry, dict) and entry.get("skill"):
@@ -245,7 +265,10 @@ def main() -> int:
         monday = sorted({m.group(0) for m in MONDAY_RE.finditer(body)})
 
         subjects = [primary, norm_key(f["stem"])]
-        subjects += [norm_key(a) for a in as_list(fm.get("aliases")) + as_list(fm.get("formerly"))]
+        subjects += [
+            norm_key(a)
+            for a in as_list(fm.get("aliases")) + as_list(fm.get("formerly"))
+        ]
         subjects += [s["subject"] for s in secs if s["kind"] == "knowledge"]
         raw = f["path"].read_bytes()
         rows.append(
@@ -272,6 +295,7 @@ def main() -> int:
                 "sections": secs,
                 "mentions": {
                     "ids": ids_resolved,
+                    "id_counts": id_counts,
                     "ids_unresolved": ids_unresolved,
                     "repos": sorted(set(mapped.repos) | set(body_repos)),
                     "box": box,
@@ -290,9 +314,13 @@ def main() -> int:
     per_repo = Counter(r["repo"] for r in rows)
     kinds = Counter(s["kind"] for r in rows for s in r["sections"])
     print(f"inventory: {n} files from {len(per_repo)} repos → {args.out}")
-    print(f"  class candidates: {dict(sorted(by_class.items(), key=lambda kv: -kv[1]))}")
+    print(
+        f"  class candidates: {dict(sorted(by_class.items(), key=lambda kv: -kv[1]))}"
+    )
     print(f"  section kinds:    {dict(kinds)}")
-    print(f"  skills indexed:   {len(skills)}; repos with github remote: {len(remotes)}")
+    print(
+        f"  skills indexed:   {len(skills)}; repos with github remote: {len(remotes)}"
+    )
     return 0
 
 
