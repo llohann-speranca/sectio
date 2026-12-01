@@ -1,0 +1,81 @@
+---
+type: plan
+id: plan:2026-12-01-overnight-roadmap
+date: 2026-12-01
+status: in progress
+hub: leonardo-wiki
+---
+
+# Overnight: ingestion and roadmap
+
+Chat `7a4cd7e9-495a-4b6c-9028-f291b095516a`. Cutoff is not taken. This file is the working record.
+
+## UAT
+
+A person runs this in the morning on https://wiki.leonardocentre.org. An item fails if the click and the MCP call disagree.
+
+1. Sign in. Data Lab opens. The sidebar shows Data Lab, and under it Data Delivery, Data Development, AI automation, and Platforms and infrastructure.
+2. Open Systems Lab. The page says Walter Lerchner is the owner. Open Walter's page. It has an email and a Monday link, and it does not say he owns the lab.
+3. Search "data" in the UI and with MCP `search_pages`. The same pages come back for the same words.
+4. Class filter: choose Decision. A Hub does not appear.
+5. `deploy/smoke-mcp.py` exits 0 against `http://127.0.0.1:3200/mcp`.
+6. The Ontology glossary page exists and opens.
+
+Agent UAT is that smoke script plus one `get_page` and one refused write (a non-hub with no `isPartOf` returns `ROOT_NOT_HUB`).
+
+## Acceptance criteria
+
+Met means tested on this host tonight. Not met means the package is not done.
+
+| Package | Criterion | Tonight |
+|---|---|---|
+| MCP | Smoke exits 0. Read tools return pages. A write without `isPartOf` on a non-hub is refused. | Met for the script. Cursor must be reloaded to use the loopback URL. |
+| Person contact | A Person write without email or an external reference is refused. The six people pages have both. | Gate is in code, not in the running image. Pages are live. |
+| Ingestion | Reviewed parents that do not need a human are in the live tree. Unique sentences from dropped decisions are on the parent before any delete. | Partial. Drops not applied. |
+| R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Not started. |
+| R2 | Every agent write in the amendment register has a reason. | Reason is stored on history. Register and UI are not built. |
+| R3 | Parity test passes with written exemptions. | Not started. |
+| R4 | Supersede transaction, search hides superseded pages. | Not started. |
+| R5 | Ended pages drop out of default search. Owner inherits. | Not started. |
+| R6 | `contradicts` opens a conflict page. An agent cannot resolve one alone. | Not started. |
+| R7 | Default search is kind page and scope own. | Not started. Kind is already derived for classes. |
+| R8 | Restore drill recorded. Upstream merge drill written. SSO. | SSO needs Imperial IT. Upstream is fetched and reviewed, not merged. |
+| R9 | Skills point at this wiki. Content move is a cutoff decision. | Cutoff not taken, so content is not moved. |
+
+## Packages and branches
+
+Each package is a branch off `leonardo`, one commit per step. `leonardo` receives a merge only when that package's criterion is met.
+
+1. `wp/mcp-health` — smoke sends provenance and treats the root gate as a pass.
+2. `wp/person-contact` — Person requires email and one external reference.
+3. `wp/cross-space-parent` — a Hub in another space may be `isPartOf` without becoming the sidebar parent. Not deployed.
+4. Ingestion of reviewed parents stays on the live wiki. Deletes wait until the five unique sentences are copied.
+5. R1–R7 are separate branches. They are not started tonight beyond this plan.
+6. Upstream `lt4/main` merges last, after the malice review below, and only onto the integration branch once the packages above that are code are merged.
+
+## Decisions taken
+
+1. The cutoff is not taken. Markdown stays. Nothing is archived.
+2. Cursor on this host uses `http://127.0.0.1:3200/mcp` instead of the public wiki URL. The public URL still serves everyone else.
+3. The smoke test does not rewrite the Data Lab hub. A random search hit that fails `ROOT_NOT_HUB` counts as the writer gate working.
+4. Megazord and the relational database are not moved. Their pages say Data Delivery. The accepted roots say Data Development.
+5. Programme owners are not invented. Business Impact, Chemical, Country, Leadership, and Social Impact stay without an owner.
+6. Caddy stays co-owned in prose. The owner field still points at the joined id that is not a person page. One field cannot hold two people.
+7. `hub:data-lab` stays in the Data Lab space. Moving it to General needs a deploy of the cross-space rule and a membership the agent does not have.
+8. Decision pages that only repeat their parent are not deleted. Five sentences exist only on those pages.
+9. Upstream is not merged and not run. The fetched `lt4/main` is eight commits (v1.13.0 and v1.14.0): LT4-Docs client, Android packaging, and `.lt4docs` base export/import. The new server export/import has no `eval`, no shell, and no live network call. The only `base64 -d` is the Android workflow writing a keystore from a GitHub secret. That workflow is not run here.
+10. `origin/main` is the old Docmost history. Integration stays on `leonardo` until these packages merge. Upstream is not pulled onto `origin/main` tonight.
+
+## Tomorrow morning
+
+Needs Llohann. Do not guess.
+
+- Reload Cursor so the wiki MCP uses loopback.
+- Choose Megazord's hub and the relational database's class and parent.
+- Name owners for Business Impact, Chemical, Country, Leadership, and Social Impact.
+- Say how Caddy's two owners should be stored.
+- Say whether Data Lab the hub moves to General.
+- Run the UAT clicks above.
+- Decide the cutoff. Until then, do not archive markdown.
+- Imperial Entra ID for R8, if SSO is in scope.
+- After the packages that are code have merged, agree to merge the reviewed `lt4/main` onto `leonardo`.

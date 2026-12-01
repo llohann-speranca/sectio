@@ -1,0 +1,18 @@
+{
+  "id": "2026-12-01-overnight-packages",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Overnight start: MCP smoke passes against loopback, Person contact is a write gate, and the cross-space Hub link is committed but not deployed. The rest of R1–R9 and the unsettled parents wait for the morning.",
+  "details": [
+    "Smoke against http://127.0.0.1:3200/mcp exits 0. Cursor mcp.json on this host points at that loopback URL and needs a reload.",
+    "wp/mcp-health 8f5d5a1b5, wp/person-contact 7c3cf636c, wp/cross-space-parent 6a8e63fa3.",
+    "lt4/main was fetched (8 commits, v1.14.0) and not merged. New server export/import has no eval, shell, or live network call.",
+    "Plan: wiki/plans/2026-12-01-overnight-roadmap.md."
+  ],
+  "paths": [
+    "deploy/smoke-mcp.py",
+    "docs/leonardo/schema.yaml",
+    "apps/server/src/leonardo/tree/tree-sync.service.ts",
+    "wiki/plans/2026-12-01-overnight-roadmap.md"
+  ]
+}
