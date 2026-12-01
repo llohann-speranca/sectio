@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-01-r1-saved-queries",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "R1 phase 2 server and MCP: saved queries run through the same search access check. The query view UI is not built, and the running image does not have this code yet.",
+  "details": [
+    "POST /api/pages/query and /api/saved-queries/create|update|delete|list|run.",
+    "MCP query_pages, list_saved_queries, run_saved_query.",
+    "Tests: apps/server src/leonardo/query, 7 passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/query/",
+    "apps/server/src/database/migrations/20261201T200000-leonardo-saved-queries.ts",
+    "wiki/plans/2026-12-01-r1-phase-2-saved-queries.md"
+  ]
+}

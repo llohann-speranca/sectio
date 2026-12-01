@@ -13,10 +13,13 @@ import { TreeSyncService } from './tree/tree-sync.service';
 import { LeonardoMcpTools } from './mcp/leonardo-mcp-tools';
 import { AgentService } from './agents/agent.service';
 import { AgentController } from './agents/agent.controller';
+import { SearchModule } from '../core/search/search.module';
+import { SavedQueryService } from './query/saved-query.service';
+import { SavedQueryController } from './query/saved-query.controller';
 
 @Module({
-  imports: [PageAccessModule, TokenModule, EnvironmentModule],
-  controllers: [PropertyController, AgentController],
+  imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
+  controllers: [PropertyController, AgentController, SavedQueryController],
   providers: [
     PropertyService,
     HubGateService,
@@ -27,6 +30,7 @@ import { AgentController } from './agents/agent.controller';
     TreeSyncService,
     LeonardoMcpTools,
     AgentService,
+    SavedQueryService,
   ],
   exports: [
     PropertyService,
@@ -37,6 +41,7 @@ import { AgentController } from './agents/agent.controller';
     LeonardoMcpTools,
     AgentService,
     GlossaryService,
+    SavedQueryService,
   ],
 })
 export class LeonardoModule {}

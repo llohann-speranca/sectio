@@ -10,6 +10,10 @@ import { ShareRepo } from '@docmost/db/repos/share/share.repo';
 import { PagePermissionRepo } from '@docmost/db/repos/page/page-permission.repo';
 import { buildPropertyFilterExpressions } from '../../leonardo/properties/property-filter.builder';
 import { PropertyDefinition } from '../../leonardo/properties/property.types';
+import {
+  propertySortExpr,
+  resolveBrowseSort,
+} from '../../leonardo/query/browse-sort';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tsquery = require('pg-tsquery')();
@@ -156,7 +160,11 @@ export class SearchService {
         ),
       )
       .where('deletedAt', 'is', null)
-      .$if(browseByFilters, (qb) => qb.orderBy('updatedAt', 'desc'))
+      .$if(browseByFilters, (qb) => {
+        const order = resolveBrowseSort(searchParams.sort, definitions);
+        if (order.kind === 'column') return qb.orderBy(order.column, order.dir);
+        return qb.orderBy(propertySortExpr(order), order.dir);
+      })
       .$if(!browseByFilters, (qb) => qb.orderBy('rank', 'desc'))
       .limit(searchParams.limit || 25)
       .offset(searchParams.offset || 0);
