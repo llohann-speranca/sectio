@@ -72,6 +72,15 @@ export class TreeSyncService {
       );
     }
     if (parent.spaceId !== spaceId) {
+      const parentType = canonicalType(
+        String(parent.properties?.type ?? ''),
+      );
+      // A Hub may name a Hub in another space (Data Lab roots → General
+      // hub:data-lab). The sidebar parent stays in this space: the Hub
+      // remains a root here, and isPartOf is only the property.
+      if (isRootClass(klass) && isRootClass(parentType)) {
+        return null;
+      }
       throw leonardoBadRequest(
         LeonardoErrorCode.CROSS_SPACE_PARENT,
         'isPartOf must stay inside the same space',
@@ -100,7 +109,7 @@ export class TreeSyncService {
   ): Promise<void> {
     const page = await this.db
       .selectFrom('pages')
-      .select(['id', 'properties', 'workspaceId'])
+      .select(['id', 'properties', 'workspaceId', 'spaceId'])
       .where('id', '=', pageId)
       .executeTakeFirst();
     if (!page) return;
@@ -114,7 +123,20 @@ export class TreeSyncService {
           { type, glossary: ONTOLOGY_GLOSSARY_ID },
         );
       }
-      delete props.isPartOf;
+      const partOf =
+        typeof props.isPartOf === 'string' ? props.isPartOf.trim() : '';
+      const linked = partOf
+        ? await this.refs.findBySectioId(page.workspaceId, partOf)
+        : null;
+      const linkedType = canonicalType(
+        String(linked?.properties?.type ?? ''),
+      );
+      const crossSpaceHub =
+        linked &&
+        linked.spaceId !== page.spaceId &&
+        isRootClass(type) &&
+        isRootClass(linkedType);
+      if (!crossSpaceHub) delete props.isPartOf;
     } else {
       const parent = await this.db
         .selectFrom('pages')
