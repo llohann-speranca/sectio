@@ -1,11 +1,12 @@
 {
-  "updated": "2026-12-01T09:50:00Z",
+  "updated": "2026-12-01T10:30:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Human UAT Package 2: open Settings > Agents; edit a page via Cursor with lian-cursor and confirm history shows Lian [agent]; spot-check three hub cards for Sectio keys + mondayItem + backlinks; review ingest unresolved samples in last-ingest-report.json",
+  "do_next": "Package 2.1 from UAT: (1) fuse or rename Sectio type vs Docmost type + expose Sectio type as search filter; (2) show kind badge only when not a page + wire kind filter values; (3) restructure tree to follow isPartOf instead of folder scaffolding. Meanwhile: agent UAT via Cursor MCP with lian-cursor.",
   "notes": [
-    "Live image 0.1.0-leonardo.8; MCP smoke PASS (envelope + round-trip)",
-    "Lian agent commissioned; Admin lian-agent keys revoked",
-    "Data Lab re-ingest complete: 174 created / 89 updated / 20 System pages; 1859 links resolved / 18 unresolved",
-    "Commit leonardo-wiki when asked (includes wiki/log + hot)"
+    "Live image 0.1.0-leonardo.9; properties panel defaults collapsed",
+    "Pre-Sectio duplicates soft-deleted (392 trashed, 266 live, 196 with Sectio id)",
+    "Lian agent re-activated after accidental retire; fresh lian-cursor / lian-ingest / smoke-agent minted; duplicate Lian (lifdec) retired",
+    "Human UAT done; findings filed wiki/ideas/2026-12-01-uat-type-kind-ispartof.md",
+    "MCP enabled at https://wiki.leonardocentre.org/mcp"
   ]
 }

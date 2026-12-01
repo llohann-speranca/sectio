@@ -1,0 +1,25 @@
+{
+  "id": "2026-12-01-uat-followups-and-mcp",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Properties default collapsed (.9); pre-Sectio duplicates trashed; UAT type/kind/isPartOf next steps; Lian re-commissioned; Cursor MCP connected",
+  "details": [
+    "property-panel open default false; image 0.1.0-leonardo.9 deployed",
+    "Soft-deleted 392 pre-Sectio duplicate pages (Data Lab legacy trees + General copies + Hub Smoke); 266 live / 196 with Sectio id; 0 remaining same-title dups",
+    "Human UAT findings filed: fuse/rename Sectio type vs Docmost type + filter; kind badge only when not page + kind filter values; tree via isPartOf not folders",
+    "Lian accidentally retired → unretired original lian-qhwijb, retired duplicate lifdec, reminted lian-cursor/lian-ingest/smoke-agent",
+    "Cursor MCP: project .mcp.json alone did not load; user ~/.cursor/mcp.json leonardo-wiki entry; list_spaces → Data Lab as Lian"
+  ],
+  "paths": [
+    "apps/client/src/leonardo/properties/property-panel.tsx",
+    "deploy/VERSION",
+    "wiki/ideas/2026-12-01-uat-type-kind-ispartof.md",
+    "wiki/hot.json"
+  ],
+  "evidence": {
+    "image": "leonardo-wiki:0.1.0-leonardo.9",
+    "live_pages": 266,
+    "trashed_pages": 392,
+    "mcp": "user-leonardo-wiki ready"
+  }
+}

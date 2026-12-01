@@ -46,7 +46,7 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
   const { t } = useTranslation();
   const [definitions, setDefinitions] = useState<PropertyDefinition[]>([]);
   const [values, setValues] = useState<Record<string, unknown>>({});
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
