@@ -7,7 +7,11 @@ export type PropertyType =
   | "page"
   | "page[]"
   | "url"
-  | "bool";
+  | "url[]"
+  | "bool"
+  | "ref"
+  | "ref[]"
+  | "id";
 
 export type PropertyDefinition = {
   id: string;

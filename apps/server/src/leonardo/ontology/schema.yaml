@@ -1,0 +1,233 @@
+# Sectio schema — the vocabulary, as data.
+#
+# One rule: a page carries the SHORT property name; this file carries the provenance of that name.
+# Pages stay readable in Obsidian and writable by hand; the mapping to the ontology we import lives here once.
+#
+# Closed lists. A type or a relation not declared here is refused by the writer (`UNKNOWN_TYPE`,
+# `UNKNOWN_RELATION`). A new one is added by decision, never by a page.
+
+version: 3
+generated: 2026-12-01
+status: draft — types and relations declared; the loader is not yet generated from this file
+
+vocabulary:
+  core: gist
+  iri: https://w3id.org/semanticarts/ns/ontology/gist/
+  prefixes:
+    gist: https://w3id.org/semanticarts/ns/ontology/gist/
+    skos: http://www.w3.org/2004/02/skos/core#
+    xsd: http://www.w3.org/2001/XMLSchema#
+    dcterms: http://purl.org/dc/terms/
+    prov: http://www.w3.org/ns/prov#
+    sectio: "urn:sectio:"
+  note: >
+    We import gist (core) whole. Where gist already says it, we use gist's term and keep gist's name as the short
+    name. Where we must say something gist does not, the term is ours, prefixed `sectio:` in the IRI and declared
+    with its gist super-property.
+
+types:
+  KnowledgeConcept:
+    super: skos:Concept
+    note: a hub, a sub-hub or a concept page; the position comes from isPartOf, not from the type
+  System:
+    super: gist:System
+    note: a running thing; a deployment is a System, and may own parts
+  Person:
+    super: gist:Person
+  Project:
+    super: gist:Project
+    note: a Collection; holds no new fact
+  Task:
+    super: gist:Task
+  Determination:
+    super: gist:Determination
+    note: a standing decision; carries decidedOn and owner
+  Agreement:
+    super: gist:Agreement
+  Event:
+    super: gist:Event
+    note: what happened; class `log` in a query
+  SourceDocument:
+    super: gist:ContentExpression
+    note: >
+      a document that came from somewhere — a paper, a report, a contract, a specification. A page of this type is
+      cited, not rewritten: another page points at it through `sources`, and a determination supersedes it. Only a
+      document we deliberately adopt gets a page; a Box file stays in the index and is referenced, never paged.
+  Conflict:
+    super: gist:Agreement
+    note: documented disagreement — between two pages, owned, with the detector named and the resolution dated
+  OrderedCollection:
+    super: gist:OrderedCollection
+    note: a roadmap, a register; members in order
+
+# cardinality: 1 = exactly one, many = zero or more, 0..1 = optional.
+# target: documentation only — the gate checks that a named target EXISTS (UNRESOLVED_TARGET); it does not check its type.
+relations:
+  id:
+    vocab: sectio:id
+    kind: literal
+    cardinality: 1
+    note: stable, machine key; never the file name, never the title
+  type:
+    vocab: sectio:type
+    kind: literal
+    cardinality: 1
+  title:
+    vocab: dcterms:title
+    kind: literal
+    cardinality: 1
+  altLabel:
+    vocab: skos:altLabel
+    kind: literal
+    cardinality: many
+  isPartOf:
+    vocab: gist:isPartOf
+    kind: object
+    cardinality: 0..1
+    target: any
+    note: >
+      part/whole, transitive in gist; carries the whole hierarchy, no depth limit. A page is either a top hub
+      (no isPartOf) or isPartOf exactly one other page. ANY page may be the target — a hub, a sub-hub, a system,
+      a document, a determination, a part of a part. A part is a page, and a page is a part only in virtue of the
+      isPartOf it carries (sectio.md rule 8; decision
+      `decision:2026-11-08-one-ispartof-per-page-no-depth-limit-a-system-is-a-set-and`, chat 2026-11-08, session
+      20261107_114412_e83da641). The chain must still end at a page that has no isPartOf of its own.
+  isAbout:
+    vocab: gist:isAbout
+    kind: object
+    cardinality: many
+    target: any
+    note: >
+      subject matter, many, and ANY page may be the subject — a concept, a system, a person, a project, a task, an
+      event, a determination. gist's own scope note is "Subject matter of a document" (sectio.md rule 7). A
+      deployment carries its product link here: `isAbout: system:sectio` (rule 20).
+  actualStartDate:
+    vocab: gist:actualStartDate
+    kind: date
+    cardinality: 0..1
+    note: used as the page's date when the day is the fact
+  actualEndDate:
+    vocab: gist:actualEndDate
+    kind: date
+    cardinality: 0..1
+    note: an end is an end; there is no discontinuedOn
+  supersededBy:
+    vocab: sectio:supersededBy
+    super: gist:isSupersededBy
+    kind: object
+    cardinality: 0..1
+    target: [Determination, KnowledgeConcept, SourceDocument]
+    note: ours — gist scopes isSupersededBy to ontology terms, not pages
+  supersedes:
+    vocab: sectio:supersedes
+    inverseOf: supersededBy
+    kind: object
+    cardinality: many
+  scope:
+    vocab: sectio:scope
+    kind: enum
+    values: [own, learned]
+    cardinality: 0..1
+    note: >
+      whose material, not what kind of record — the consent axis the door reads as SCOPE_DENIED. Asked only of kind
+      `page`: a decision and a log have no scope. `own` is the default by absence; `learned` is material taken from
+      outside and is never returned unless the caller names it. A query must name its scope — no default adds it for
+      the caller (sectio.md §III, two axes).
+  asserts:
+    vocab: sectio:asserts
+    kind: list
+    cardinality: 0..many
+    note: >
+      a list of {about, field, value} — the smallest unit a machine can compare. Two valid pages asserting the same
+      about+field with different values are a conflict; the writer never picks between them
+  contradicts:
+    vocab: sectio:contradicts
+    kind: ref
+    cardinality: 0..many
+    target: [Determination, Agreement, KnowledgeConcept, SourceDocument]
+    note: a declared disagreement of one page with another; the Conflict page is the record that carries its properties
+  between:
+    vocab: sectio:between
+    kind: list
+    cardinality: 2..many
+    note: on a Conflict page — the ids of the pages that disagree
+  detectedBy:
+    vocab: sectio:detectedBy
+    kind: enum
+    values: [declared, keyed, overlap]
+    cardinality: 1
+    note: how the disagreement was found; a model's proposal is `overlap` until a human declares it
+  resolvedOn:
+    vocab: sectio:resolvedOn
+    kind: date
+    cardinality: 0..1
+    note: absence means open; the presence of the date is the state
+  resolvedBy:
+    vocab: sectio:resolvedBy
+    kind: ref
+    cardinality: 0..1
+    note: the Determination that settled it
+  owner:
+    vocab: sectio:owner
+    kind: ref
+    cardinality: 0..1
+    note: the role that decides the current truth for the subject
+  sources:
+    vocab: sectio:sources
+    kind: list
+    cardinality: 0..many
+    note: a page with no source fails the gate
+    forms:
+      path: a repository-relative path — brain/vault/wiki/hubs/code-review.md
+      url: a URL with its retrieval date — https://… (read 2026-11-08)
+      chat: >-
+        chat · <platform> · <chat>/<thread> · <date> · session <session id> · title "<session title, read from the host's store>"
+        — the session id is what makes it findable; write "session unknown" when it cannot be recovered, and the
+        gate refuses the page
+      example: chat · telegram · 1181119868/28380 · 2026-11-08 · session 20261107_114412_e83da641 · title "Empyrea #1"
+      box: >-
+        box · <tenant> · <file id> · <path in Box> · <version or etag> · <read YYYY-MM-DD> — the file id is the key and
+        the URL is derived, never stored: https://<tenant>.app.box.com/file/<file id>. The tenant is mandatory because a
+        file id is unique per tenant, not globally, and a Box path moves while the id does not. A shared link (/s/…) is
+        a permission, not an identity, and is never used as a reference
+      box_example: box · imperialcollegelondon · 2545347832629 · Leonardo Data/… · v3 · 2026-11-30
+  decidedOn:
+    vocab: sectio:decidedOn
+    kind: date
+    cardinality: 0..1
+    note: required on a Determination
+  mondayItem:
+    vocab: sectio:mondayItem
+    kind: url
+    cardinality: many
+    note: >
+      a link to the Monday.com item that tracks the work on this subject. Work dependence lives in Monday,
+      not in the wiki. Must be a full item URL: https://<tenant>.monday.com/boards/<board>/pulses/<item>.
+  conformsTo:
+    vocab: gist:conformsTo
+    kind: object
+    cardinality: many
+
+# Parameters a write may carry. They authorise or describe the change and are NEVER stored on the page:
+# the reason is the commit subject, and the determination is found from its own subject (rule 15).
+write_parameters:
+  reason:
+    kind: literal
+    note: one sentence, imperative; becomes the commit subject and nothing else
+  determination:
+    kind: ref
+    note: >
+      the standing decision that authorises the change, required by the door §3.1 when the change binds future work
+      or makes two pages disagree. Returned in the response and never written to the page.
+  expectedSha:
+    kind: literal
+    note: the sha of the page as the caller read it; a mismatch refuses the write (amend only)
+
+# Two axes a query gates on, never one list: kind, then scope.
+# The corpus is the boundary (fixed at start); scope is whose material the page holds.
+query_kinds:
+  - page: everything not listed below
+  - decision: [Determination, Agreement]
+  - log: [Event]
+# scope is a separate axis, asked only of kind `page`; a decision and a log have no scope.
+query_scopes: [own, learned]

@@ -21,6 +21,8 @@ import { formattedDate } from "@/lib/time.ts";
 import { useTimeAgo } from "@/hooks/use-time-ago.tsx";
 import { CustomAvatar } from "@/components/ui/custom-avatar.tsx";
 import { LabelsSection } from "@/features/label/components/labels-section.tsx";
+import { AgentBadge } from "@/leonardo/agents/AgentBadge";
+import { isAgentEmail } from "@/leonardo/agents/is-agent-user";
 
 export function PageDetailsAside() {
   const { pageSlug, spaceSlug } = useParams();
@@ -82,12 +84,19 @@ export function PageDetailsAside() {
   );
 }
 
+type Person = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  email?: string | null;
+} | null;
+
 function PeopleSection({
   creator,
   lastUpdatedBy,
 }: {
-  creator: { id: string; name: string; avatarUrl: string } | null;
-  lastUpdatedBy: { id: string; name: string; avatarUrl: string } | null;
+  creator: Person;
+  lastUpdatedBy: Person;
 }) {
   const { t } = useTranslation();
   return (
@@ -98,13 +107,7 @@ function PeopleSection({
   );
 }
 
-function PersonRow({
-  label,
-  person,
-}: {
-  label: string;
-  person: { id: string; name: string; avatarUrl: string } | null;
-}) {
+function PersonRow({ label, person }: { label: string; person: Person }) {
   return (
     <Group justify="space-between" wrap="nowrap">
       <Text size="sm" c="dimmed">
@@ -121,6 +124,7 @@ function PersonRow({
           <Text size="sm" lineClamp={1}>
             {person.name}
           </Text>
+          {isAgentEmail(person.email) && <AgentBadge />}
         </Group>
       ) : (
         <Text size="sm" c="dimmed">

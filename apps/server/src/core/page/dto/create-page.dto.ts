@@ -43,4 +43,9 @@ export class CreatePageDto {
   @IsOptional()
   @IsString()
   request?: string;
+
+  /** Leonardo / Sectio write parameter: amendment reason (never stored in page body). */
+  @IsOptional()
+  @IsString()
+  reason?: string;
 }

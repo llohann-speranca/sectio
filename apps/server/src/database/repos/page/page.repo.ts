@@ -601,7 +601,7 @@ export class PageRepo {
     return jsonObjectFrom(
       eb
         .selectFrom('users')
-        .select(['users.id', 'users.name', 'users.avatarUrl'])
+        .select(['users.id', 'users.name', 'users.avatarUrl', 'users.email'])
         .whereRef('users.id', '=', 'pages.creatorId'),
     ).as('creator');
   }
@@ -610,7 +610,7 @@ export class PageRepo {
     return jsonObjectFrom(
       eb
         .selectFrom('users')
-        .select(['users.id', 'users.name', 'users.avatarUrl'])
+        .select(['users.id', 'users.name', 'users.avatarUrl', 'users.email'])
         .whereRef('users.id', '=', 'pages.lastUpdatedById'),
     ).as('lastUpdatedBy');
   }

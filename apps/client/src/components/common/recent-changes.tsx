@@ -23,6 +23,8 @@ import { useTranslation } from "react-i18next";
 import { getInitialsColor } from "@/lib/get-initials-color.ts";
 import { userAtom } from "@/features/user/atoms/current-user-atom";
 import rowClasses from "@/components/ui/clickable-table-row.module.css";
+import { AgentBadge } from "@/leonardo/agents/AgentBadge";
+import { isAgentEmail } from "@/leonardo/agents/is-agent-user";
 
 interface Props {
   spaceId?: string;
@@ -94,11 +96,16 @@ export default function RecentChanges({ spaceId }: Props) {
                     )}
                     <Box miw={0}>
                       {page.lastUpdatedBy && (
-                        <Text size="sm" lineClamp={1}>
-                          {page.lastUpdatedBy.id === currentUser?.id
-                            ? t("You")
-                            : page.lastUpdatedBy.name}
-                        </Text>
+                        <Group gap={4} wrap="nowrap">
+                          <Text size="sm" lineClamp={1}>
+                            {page.lastUpdatedBy.id === currentUser?.id
+                              ? t("You")
+                              : page.lastUpdatedBy.name}
+                          </Text>
+                          {isAgentEmail(
+                            (page.lastUpdatedBy as { email?: string }).email,
+                          ) && <AgentBadge />}
+                        </Group>
                       )}
                       <Text c="dimmed" size="xs" fw={500} style={{ whiteSpace: "nowrap" }}>
                         {formattedDate(page.updatedAt)}

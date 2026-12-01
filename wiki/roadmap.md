@@ -224,14 +224,14 @@ type PropertyFilter =
 
 **Goal:** a page records when it starts and ends being true and who owns it. By default, ended pages drop out of search.
 
-**Declared keys:** `actualStartDate`, `actualEndDate`, `plannedStartDate`, `plannedEndDate` (all `date`) and `owner` (`page` ref to a person page, or a user). Admins cannot declare a key whose name describes a state (`status`, `state`, `stage` and similar); those are refused with `STATE_KEY_REFUSED`.
+**Declared keys:** `actualStartDate`, `actualEndDate` (both `date`) and `owner` (`ref` to a `person:` id). Planned dates are not part of the Sectio schema and are not used. Admins cannot declare a key whose name describes a state (`status`, `state`, `stage` and similar); those are refused with `STATE_KEY_REFUSED`.
 
 **Server**
 - Default search, list and query exclude pages whose `actualEndDate` is before today, and superseded pages (R4). `include_ended: true` brings them back.
 - An absent `owner` is inherited from the nearest ancestor that has one. The API returns `owner` and `ownerInheritedFrom`.
-- A daily job notifies the owner seven days before a `plannedEndDate`, and on the day an `actualEndDate` passes. It uses the existing Docmost notification queue.
+- A daily job notifies the owner on the day an `actualEndDate` passes. It uses the existing Docmost notification queue.
 
-**UI:** an "Ended" badge and a filter toggle, the owner shown in the property panel with "inherited from X", and an Ending Soon list per space.
+**UI:** an "Ended" badge and a filter toggle, and the owner shown in the property panel with "inherited from X".
 
 **Agents:** `include_ended` on search and query, and `get_owner`.
 

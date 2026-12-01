@@ -1,0 +1,30 @@
+{
+  "id": "2026-12-01-package-2-live-uat",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Package 2 live: Lian agent commissioned, Data Lab Sectio re-ingest, MCP smoke green on 0.1.0-leonardo.8",
+  "details": [
+    "Fixed agents migration idempotency; CamelCasePlugin ownerId bug in API-key validate; empty-FM property touch; emit declared keys only; isPartOf cardinality 0..1 for hubs",
+    "Commissioned Lian agent owned by Imperial; minted lian-cursor / lian-ingest / smoke-agent; repointed lian-api-key; revoked 5 Admin-owned keys",
+    "Settings > Agents + AgentBadge wired; property panel ref chips already in tree",
+    "Data Lab upsert ingest: 174 created, 89 updated, 20 System repos under hub:leonardo-codebase; 1859 wikilinks resolved, 18 unresolved (report samples)",
+    "smoke-mcp.py: initialize, tools, search, get_page envelope, update_page round-trip, str_replace soft path — all PASS",
+    "Image: leonardo-wiki:0.1.0-leonardo.8 live at https://wiki.leonardocentre.org"
+  ],
+  "paths": [
+    "deploy/VERSION",
+    "deploy/commission-lian-agent.py",
+    "deploy/ingest-federated-wiki.py",
+    "deploy/smoke-mcp.py",
+    "deploy/ontology_map.py",
+    "apps/server/src/lt4/api-key/api-key.service.ts",
+    "apps/server/src/leonardo/page-write/page-write.service.ts",
+    "apps/server/src/leonardo/properties/frontmatter.ts",
+    "apps/server/src/leonardo/ontology/schema.yaml",
+    "apps/client/src/leonardo/agents/"
+  ],
+  "evidence": {
+    "ingest_report": "/home/leonardo.data/leonardo/config/leonardo-wiki/last-ingest-report.json",
+    "image": "leonardo-wiki:0.1.0-leonardo.8"
+  }
+}

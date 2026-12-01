@@ -58,6 +58,7 @@ import { getPageTitle } from '../../common/helpers';
 import { ApiKeyScope } from '../../common/decorators/api-key-scope.decorator';
 import { HubGateService } from '../../leonardo/hub/hub-gate.service';
 import { PropertyService } from '../../leonardo/properties/property.service';
+import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
 
 @UseGuards(JwtAuthGuard)
 @Controller('pages')
@@ -66,6 +67,7 @@ export class PageController {
     private readonly pageService: PageService,
     private readonly pageRepo: PageRepo,
     private readonly pageHistoryService: PageHistoryService,
+    private readonly pageHistoryRepo: PageHistoryRepo,
     private readonly spaceAbility: SpaceAbilityFactory,
     private readonly pageAccessService: PageAccessService,
     private readonly backlinkService: BacklinkService,
@@ -335,11 +337,54 @@ export class PageController {
       user,
     );
 
+    // Leonardo: strip YAML frontmatter from markdown body into structured properties.
+    if (
+      updatePageDto.format === 'markdown' &&
+      typeof updatePageDto.content === 'string'
+    ) {
+      const merge = updatePageDto.operation !== 'replace';
+      const applied = await this.properties.applyFrontmatterFromMarkdown(
+        user,
+        page.workspaceId,
+        updatePageDto.content,
+        merge ? (((page as any).properties ?? {}) as any) : {},
+      );
+      updatePageDto.content = applied.body;
+      if (Object.keys(applied.properties).length > 0) {
+        await this.properties.setProperties(
+          user,
+          page.id,
+          applied.properties,
+          { merge },
+        );
+      }
+      if (
+        typeof applied.properties.title === 'string' &&
+        applied.properties.title &&
+        updatePageDto.title === undefined
+      ) {
+        updatePageDto.title = applied.properties.title;
+      }
+    }
+
     const updatedPage = await this.pageService.update(
       page,
       updatePageDto,
       user,
     );
+
+    if (updatePageDto.reason?.trim()) {
+      const withContent = await this.pageRepo.findById(page.id, {
+        includeContent: true,
+      });
+      if (withContent) {
+        await this.pageHistoryRepo.saveHistory(withContent, {
+          contributorIds: [user.id],
+          reason: updatePageDto.reason.trim(),
+          reasonAuthorId: user.id,
+        });
+      }
+    }
 
     const permissions = { canEdit: true, hasRestriction };
 

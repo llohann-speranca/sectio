@@ -1,0 +1,172 @@
+// Load the vendored Sectio schema into typed catalogues.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse as parseYaml } from 'yaml';
+
+export type SchemaCardinality = '1' | 'many' | '0..1' | '0..many' | '2..many';
+
+export type SchemaRelationKind =
+  | 'literal'
+  | 'object'
+  | 'ref'
+  | 'date'
+  | 'enum'
+  | 'list'
+  | 'url';
+
+export type SchemaRelation = {
+  key: string;
+  vocab: string;
+  kind: SchemaRelationKind;
+  cardinality: SchemaCardinality;
+  target?: 'any' | string[];
+  values?: string[];
+  note?: string;
+  inverseOf?: string;
+  super?: string;
+};
+
+export type SchemaType = {
+  name: string;
+  super?: string;
+  note?: string;
+};
+
+export type SectioSchema = {
+  version: number;
+  types: SchemaType[];
+  relations: SchemaRelation[];
+  writeParameters: string[];
+  queryKinds: {
+    page: true | string;
+    decision: string[];
+    log: string[];
+  };
+  queryScopes: string[];
+};
+
+const SPRINT1_KEYS = new Set([
+  'id',
+  'type',
+  'title',
+  'altLabel',
+  'isPartOf',
+  'isAbout',
+  'owner',
+  'sources',
+  'scope',
+  'actualStartDate',
+  'actualEndDate',
+  'decidedOn',
+  'supersedes',
+  'supersededBy',
+  'conformsTo',
+  'mondayItem',
+]);
+
+/** Relations deferred to R6 — declared later. */
+const DEFERRED_KEYS = new Set([
+  'asserts',
+  'contradicts',
+  'between',
+  'detectedBy',
+  'resolvedOn',
+  'resolvedBy',
+]);
+
+let cached: SectioSchema | null = null;
+
+export function schemaPath(): string {
+  // Prefer the copy shipped next to this module (works in dist/), then repo docs.
+  const candidates = [
+    join(__dirname, 'schema.yaml'),
+    join(process.cwd(), 'docs/leonardo/schema.yaml'),
+    join(process.cwd(), '../../docs/leonardo/schema.yaml'),
+    join(__dirname, '../../../../../docs/leonardo/schema.yaml'),
+  ];
+  for (const p of candidates) {
+    try {
+      readFileSync(p);
+      return p;
+    } catch {
+      /* try next */
+    }
+  }
+  return candidates[0];
+}
+
+export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): SectioSchema {
+  if (!raw && cached) return cached;
+  const text = raw ?? readFileSync(schemaPath(), 'utf8');
+  const doc = parseYaml(text) as any;
+  const types: SchemaType[] = Object.entries(doc.types ?? {}).map(
+    ([name, v]: [string, any]) => ({
+      name,
+      super: v?.super,
+      note: v?.note,
+    }),
+  );
+  const relations: SchemaRelation[] = Object.entries(doc.relations ?? {}).map(
+    ([key, v]: [string, any]) => ({
+      key,
+      vocab: String(v?.vocab ?? ''),
+      kind: v?.kind as SchemaRelationKind,
+      cardinality: String(v?.cardinality ?? '0..1') as SchemaCardinality,
+      target: v?.target,
+      values: v?.values,
+      note: v?.note,
+      inverseOf: v?.inverseOf,
+      super: v?.super,
+    }),
+  );
+  const queryKindsRaw = doc.query_kinds ?? [];
+  let decision: string[] = [];
+  let log: string[] = [];
+  for (const entry of queryKindsRaw) {
+    if (entry && typeof entry === 'object') {
+      if (Array.isArray(entry.decision)) decision = entry.decision;
+      if (Array.isArray(entry.log)) log = entry.log;
+    }
+  }
+  const schema: SectioSchema = {
+    version: Number(doc.version ?? 0),
+    types,
+    relations,
+    writeParameters: Object.keys(doc.write_parameters ?? {}),
+    queryKinds: { page: true, decision, log },
+    queryScopes: Array.isArray(doc.query_scopes) ? doc.query_scopes : [],
+  };
+  if (!raw || opts?.cache) {
+    cached = schema;
+  }
+  return schema;
+}
+
+export function clearSchemaCache() {
+  cached = null;
+}
+
+/** Test helper: parse and pin a schema as the process cache. */
+export function setSchemaCache(raw: string): SectioSchema {
+  clearSchemaCache();
+  return loadSectioSchema(raw, { cache: true });
+}
+
+/** Relations active for Sprint 1 (excludes R6 deferred). */
+export function sprint1Relations(schema?: SectioSchema): SchemaRelation[] {
+  const s = schema ?? loadSectioSchema();
+  return s.relations.filter(
+    (r) => SPRINT1_KEYS.has(r.key) && !DEFERRED_KEYS.has(r.key),
+  );
+}
+
+export function typeNames(schema?: SectioSchema): string[] {
+  return (schema ?? loadSectioSchema()).types.map((t) => t.name);
+}
+
+export function relationByKey(
+  key: string,
+  schema?: SectioSchema,
+): SchemaRelation | undefined {
+  return (schema ?? loadSectioSchema()).relations.find((r) => r.key === key);
+}

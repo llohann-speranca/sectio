@@ -19,6 +19,7 @@ import {
   IconShieldCheck,
   IconDatabaseExport,
   IconIdBadge,
+  IconRobot,
 } from "@tabler/icons-react";
 import { Link, useLocation } from "react-router-dom";
 import classes from "./settings.module.css";
@@ -87,6 +88,11 @@ const groupedData: DataGroup[] = [
     items: [
       { label: "General", icon: IconSettings, path: "/settings/workspace" },
       { label: "Members", icon: IconUsers, path: "/settings/members" },
+      {
+        label: "Agents",
+        icon: IconRobot,
+        path: "/settings/agents",
+      },
       { label: "Groups", icon: IconUsersGroup, path: "/settings/groups" },
       {
         label: "Roles",

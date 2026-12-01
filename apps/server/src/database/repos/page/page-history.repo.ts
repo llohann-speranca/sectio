@@ -64,7 +64,12 @@ export class PageHistoryRepo {
 
   async saveHistory(
     page: Page,
-    opts?: { contributorIds?: string[]; trx?: KyselyTransaction },
+    opts?: {
+      contributorIds?: string[];
+      trx?: KyselyTransaction;
+      reason?: string;
+      reasonAuthorId?: string;
+    },
   ): Promise<PageHistory> {
     return this.insertPageHistory(
       {
@@ -78,7 +83,14 @@ export class PageHistoryRepo {
         contributorIds: opts?.contributorIds,
         spaceId: page.spaceId,
         workspaceId: page.workspaceId,
-      },
+        ...(opts?.reason
+          ? {
+              reason: opts.reason.slice(0, 200),
+              reasonAuthorId: opts.reasonAuthorId,
+              reasonSetAt: new Date(),
+            }
+          : {}),
+      } as any,
       opts?.trx,
     );
   }
@@ -123,7 +135,7 @@ export class PageHistoryRepo {
     return jsonObjectFrom(
       eb
         .selectFrom('users')
-        .select(['users.id', 'users.name', 'users.avatarUrl'])
+        .select(['users.id', 'users.name', 'users.avatarUrl', 'users.email'])
         .whereRef('users.id', '=', 'pageHistory.lastUpdatedById'),
     ).as('lastUpdatedBy');
   }
@@ -132,7 +144,7 @@ export class PageHistoryRepo {
     return jsonArrayFrom(
       eb
         .selectFrom('users')
-        .select(['users.id', 'users.name', 'users.avatarUrl'])
+        .select(['users.id', 'users.name', 'users.avatarUrl', 'users.email'])
         .whereRef(
           'users.id',
           '=',

@@ -41,4 +41,10 @@ export class UpdatePageDto extends PartialType(CreatePageDto) {
   @Transform(({ value }) => value?.toLowerCase() ?? 'json')
   @IsIn(['json', 'markdown', 'html'])
   format?: ContentFormat = 'json';
+
+  /** Leonardo / Sectio write parameter: amendment reason (never stored in page body). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reason?: string;
 }

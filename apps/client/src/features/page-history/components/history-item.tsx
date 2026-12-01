@@ -16,6 +16,8 @@ import clsx from "clsx";
 import { IPageHistory } from "@/features/page-history/types/page.types";
 import { memo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentBadge } from "@/leonardo/agents/AgentBadge";
+import { isAgentEmail } from "@/leonardo/agents/is-agent-user";
 
 const MAX_VISIBLE_AVATARS = 5;
 
@@ -129,9 +131,14 @@ const HistoryItem = memo(function HistoryItem({
                 </Avatar.Group>
               </Tooltip.Group>
               {contributors.length === 1 && (
-                <Text size="sm" c="dimmed" lineClamp={1}>
-                  {contributors[0].name}
-                </Text>
+                <Group gap={4} wrap="nowrap">
+                  <Text size="sm" c="dimmed" lineClamp={1}>
+                    {contributors[0].name}
+                  </Text>
+                  {isAgentEmail((contributors[0] as { email?: string }).email) && (
+                    <AgentBadge />
+                  )}
+                </Group>
               )}
             </>
           ) : (
@@ -141,12 +148,20 @@ const HistoryItem = memo(function HistoryItem({
                 avatarUrl={historyItem.lastUpdatedBy?.avatarUrl}
                 name={historyItem.lastUpdatedBy?.name}
               />
-              <Text size="sm" c="dimmed" lineClamp={1}>
-                {historyItem.lastUpdatedBy?.name}
-              </Text>
+              <Group gap={4} wrap="nowrap">
+                <Text size="sm" c="dimmed" lineClamp={1}>
+                  {historyItem.lastUpdatedBy?.name}
+                </Text>
+                {isAgentEmail(historyItem.lastUpdatedBy?.email) && <AgentBadge />}
+              </Group>
             </>
           )}
         </Group>
+        {historyItem.reason ? (
+          <Text size="xs" c="dimmed" mt={4} lineClamp={2}>
+            {historyItem.reason}
+          </Text>
+        ) : null}
       </UnstyledButton>
 
       {!compareMode && (

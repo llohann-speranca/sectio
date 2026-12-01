@@ -9,6 +9,8 @@ type AuthedRequest = {
 @Injectable()
 export class UserThrottlerGuard extends ThrottlerGuard {
   protected async getTracker(req: AuthedRequest): Promise<string> {
+    const apiKeyId = (req.user as any)?.apiKey?.id;
+    if (apiKeyId) return `key:${apiKeyId}`;
     const userId = req.user?.user?.id;
     if (userId) return `user:${userId}`;
     const ip = await super.getTracker(

@@ -24,12 +24,15 @@ import {
   PropertyType,
 } from './property.types';
 import { emitFrontmatter, parseFrontmatter } from './frontmatter';
+import { isMondayItemUrl } from '../ontology/ontology';
 
 const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const URL_RE = /^https?:\/\/\S+$/i;
+/** Stable Sectio id / ref: prefix:stem */
+const REF_RE = /^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9_./:-]+$/;
 
 @Injectable()
 export class PropertyService {
@@ -273,11 +276,13 @@ export class PropertyService {
     const undeclared = Object.keys(incoming).filter((k) => !declared.has(k));
     if (undeclared.length) {
       throw leonardoBadRequest(
-        LeonardoErrorCode.UNDECLARED_KEY,
+        LeonardoErrorCode.UNKNOWN_RELATION,
         'One or more property keys are not declared for this workspace',
         {
           keys: undeclared,
           declared: definitions.map((d) => d.key),
+          // Alias kept for one release
+          codeAlias: LeonardoErrorCode.UNDECLARED_KEY,
         },
       );
     }
@@ -288,9 +293,14 @@ export class PropertyService {
       next[key] = this.coerceValue(def.type, value, key, def.options);
     }
     for (const def of definitions) {
-      if (def.required && (next[def.key] === undefined || next[def.key] === null || next[def.key] === '')) {
+      if (
+        def.required &&
+        (next[def.key] === undefined ||
+          next[def.key] === null ||
+          next[def.key] === '')
+      ) {
         throw leonardoBadRequest(
-          LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+          LeonardoErrorCode.CARDINALITY,
           `Property "${def.key}" is required`,
           { key: def.key },
         );
@@ -306,11 +316,23 @@ export class PropertyService {
     options?: string[] | null,
   ): unknown {
     if (value === null || value === undefined) return null;
+    // YAML may emit Date objects for date-looking scalars.
+    if (value instanceof Date) {
+      value = value.toISOString().slice(0, 10);
+    }
     const allowed =
       options && options.length > 0 ? options.map(String) : null;
     switch (type) {
-      case 'text': {
+      case 'text':
+      case 'id': {
         const s = String(value);
+        if (type === 'id' && s && !REF_RE.test(s) && !/^[A-Za-z0-9_.:/-]+$/.test(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_REF,
+            `Property "${key}" must be a stable id`,
+            { key, value: s },
+          );
+        }
         if (allowed && s && !allowed.includes(s)) {
           throw leonardoBadRequest(
             LeonardoErrorCode.INVALID_PROPERTY_VALUE,
@@ -320,8 +342,22 @@ export class PropertyService {
         }
         return s;
       }
+      case 'ref': {
+        const s = String(value).trim();
+        if (s && !REF_RE.test(s)) {
+          throw leonardoBadRequest(
+            LeonardoErrorCode.INVALID_REF,
+            `Property "${key}" must be a stable ref id (prefix:stem)`,
+            { key, value: s },
+          );
+        }
+        return s;
+      }
       case 'url': {
         const s = String(value).trim();
+        if (key === 'mondayItem' || key === undefined) {
+          /* handled below for url[] */
+        }
         if (s && !URL_RE.test(s)) {
           throw leonardoBadRequest(
             LeonardoErrorCode.INVALID_PROPERTY_VALUE,
@@ -331,8 +367,31 @@ export class PropertyService {
         }
         return s;
       }
+      case 'url[]': {
+        const arr = Array.isArray(value) ? value.map(String) : [String(value)];
+        for (const item of arr) {
+          const s = item.trim();
+          if (!s) continue;
+          if (key === 'mondayItem') {
+            if (!isMondayItemUrl(s)) {
+              throw leonardoBadRequest(
+                LeonardoErrorCode.INVALID_MONDAY_ITEM,
+                `Property "${key}" must be a Monday item URL`,
+                { key, value: s },
+              );
+            }
+          } else if (!URL_RE.test(s)) {
+            throw leonardoBadRequest(
+              LeonardoErrorCode.INVALID_PROPERTY_VALUE,
+              `Property "${key}" must be http(s) URLs`,
+              { key, value: s },
+            );
+          }
+        }
+        return arr.map((s) => s.trim()).filter(Boolean);
+      }
       case 'date': {
-        const s = String(value).trim();
+        const s = String(value).trim().slice(0, 10);
         if (s && !DATE_RE.test(s)) {
           throw leonardoBadRequest(
             LeonardoErrorCode.INVALID_PROPERTY_VALUE,
@@ -361,6 +420,19 @@ export class PropertyService {
           );
         }
         return s;
+      }
+      case 'ref[]': {
+        const arr = Array.isArray(value) ? value.map(String) : [String(value)];
+        for (const id of arr) {
+          if (id && !REF_RE.test(id)) {
+            throw leonardoBadRequest(
+              LeonardoErrorCode.INVALID_REF,
+              `Property "${key}" must be stable ref ids`,
+              { key, value: id },
+            );
+          }
+        }
+        return arr;
       }
       case 'text[]':
       case 'page[]': {

@@ -51,6 +51,7 @@ export interface Announcements {
 }
 
 export interface ApiKeys {
+  commissionedById: string | null;
   createdAt: Generated<Timestamp>;
   deletedAt: Timestamp | null;
   expiresAt: Timestamp | null;
@@ -60,6 +61,15 @@ export interface ApiKeys {
   scopes: Generated<Json>;
   updatedAt: Generated<Timestamp>;
   creatorId: string;
+  workspaceId: string;
+}
+
+export interface LeonardoAgents {
+  createdAt: Generated<Timestamp>;
+  description: string | null;
+  ownerId: string;
+  retiredAt: Timestamp | null;
+  userId: string;
   workspaceId: string;
 }
 
@@ -343,6 +353,9 @@ export interface PageHistory {
   id: Generated<string>;
   lastUpdatedById: string | null;
   pageId: string;
+  reason: string | null;
+  reasonAuthorId: string | null;
+  reasonSetAt: Timestamp | null;
   slug: string | null;
   slugId: string | null;
   spaceId: string;
@@ -1043,6 +1056,7 @@ export interface DB {
   pageVerifiers: PageVerifiers;
   pages: Pages;
   leonardoPropertyDefinitions: LeonardoPropertyDefinitions;
+  leonardoAgents: LeonardoAgents;
   publicSpaces: PublicSpaces;
   scimTokens: ScimTokens;
   shares: Shares;

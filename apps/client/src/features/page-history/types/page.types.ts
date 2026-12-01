@@ -2,6 +2,7 @@ interface IPageHistoryUser {
   id: string;
   name: string;
   avatarUrl: string;
+  email?: string;
 }
 
 export interface IPageHistory {
@@ -19,4 +20,6 @@ export interface IPageHistory {
   updatedAt: string;
   lastUpdatedBy: IPageHistoryUser;
   contributors?: IPageHistoryUser[];
+  /** Leonardo / Sectio write reason (never in page body). */
+  reason?: string | null;
 }

@@ -81,8 +81,38 @@ export class ApiKeyService {
         .catch(() => undefined);
     }
 
+    // Leonardo: refuse retired agents / deactivated agent owners.
+    // CamelCasePlugin remaps SQL columns to camelCase on the result rows.
+    const agentRow = await sql<{
+      retiredAt: Date | null;
+      ownerId: string;
+    }>`
+      select retired_at, owner_id from leonardo_agents where user_id = ${user.id}::uuid
+    `
+      .execute(this.db)
+      .catch(() => ({ rows: [] as any[] }));
+    if (agentRow.rows[0]) {
+      const row = agentRow.rows[0] as any;
+      const retiredAt = row.retiredAt ?? row.retired_at;
+      const ownerId = row.ownerId ?? row.owner_id;
+      if (retiredAt) {
+        throw new UnauthorizedException('Agent retired');
+      }
+      if (!ownerId) {
+        throw new UnauthorizedException('Agent owner missing');
+      }
+      const owner = await this.userRepo.findById(ownerId, payload.workspaceId);
+      if (!owner || isUserDisabled(owner)) {
+        throw new UnauthorizedException('Agent owner deactivated');
+      }
+    }
+
     const scopes = Array.isArray(key.scopes) ? (key.scopes as string[]) : ['read', 'write'];
-    return { user, workspace, apiKey: { id: key.id, scopes } };
+    return {
+      user,
+      workspace,
+      apiKey: { id: key.id, scopes, name: key.name },
+    };
   }
 
   async list(user: User, workspace: Workspace, all = false) {

@@ -76,6 +76,18 @@ export class AuthService {
       throw new UnauthorizedException(errorMessage);
     }
 
+    // Leonardo: commissioned agent accounts cannot log in.
+    if (
+      String(user.email ?? '')
+        .toLowerCase()
+        .endsWith('@agents.invalid')
+    ) {
+      throw new UnauthorizedException({
+        code: 'AGENT_LOGIN_REFUSED',
+        message: 'Agent accounts cannot log in',
+      });
+    }
+
     const isPasswordMatch = await comparePasswordHash(
       loginDto.password,
       user.password,

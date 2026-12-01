@@ -24,6 +24,10 @@ export const ACL_LEAK_PATHS = [
   { id: 'audit-log', surface: 'LT4 audit log UI', notes: 'reader must not see restricted resource titles unless permitted' },
   { id: 'ai-chat', surface: 'AI chat / generative', notes: 'must not quote restricted page content' },
   { id: 'property-ref-picker', surface: 'page property page-picker', notes: 'must not list restricted pages' },
+  { id: 'ref-chip', surface: 'property panel ref chip', notes: 'restricted target shows "restricted page"' },
+  { id: 'agents-list', surface: 'POST /agents/list', notes: 'no cross-owner agent leakage' },
+  { id: 'set_properties_mcp', surface: 'MCP set_properties', notes: 'agent write ACL' },
+  { id: 'update_page_mcp', surface: 'MCP update_page', notes: 'agent write ACL' },
 ] as const;
 
 export type AclLeakPathId = (typeof ACL_LEAK_PATHS)[number]['id'];

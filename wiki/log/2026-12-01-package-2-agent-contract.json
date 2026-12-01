@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-01-package-2-agent-contract",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Package 2: Sectio ontology + MCP write contract + agent identity scaffolding",
+  "details": [
+    "Vendored Sectio schema v3 (mondayItem) at docs/leonardo/schema.yaml + apps/server/src/leonardo/ontology/schema.yaml",
+    "Ontology loader/seeder, yaml frontmatter codec, PageWriteService, Leonardo MCP tools (envelope, typed errors, str_replace, expectedSha, reason)",
+    "Agent accounts (leonardo_agents), MCP_THROTTLER, history.reason columns, unique sectio id index",
+    "deploy/ontology_map.py + ingest rewrite; Agents UI page; property panel ref/type/kind",
+    "Roadmap R5 planned dates removed"
+  ],
+  "paths": [
+    "apps/server/src/leonardo/",
+    "deploy/ontology_map.py",
+    "deploy/ingest-federated-wiki.py",
+    "deploy/smoke-mcp.py",
+    "docs/leonardo/schema.yaml",
+    "wiki/decisions/2026-12-01-sectio-mondayitem.md"
+  ]
+}

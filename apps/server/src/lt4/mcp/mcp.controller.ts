@@ -6,6 +6,7 @@ import {
   Delete,
   ForbiddenException,
   Get,
+  Inject,
   Logger,
   OnModuleDestroy,
   Post,
@@ -24,16 +25,30 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { ApiKeyScope } from '../../common/decorators/api-key-scope.decorator';
 import { JwtType } from '../../core/auth/dto/jwt-payload';
 import { McpCaller, McpToolsService } from './mcp-tools.service';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
+import {
+  ALL_NAMED_THROTTLERS_SKIPPED,
+  MCP_THROTTLER,
+} from '../../integrations/throttle/throttler-names';
+import {
+  AUDIT_SERVICE,
+  IAuditService,
+} from '../../integrations/audit/audit.service';
 
 const CALLER_KEY = 'lt4Caller';
 
+@SkipThrottle({ ...ALL_NAMED_THROTTLERS_SKIPPED, [MCP_THROTTLER]: false })
+@Throttle({ [MCP_THROTTLER]: { limit: 120, ttl: 60_000 } })
 @UseGuards(JwtAuthGuard)
 @Controller('mcp')
 export class McpController implements OnModuleDestroy {
   private readonly logger = new Logger(McpController.name);
   private readonly handler: McpHttpHandler;
 
-  constructor(private readonly tools: McpToolsService) {
+  constructor(
+    private readonly tools: McpToolsService,
+    @Inject(AUDIT_SERVICE) private readonly audit: IAuditService,
+  ) {
     this.handler = createMcpHandler(
       (ctx: McpRequestContext) => {
         const caller = ctx.authInfo?.extra?.[CALLER_KEY] as McpCaller;
@@ -85,6 +100,9 @@ export class McpController implements OnModuleDestroy {
     const canWrite =
       auth.authType !== JwtType.API_KEY ||
       (auth.apiKey?.scopes ?? []).includes('write');
+    if (auth.authType === JwtType.API_KEY || auth.apiKey) {
+      this.audit.setActorType('api_key');
+    }
     // Stamp apiKey/authType onto the user so hub-gate and page create see an agent.
     const agentUser = {
       ...user,

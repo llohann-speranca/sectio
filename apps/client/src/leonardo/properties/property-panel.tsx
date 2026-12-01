@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ActionIcon,
+  Anchor,
   Badge,
   Button,
   Group,
@@ -18,13 +19,28 @@ import {
   setPageProperties,
   type PropertyDefinition,
 } from "@/leonardo/properties/property-service";
+import { RefChip } from "@/leonardo/properties/ref-chip";
+import { kindOfClient } from "@/leonardo/properties/kind-of";
 
 type Props = {
   pageId: string;
   editable: boolean;
-  /** Optional: open search filtered by this property key/value. */
   onFilterByProperty?: (key: string, value: unknown) => void;
 };
+
+const TYPE_OPTIONS = [
+  "KnowledgeConcept",
+  "System",
+  "Person",
+  "Project",
+  "Task",
+  "Determination",
+  "Agreement",
+  "Event",
+  "SourceDocument",
+  "Conflict",
+  "OrderedCollection",
+].map((t) => ({ value: t, label: t }));
 
 export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
   const { t } = useTranslation();
@@ -41,7 +57,9 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
       setValues(data.properties ?? {});
       setError(null);
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? err?.message ?? "Failed to load properties");
+      setError(
+        err?.response?.data?.message ?? err?.message ?? "Failed to load properties",
+      );
     }
   }, [pageId]);
 
@@ -51,6 +69,7 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
 
   const saveKey = async (key: string, value: unknown) => {
     if (!editable) return;
+    if (key === "kind") return;
     setSaving(true);
     try {
       const data = await setPageProperties(pageId, { [key]: value }, true);
@@ -73,6 +92,8 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
     return null;
   }
 
+  const derivedKind = kindOfClient(String(values.type ?? ""));
+
   return (
     <div
       style={{
@@ -87,12 +108,21 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
           {t("Properties", { defaultValue: "Properties" })}
         </Text>
         <Group gap="xs">
+          {derivedKind && (
+            <Badge size="xs" variant="outline">
+              kind: {derivedKind}
+            </Badge>
+          )}
           {saving && (
             <Badge size="xs" variant="light">
               saving…
             </Badge>
           )}
-          <Button size="compact-xs" variant="subtle" onClick={() => setOpen((v) => !v)}>
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            onClick={() => setOpen((v) => !v)}
+          >
             {open ? "Hide" : "Show"}
           </Button>
         </Group>
@@ -104,20 +134,22 @@ export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
       )}
       {open && (
         <Stack gap={6}>
-          {definitions.map((def) => (
-            <PropertyRow
-              key={def.id}
-              def={def}
-              value={values[def.key]}
-              editable={editable}
-              onChange={(v) => void saveKey(def.key, v)}
-              onFilter={
-                onFilterByProperty
-                  ? (v) => onFilterByProperty(def.key, v)
-                  : undefined
-              }
-            />
-          ))}
+          {definitions
+            .filter((d) => d.key !== "kind")
+            .map((def) => (
+              <PropertyRow
+                key={def.id}
+                def={def}
+                value={values[def.key]}
+                editable={editable && def.key !== "title"}
+                onChange={(v) => void saveKey(def.key, v)}
+                onFilter={
+                  onFilterByProperty
+                    ? (v) => onFilterByProperty(def.key, v)
+                    : undefined
+                }
+              />
+            ))}
         </Stack>
       )}
     </div>
@@ -140,16 +172,24 @@ function PropertyRow({
   const options = def.options?.filter(Boolean) ?? [];
   const optionData = options.map((o) => ({ value: o, label: o }));
 
+  if (def.key === "type") {
+    return (
+      <Select
+        size="xs"
+        label={def.label}
+        data={TYPE_OPTIONS}
+        value={value == null || value === "" ? null : String(value)}
+        disabled={!editable}
+        searchable
+        onChange={(next) => onChange(next ?? "")}
+      />
+    );
+  }
+
   if (def.type === "bool") {
     return (
       <Group justify="space-between">
-        <Text
-          size="sm"
-          style={onFilter ? { cursor: "pointer", textDecoration: "underline" } : undefined}
-          onClick={() => onFilter?.(!!value)}
-        >
-          {def.label}
-        </Text>
+        <Text size="sm">{def.label}</Text>
         <Switch
           size="xs"
           checked={!!value}
@@ -160,7 +200,29 @@ function PropertyRow({
     );
   }
 
-  if (def.type === "text[]" || def.type === "page[]") {
+  if (def.type === "ref") {
+    return (
+      <Stack gap={4}>
+        <Text size="sm">{def.label}</Text>
+        {editable ? (
+          <TextInput
+            size="xs"
+            placeholder="prefix:stem"
+            defaultValue={value == null ? "" : String(value)}
+            key={`${def.key}-${String(value ?? "")}`}
+            onBlur={(e) => {
+              const next = e.currentTarget.value;
+              if (String(value ?? "") !== next) onChange(next);
+            }}
+          />
+        ) : (
+          <RefChip value={String(value ?? "")} />
+        )}
+      </Stack>
+    );
+  }
+
+  if (def.type === "ref[]" || def.type === "url[]" || def.type === "text[]" || def.type === "page[]") {
     if (def.type === "text[]" && options.length > 0) {
       const list = Array.isArray(value) ? value.map(String) : [];
       return (
@@ -178,28 +240,29 @@ function PropertyRow({
     const list = Array.isArray(value) ? value.map(String) : [];
     return (
       <Stack gap={4}>
-        <Text
-          size="sm"
-          style={onFilter ? { cursor: "pointer", textDecoration: "underline" } : undefined}
-          onClick={() => list[0] != null && onFilter?.(list)}
-        >
-          {def.label}
-        </Text>
+        <Text size="sm">{def.label}</Text>
         {list.map((item, idx) => (
           <Group key={`${def.key}-${idx}`} gap={4}>
-            <TextInput
-              size="xs"
-              style={{ flex: 1 }}
-              value={item}
-              disabled={!editable}
-              onBlur={(e) => {
-                const next = [...list];
-                next[idx] = e.currentTarget.value;
-                onChange(next);
-              }}
-              onChange={() => undefined}
-              defaultValue={item}
-            />
+            {def.type === "url[]" && item.startsWith("http") ? (
+              <Anchor href={item} size="xs" target="_blank" style={{ flex: 1 }}>
+                {item}
+              </Anchor>
+            ) : def.type === "ref[]" && !editable ? (
+              <RefChip value={item} />
+            ) : (
+              <TextInput
+                size="xs"
+                style={{ flex: 1 }}
+                defaultValue={item}
+                key={`${def.key}-${idx}-${item}`}
+                disabled={!editable}
+                onBlur={(e) => {
+                  const next = [...list];
+                  next[idx] = e.currentTarget.value;
+                  onChange(next);
+                }}
+              />
+            )}
             {editable && (
               <ActionIcon
                 size="sm"
@@ -245,7 +308,15 @@ function PropertyRow({
     <TextInput
       size="xs"
       label={def.label}
-      description={def.type === "date" ? "YYYY-MM-DD" : def.type === "url" ? "https://…" : undefined}
+      description={
+        def.type === "date"
+          ? "YYYY-MM-DD"
+          : def.type === "url"
+            ? "https://…"
+            : def.type === "id"
+              ? "prefix:stem"
+              : undefined
+      }
       defaultValue={value == null ? "" : String(value)}
       key={`${def.key}-${String(value ?? "")}`}
       disabled={!editable}

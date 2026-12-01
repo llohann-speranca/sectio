@@ -1,11 +1,11 @@
 {
-  "updated": "2026-11-30T10:10:00Z",
-  "repo": "leonardo-wiki",
-  "focus_hub": "leonardo-wiki",
-  "day": "2026-11-30",
-  "do_next": "Scope and implement MCP write contract (package 2): round-trip get_page, frontmatter on update, typed errors, bot user keys, pagination, stale-write + reason-lite.",
-  "blockers": [],
-  "last_log": "wiki/log/2026-11-30-data-lab-space.json",
-  "uat_hub": "https://wiki.leonardocentre.org/s/data-lab",
-  "public_sample": "https://wiki.leonardocentre.org/share/wl5hqmslbg/p/public-sample-tNlLUfMhMH"
+  "updated": "2026-12-01T09:50:00Z",
+  "hub": "leonardo-wiki",
+  "do_next": "Human UAT Package 2: open Settings > Agents; edit a page via Cursor with lian-cursor and confirm history shows Lian [agent]; spot-check three hub cards for Sectio keys + mondayItem + backlinks; review ingest unresolved samples in last-ingest-report.json",
+  "notes": [
+    "Live image 0.1.0-leonardo.8; MCP smoke PASS (envelope + round-trip)",
+    "Lian agent commissioned; Admin lian-agent keys revoked",
+    "Data Lab re-ingest complete: 174 created / 89 updated / 20 System pages; 1859 links resolved / 18 unresolved",
+    "Commit leonardo-wiki when asked (includes wiki/log + hot)"
+  ]
 }
