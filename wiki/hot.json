@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-01T14:20:00Z",
+  "updated": "2026-12-01T15:55:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Human UAT of Class filter + Project pages; agent UAT via MCP (create Task from Monday using glossary + get_tree). Review remaining inferred parents in deploy/reingest/out/tree-proposal.md and promote into organization.yaml. Soft-delete leftover folder scaffolds if any.",
+  "do_next": "Refresh Data Lab and confirm the sidebar under leonardo-codebase / federated-wiki. Then human UAT of Class filter + Project pages, and agent UAT via MCP (create Task from Monday using glossary + get_tree). Promote tree-proposal parents into organization.yaml.",
   "notes": [
     "Package 3 shipped to 0.1.0-leonardo.10",
+    "Sidebar: hoisted 50 pages off trashed parents (2026-12-01-sidebar-hoist)",
     "Plan: wiki/plans/2026-12-01-package-3-human-classes.md",
-    "Live types remapped; Source/System soft-deleted",
     "Monday leaf 2927082629"
   ]
 }

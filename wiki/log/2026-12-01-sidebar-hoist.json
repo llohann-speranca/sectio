@@ -1,0 +1,22 @@
+{
+  "id": "2026-12-01-sidebar-hoist",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Data Lab sidebar looked empty because live pages still hung off soft-deleted Source/System parents. Hoisted 50 pages onto the nearest live ancestor; all 237 live Data Lab pages are reachable again.",
+  "details": [
+    "getSidebarPages only lists pages whose parent_page_id is null or a live page. After the Source/System soft-delete, 50 live pages pointed at trashed parents, so their 184 descendants never appeared.",
+    "Visible roots stayed federated-wiki (empty) and leonardo-codebase (one child, federated-wiki). Content now sits under leonardo-codebase / federated-wiki (projects, decisions, concepts, and the other section folders).",
+    "Follow-up commit 7be66cce2 records create-time history provenance and the refined re-ingest stages."
+  ],
+  "paths": [
+    "apps/server/src/core/page/page.controller.ts",
+    "apps/server/src/database/repos/page/page-history.repo.ts",
+    "deploy/reingest/"
+  ],
+  "evidence": {
+    "commit": "7be66cce2",
+    "hoisted": 50,
+    "data_lab_live": 237,
+    "reachable_depths": "2 roots, 1, 50, 184"
+  }
+}
