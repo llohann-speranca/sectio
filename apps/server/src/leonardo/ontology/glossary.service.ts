@@ -33,52 +33,17 @@ export class GlossaryService implements OnModuleInit {
       .where(sql`properties->>'id'`, '=', ONTOLOGY_GLOSSARY_ID)
       .executeTakeFirst();
     if (!existing) {
-      const hub = await this.db
-        .selectFrom('pages')
-        .select(['id', 'spaceId', 'workspaceId', 'properties'])
-        .where('deletedAt', 'is', null)
-        .where(sql`properties->>'type'`, '=', 'Hub')
-        .orderBy('createdAt', 'asc')
-        .executeTakeFirst();
-      if (!hub) {
-        this.logger.log(
-          `Glossary page ${ONTOLOGY_GLOSSARY_ID} not found; no Hub yet to parent under`,
-        );
-        return { created: false, markdown };
-      }
-      const parentId = String((hub.properties as any)?.id ?? '');
-      const slug = `ontglos${Date.now().toString(36).slice(-4)}`;
-      const inserted = await this.db
-        .insertInto('pages')
-        .values({
-          title: 'Ontology glossary',
-          content: markdown as any,
-          parentPageId: hub.id,
-          spaceId: hub.spaceId,
-          workspaceId: hub.workspaceId,
-          slugId: slug,
-          position: 'a0',
-          properties: {
-            id: ONTOLOGY_GLOSSARY_ID,
-            type: 'Reference',
-            title: 'Ontology glossary',
-            ...(parentId ? { isPartOf: parentId } : {}),
-          } as any,
-        } as any)
-        .returning(['id'])
-        .executeTakeFirst();
       this.logger.log(
-        `Created glossary page ${inserted?.id} under Hub ${hub.id}`,
+        `Glossary page ${ONTOLOGY_GLOSSARY_ID} not found. Create it through the page writer; a raw insert cannot store editor content.`,
       );
-      return { created: true, pageId: inserted?.id, markdown };
+      return { created: false, markdown };
     }
     await this.db
       .updateTable('pages')
       .set({
         title: 'Ontology glossary',
-        content: markdown as any,
-        properties: props as any,
         updatedAt: new Date(),
+        properties: sql`coalesce(properties, '{}'::jsonb) || ${JSON.stringify(props)}::jsonb`,
       } as any)
       .where('id', '=', existing.id)
       .execute();
