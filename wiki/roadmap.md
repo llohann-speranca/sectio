@@ -283,8 +283,10 @@ type PropertyFilter =
 
 ### R9. Agents and skills switch to Leonardo Wiki — size M
 
-- Point the `brain-query` and `brain-contribute` skills at Leonardo Wiki's MCP instead of `/srv/brain-inbox`.
-- Add an MCP config for `lian` in the Leonardo repos' `.cursor/mcp.json`, using a read-write key stored outside git.
-- Decide case by case which `wiki/` content in the repos moves into Leonardo Wiki. This is an explicit cutover decision written as a decision page, not an automatic import.
+Done in git. Not in the running image.
+
+- `brain-query` and `brain-contribute` call this wiki's MCP. They do not write `/srv/brain-inbox`.
+- `docs/leonardo/mcp.cursor.example.json` names the loopback URL and has no key. The key stays in `/home/leonardo.data/leonardo/config/leonardo-wiki/lian-api-key`. `scripts/install_lian_wiki_mcp.py` in leonardo-internal writes only a gitignored config.
+- No `wiki/` markdown moved. Decision: [[2026-12-02-wiki-content-not-moved]]. The cutoff is not taken.
 
 ---
