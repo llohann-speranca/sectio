@@ -25,7 +25,8 @@ Met when a person in the query view and an agent calling `query_pages` or `run_s
 
 ## Not in this step
 
-- The query view route, the Save button, and the Tiptap query block.
+- The query view route and the Save button are `wiki/plans/2026-12-01-r1-query-view.md`.
+- The Tiptap query block.
 - OR groups (R1 phase 3).
 - The running image. The table migration runs on the next deploy.
 

@@ -11,6 +11,7 @@ import {
   IconRosetteDiscountCheck,
   IconChecklist,
   IconClockExclamation,
+  IconFilter,
   IconInbox,
   IconCloudDown,
 } from "@tabler/icons-react";
@@ -92,6 +93,7 @@ export default function GlobalSidebar() {
       ? [{ label: "Reviews", icon: IconRosetteDiscountCheck, path: "/reviews" }]
       : []),
     { label: "Outdated pages", icon: IconClockExclamation, path: "/outdated-pages" },
+    { label: "Query", icon: IconFilter, path: "/query" },
     { label: "Assignments", icon: IconInbox, path: "/assignments" },
     { label: "Offline pages", icon: IconCloudDown, path: "/offline" },
   ];

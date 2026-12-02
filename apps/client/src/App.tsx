@@ -34,6 +34,9 @@ const ApiKeysPage = lazyWithPrefetch(() => import("@/lt4/api-key/api-keys-page")
 const AgentsPage = lazyWithPrefetch(() =>
   import("@/leonardo/agents/agents-page").then((m) => ({ default: m.AgentsPage })),
 );
+const QueryPage = lazyWithPrefetch(() =>
+  import("@/leonardo/query/query-page").then((m) => ({ default: m.QueryPage })),
+);
 const AnnouncementSettings = lazyWithPrefetch(
   () => import("@/lt4/announcement/pages/announcement-settings"),
 );
@@ -187,6 +190,8 @@ export default function App() {
           <Route path={"/reviews"} element={<ReviewsPage />} />
           <Route path={"/tasks"} element={<TasksPage />} />
           <Route path={"/outdated-pages"} element={<StalePagesPage />} />
+          <Route path={"/query"} element={<QueryPage />} />
+          <Route path={"/s/:spaceSlug/query"} element={<QueryPage />} />
           <Route path={"/assignments"} element={<AssignmentsPage />} />
           <Route path={"/templates/:templateId"} element={<TemplateEditorPage />} />
           <Route path={"/people/:userId"} element={<UserProfilePage />} />
