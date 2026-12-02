@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-02-drop-folder-scaffolds",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Empty section folders were removed from the sidebar. Their pages now sit on federated-wiki.",
+  "details": [
+    "44 empty pages titled projects, concepts, decisions, sources, ideas, notes, days, entities, trees, plans, or contributions were trashed.",
+    "93 child pages were moved onto federated-wiki.",
+    "leonardo-qualtrix and leonardo-dynamic-maturity are now leonardo-codebase, federated-wiki, then the page."
+  ],
+  "paths": []
+}
