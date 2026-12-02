@@ -23,6 +23,7 @@ import { SavedQueryService } from '../query/saved-query.service';
 import { AmendmentService } from '../amend/amendment.service';
 import { readAmendPolicy, reasonRequired } from '../amend/amend-reason';
 import { propertyFilterListSchema } from '../properties/property-filter.schema';
+import { registerPageVerbs } from './page-verb-tools';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -221,6 +222,7 @@ export class LeonardoMcpTools {
     const { user, workspace } = caller;
     this.registerSavedQueries(server, user, workspace);
     this.registerAmendments(server, user, workspace);
+    registerPageVerbs(server, caller, this.moduleRef);
 
     server.registerTool(
       'get_page',

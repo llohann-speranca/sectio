@@ -165,6 +165,9 @@ export const AuditEvent = {
   BACKUP_UPLOADED: 'backup.uploaded',
   BACKUP_RESTORED: 'backup.restored',
   BACKUP_SETTINGS_UPDATED: 'backup.settings_updated',
+
+  // Leonardo: agent tool calls that change access or remove something
+  AGENT_TOOL: 'agent.tool',
 } as const;
 
 export type AuditEventType = (typeof AuditEvent)[keyof typeof AuditEvent];
