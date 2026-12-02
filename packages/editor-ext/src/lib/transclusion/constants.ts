@@ -33,6 +33,7 @@ export const TRANSCLUSION_SOURCE_ALLOWED_NODE_TYPES = [
   'subpages',
   'recentlyUpdated',
   'itemsByLabel',
+  'leonardoQueryBlock',
   'columns',
   'youtube',
 ] as const;

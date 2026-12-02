@@ -537,7 +537,8 @@ export class ShareService {
     doc.descendants((node: Node, pos: number) => {
       if (
         node.type.name === 'recentlyUpdated' ||
-        node.type.name === 'itemsByLabel'
+        node.type.name === 'itemsByLabel' ||
+        node.type.name === 'leonardoQueryBlock'
       ) {
         const from = tr.mapping.map(pos);
         tr.delete(from, from + node.nodeSize);

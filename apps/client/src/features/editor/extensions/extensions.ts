@@ -55,6 +55,7 @@ import {
   Subpages,
   RecentlyUpdated,
   ItemsByLabel,
+  LeonardoQueryBlock,
   Heading,
   SectionAnchor,
   Highlight,
@@ -115,6 +116,7 @@ import PdfView from "@/features/editor/components/pdf/pdf-view.tsx";
 import SubpagesView from "@/features/editor/components/subpages/subpages-view.tsx";
 import RecentlyUpdatedView from "@/features/editor/components/recently-updated/recently-updated-view.tsx";
 import { PagesByLabelView } from "@/features/editor/components/pages-by-label/pages-by-label-view";
+import { QueryBlockView } from "@/features/editor/components/query-block/query-block-view";
 import IntegrationCardView from "@/features/editor/components/integration-link/integration-card-view.tsx";
 import IntegrationMentionView from "@/features/editor/components/integration-link/integration-mention-view.tsx";
 import { IntegrationPasteMenuExtension } from "@/features/editor/extensions/integration-paste-menu";
@@ -428,6 +430,9 @@ export const mainExtensions = [
   ItemsByLabel.configure({
     defaultHeading: () => i18n.t("Pages by label"),
     view: PagesByLabelView,
+  }),
+  LeonardoQueryBlock.configure({
+    view: QueryBlockView,
   }),
   IntegrationCard.configure({
     view: IntegrationCardView,

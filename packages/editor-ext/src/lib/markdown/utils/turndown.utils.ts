@@ -24,6 +24,13 @@ function isItemsByLabel(node: HTMLElement): boolean {
   );
 }
 
+function isQueryBlock(node: HTMLElement): boolean {
+  return (
+    node.nodeName === 'DIV' &&
+    node.getAttribute('data-type') === 'leonardo-query-block'
+  );
+}
+
 function itemsByLabelMarkdown(
   service: _TurndownService,
   node: HTMLElement,
@@ -51,6 +58,7 @@ export function htmlToMarkdown(html: string): string {
     // Turndown bypasses custom rules for nodes with no text.
     blankReplacement: (_content: string, node: HTMLElement & { isBlock: boolean }) => {
       if (isItemsByLabel(node)) return itemsByLabelMarkdown(turndownService, node);
+      if (isQueryBlock(node)) return '\n\nSaved query\n\n';
       return node.isBlock ? '\n\n' : '';
     },
   });
@@ -79,6 +87,10 @@ export function htmlToMarkdown(html: string): string {
     filter: isItemsByLabel,
     replacement: (_content: string, node: HTMLElement) =>
       itemsByLabelMarkdown(turndownService, node),
+  });
+  turndownService.addRule('leonardoQueryBlock', {
+    filter: isQueryBlock,
+    replacement: () => '\n\nSaved query\n\n',
   });
   const htmlWithoutColgroups = html.replace(
     /<colgroup\b[^>]*>[\s\S]*?<\/colgroup>/gi,

@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-01-r1-query-block",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "A page can embed a saved query by id. The rows are loaded for the current reader, and a public share drops the block.",
+  "details": [
+    "Node leonardoQueryBlock stores savedQueryId only.",
+    "Slash menu inserts it. The view calls POST /api/saved-queries/run.",
+    "Tests: query-block.spec.ts and share.service.content.spec.ts, 5 passed."
+  ],
+  "paths": [
+    "packages/editor-ext/src/lib/query-block.ts",
+    "apps/client/src/features/editor/components/query-block/query-block-view.tsx",
+    "wiki/plans/2026-12-01-r1-query-block.md"
+  ]
+}

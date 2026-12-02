@@ -36,6 +36,7 @@ import {
   IconColumns2,
   IconTag,
   IconTags,
+  IconFilter,
   IconVariable,
   IconMoodSmile,
   IconRotate2,
@@ -658,6 +659,20 @@ const CommandGroups: SlashMenuGroupedItemsType = {
       icon: IconTags,
       command: ({ editor, range }) => {
         editor.chain().focus().deleteRange(range).insertItemsByLabel().run();
+      },
+    },
+    {
+      title: "Saved query",
+      description: "Embed a saved query. Each reader sees only pages they can open.",
+      searchTerms: ["query", "filter", "saved", "table"],
+      icon: IconFilter,
+      command: ({ editor, range }) => {
+        editor
+          .chain()
+          .focus()
+          .deleteRange(range)
+          .insertLeonardoQueryBlock()
+          .run();
       },
     },
     {
