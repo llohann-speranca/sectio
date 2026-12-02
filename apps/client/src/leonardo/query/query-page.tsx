@@ -57,6 +57,9 @@ export function QueryPage() {
   const [error, setError] = useState<string | null>(null);
   const [includeSuperseded, setIncludeSuperseded] = useState(false);
   const [includeEnded, setIncludeEnded] = useState(false);
+  const [includeDecisions, setIncludeDecisions] = useState(false);
+  const [includeLogs, setIncludeLogs] = useState(false);
+  const [includeLearned, setIncludeLearned] = useState(false);
 
   const draft = {
     spaceId: space?.id,
@@ -71,6 +74,14 @@ export function QueryPage() {
     sortDir,
     includeSuperseded,
     includeEnded,
+    kinds: [
+      "page" as const,
+      ...(includeDecisions ? (["decision"] as const) : []),
+      ...(includeLogs ? (["log"] as const) : []),
+    ],
+    scopes: includeLearned
+      ? (["own", "learned"] as const)
+      : (["own"] as const),
   };
 
   const loadSaved = useCallback(async () => {
@@ -174,6 +185,24 @@ export function QueryPage() {
           label="Include ended"
           checked={includeEnded}
           onChange={(event) => setIncludeEnded(event.currentTarget.checked)}
+          mb={8}
+        />
+        <Checkbox
+          label="Include decisions"
+          checked={includeDecisions}
+          onChange={(event) => setIncludeDecisions(event.currentTarget.checked)}
+          mb={8}
+        />
+        <Checkbox
+          label="Include logs"
+          checked={includeLogs}
+          onChange={(event) => setIncludeLogs(event.currentTarget.checked)}
+          mb={8}
+        />
+        <Checkbox
+          label="Include learned"
+          checked={includeLearned}
+          onChange={(event) => setIncludeLearned(event.currentTarget.checked)}
           mb={8}
         />
       </Group>

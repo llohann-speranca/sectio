@@ -40,6 +40,16 @@ class QueryDto {
 
   @IsOptional()
   @IsArray()
+  @IsIn(['page', 'decision', 'log'], { each: true })
+  kinds?: Array<'page' | 'decision' | 'log'>;
+
+  @IsOptional()
+  @IsArray()
+  @IsIn(['own', 'learned'], { each: true })
+  scopes?: Array<'own' | 'learned'>;
+
+  @IsOptional()
+  @IsArray()
   @IsObject({ each: true })
   filters?: PropertyClause[];
 

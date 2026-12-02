@@ -27,6 +27,15 @@ describe("queryRequest", () => {
     );
     expect(queryRequest(base).includeEnded).toBeUndefined();
     expect(queryRequest({ ...base, includeEnded: true }).includeEnded).toBe(true);
+    expect(queryRequest({ ...base, kinds: ["page"] }).kinds).toBeUndefined();
+    expect(queryRequest({ ...base, kinds: ["page", "decision"] }).kinds).toEqual([
+      "page",
+      "decision",
+    ]);
+    expect(queryRequest({ ...base, scopes: ["own", "learned"] }).scopes).toEqual([
+      "own",
+      "learned",
+    ]);
   });
 
   it("sends exists without a value", () => {

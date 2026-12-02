@@ -217,7 +217,7 @@ function buildOne(
       return sql<SqlBool>`pages.properties->>${key} = ANY(${filter.value}::text[])`;
     }
     case 'contains':
-      assertOps(type, ['text[]', 'page[]'], filter.op);
+      assertOps(type, ['text[]', 'page[]', 'ref[]'], filter.op);
       return sql<SqlBool>`(pages.properties->${key}) ? ${String(filter.value)}`;
     case 'between': {
       assertOps(type, ['date'], filter.op);

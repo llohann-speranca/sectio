@@ -130,6 +130,15 @@ relations:
     kind: object
     cardinality: many
     target: any
+  scope:
+    vocab: sectio:scope
+    label: Scope
+    kind: enum
+    cardinality: 0..1
+    values: [own, learned]
+    note: >
+      Whose material a page holds. Absent means own. learned is material
+      taken from outside. Kind is not stored; it is derived from the class.
   actualStartDate:
     vocab: gist:actualStartDate
     label: Started

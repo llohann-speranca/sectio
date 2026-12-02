@@ -1,13 +1,12 @@
 {
-  "updated": "2026-12-02T08:10:00Z",
+  "updated": "2026-12-02T09:00:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Implement R7 so default search returns kind page and scope own, and kinds or scopes widen it. The property-definition admin page, the API-key audit view, the supersede page-menu action, and the nightly asserts comparison are still unbuilt. Morning UAT still needs Llohann: Data Lab clicks, Megazord's hub, the relational database's class, and owners for the five labs. Merge the reviewed lt4/main only after that agreement.",
+  "do_next": "Write the R8 restore drill and the upstream merge drill, and add the health check and the AI cost cap that do not need Imperial IT. SSO stays on the morning list. The property-definition admin page, the API-key audit view, the supersede page-menu action, and the nightly asserts comparison are still unbuilt. Morning UAT still needs Llohann. Merge the reviewed lt4/main only after that agreement.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
+    "Kinds: wiki/plans/2026-12-02-r7-kinds.md. Not in the running image.",
     "Conflicts: wiki/plans/2026-12-02-r6-conflicts.md. Not in the running image.",
     "Ended pages: wiki/plans/2026-12-02-r5-ended.md. Not in the running image.",
-    "Supersede: wiki/plans/2026-12-02-r4-supersede.md. Not in the running image.",
-    "Parity: wiki/plans/2026-12-02-r3-parity.md. Not in the running image.",
     "MCP smoke passes on loopback. Cursor must reload to use it.",
     "Upstream lt4/main fetched, reviewed, not merged."
   ]

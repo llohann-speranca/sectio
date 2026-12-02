@@ -14,6 +14,7 @@ import {
   propertySortExpr,
   resolveBrowseSort,
 } from '../../leonardo/query/browse-sort';
+import { kindSql, scopeSql } from '../../leonardo/kinds/kind-scope';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const tsquery = require('pg-tsquery')();
@@ -170,6 +171,8 @@ export class SearchService {
           sql<boolean>`coalesce(pages.properties->>'actualEndDate', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR pages.properties->>'actualEndDate' >= ${new Date().toISOString().slice(0, 10)}`,
         ),
       )
+      .where(kindSql(searchParams.kinds, searchParams.filters))
+      .where(scopeSql(searchParams.scopes, searchParams.filters))
       .$if(browseByFilters, (qb) => {
         const order = resolveBrowseSort(searchParams.sort, definitions);
         if (order.kind === 'column') return qb.orderBy(order.column, order.dir);
@@ -377,6 +380,8 @@ export class SearchService {
         )
         .where('deletedAt', 'is', null)
         .where('workspaceId', '=', workspaceId)
+        .where(kindSql())
+        .where(scopeSql())
         .limit(limit);
 
       // search all spaces the user has access to, prioritizing the current space
