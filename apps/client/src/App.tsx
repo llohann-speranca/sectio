@@ -37,6 +37,11 @@ const AgentsPage = lazyWithPrefetch(() =>
 const QueryPage = lazyWithPrefetch(() =>
   import("@/leonardo/query/query-page").then((m) => ({ default: m.QueryPage })),
 );
+const ConflictsPage = lazyWithPrefetch(() =>
+  import("@/leonardo/conflict/conflicts-page").then((m) => ({
+    default: m.ConflictsPage,
+  })),
+);
 const AmendmentsPage = lazyWithPrefetch(() =>
   import("@/leonardo/amend/amendments-page").then((m) => ({
     default: m.AmendmentsPage,
@@ -199,6 +204,8 @@ export default function App() {
           <Route path={"/amendments"} element={<AmendmentsPage />} />
           <Route path={"/s/:spaceSlug/amendments"} element={<AmendmentsPage />} />
           <Route path={"/s/:spaceSlug/query"} element={<QueryPage />} />
+          <Route path={"/conflicts"} element={<ConflictsPage />} />
+          <Route path={"/s/:spaceSlug/conflicts"} element={<ConflictsPage />} />
           <Route path={"/assignments"} element={<AssignmentsPage />} />
           <Route path={"/templates/:templateId"} element={<TemplateEditorPage />} />
           <Route path={"/people/:userId"} element={<UserProfilePage />} />

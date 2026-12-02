@@ -26,6 +26,7 @@ import { propertyFilterListSchema } from '../properties/property-filter.schema';
 import { registerPageVerbs } from './page-verb-tools';
 import { registerSupersedeTools } from '../supersede/supersede-mcp';
 import { registerCurrentTools } from '../current/current-mcp';
+import { registerConflictTools } from '../conflict/conflict-mcp';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -229,6 +230,7 @@ export class LeonardoMcpTools {
     registerPageVerbs(server, caller, this.moduleRef);
     registerSupersedeTools(server, caller, this.moduleRef);
     registerCurrentTools(server, caller, this.moduleRef);
+    registerConflictTools(server, caller, this.moduleRef);
 
     server.registerTool(
       'get_page',

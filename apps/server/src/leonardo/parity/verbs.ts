@@ -13,6 +13,7 @@ export const SURFACE_FILES = [
   'leonardo/properties/property.controller.ts',
   'leonardo/supersede/supersede.controller.ts',
   'leonardo/current/current.controller.ts',
+  'leonardo/conflict/conflict.controller.ts',
 ];
 
 const page = 'core/page/page.controller.ts';
@@ -25,6 +26,7 @@ const amend = 'leonardo/amend/amendment.controller.ts';
 const props = 'leonardo/properties/property.controller.ts';
 const supersede = 'leonardo/supersede/supersede.controller.ts';
 const current = 'leonardo/current/current.controller.ts';
+const conflict = 'leonardo/conflict/conflict.controller.ts';
 
 function tool(agent: string, file: string, path: string): VerbEntry {
   return { verb: agent, agent, ui: `${file}#${path}` };
@@ -179,6 +181,11 @@ export const VERBS: VerbEntry[] = [
   tool('get_supersession_chain', supersede, 'pages/supersession-chain'),
 
   tool('get_owner', current, 'pages/owner'),
+
+  tool('list_conflicts', conflict, 'pages/conflicts/for-page'),
+  tool('list_conflicts', conflict, 'pages/conflicts/list'),
+  tool('open_conflict', conflict, 'pages/conflicts/open'),
+  tool('resolve_conflict', conflict, 'pages/conflicts/resolve'),
 
   {
     verb: 'get_tree',

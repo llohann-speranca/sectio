@@ -37,7 +37,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | R3 | Parity test passes with written exemptions. | Parity test passes (4 tests). Not in the running image. `restore_version` and `get_attachment_text` have no server route, so they are not tools. The property-definition admin page and the API-key audit view are not built. |
 | R4 | Supersede transaction, search hides superseded pages. | Transaction, search, query, and list_pages exclusion are in git. Not in the running image. The page menu that opens a pre-filled successor is not built. |
 | R5 | Ended pages drop out of default search. Owner inherits. | Search, query, and list_pages exclusion, owner inheritance, and the daily notice are in git. Not in the running image. |
-| R6 | `contradicts` opens a conflict page. An agent cannot resolve one alone. | Not started. |
+| R6 | `contradicts` opens a conflict page. An agent cannot resolve one alone. | Opening, the Conflicts list, and the resolve gate are in git. The nightly `asserts` comparison is not built. Not in the running image. |
 | R7 | Default search is kind page and scope own. | Not started. Kind is already derived for classes. |
 | R8 | Restore drill recorded. Upstream merge drill written. SSO. | SSO needs Imperial IT. Upstream is fetched and reviewed, not merged. |
 | R9 | Skills point at this wiki. Content move is a cutoff decision. | Cutoff not taken, so content is not moved. |
@@ -50,7 +50,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 2. `wp/person-contact` — Person requires email and one external reference.
 3. `wp/cross-space-parent` — a Hub in another space may be `isPartOf` without becoming the sidebar parent. Not deployed.
 4. Ingestion of reviewed parents stays on the live wiki. Deletes wait until the five unique sentences are copied.
-5. R1 phase 2–3, R2, R3 parity, R4 supersede, and R5 ended pages are merged on `leonardo`. R6–R7 are not started. The property-definition screen and the API-key audit view named in R3 are not built.
+5. R1 phase 2–3, R2, R3 parity, R4 supersede, R5 ended pages, and R6 conflicts are merged on `leonardo`. R7 is not started. The property-definition screen and the API-key audit view named in R3 are not built. The nightly asserts comparison named in R6 is not built.
 6. Upstream `lt4/main` merges last, after the malice review below, and only onto the integration branch once the packages above that are code are merged.
 
 ## Decisions taken
@@ -71,6 +71,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 14. Agent page verbs call the existing controllers. A new POST fails the parity test until it has a tool or a written exemption. `trash_page` never deletes permanently. `move_page` takes the fractional position from a sibling. `restore_version` and `get_attachment_text` wait until a route exists. Destructive and access tools need a write key, `confirm: true`, and an audit line with the API key id.
 15. `supersededBy` and `supersedes` are written only by the supersede transaction. A hub or a page with no parent cannot be superseded. A second successor is refused. Search, query, and `list_pages` hide a superseded page unless `includeSuperseded` is set. A chain entry the caller cannot read is titled "restricted page". Unsupersede clears the link and leaves `actualEndDate`.
 16. A page whose `actualEndDate` is before today drops out of search, query, and `list_pages` unless `includeEnded` is set. Today is still current. An absent owner comes from the nearest ancestor the caller can read. A property key that names a status, state, or stage is refused. The daily notice runs on the notification queue and writes one inbox row for the user whose email matches the person page.
+17. Setting `contradicts` opens a conflict page under a Conflicts hub a person already created. The page records both sides and does not say which is right. `between`, `detectedBy`, `resolvedOn`, and `resolvedBy` are written only by that transaction. An agent closes a conflict only with `requested_by` and `request`. A person closes it with a reason. The nightly comparison of `asserts` is not built.
 
 ## Tomorrow morning
 

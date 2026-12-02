@@ -170,6 +170,8 @@ export const AuditEvent = {
   AGENT_TOOL: 'agent.tool',
   PAGE_SUPERSEDED: 'page.superseded',
   PAGE_UNSUPERSEDED: 'page.unsuperseded',
+  PAGE_CONFLICT_OPENED: 'page.conflict_opened',
+  PAGE_CONFLICT_RESOLVED: 'page.conflict_resolved',
 } as const;
 
 export type AuditEventType = (typeof AuditEvent)[keyof typeof AuditEvent];

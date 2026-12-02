@@ -2,17 +2,18 @@ import classes from "./page-header.module.css";
 import editorClasses from "@/features/editor/styles/editor.module.css";
 import clsx from "clsx";
 import PageHeaderMenu from "@/features/page/components/header/page-header-menu.tsx";
-import { Badge, Group, Tooltip } from "@mantine/core";
+import { Badge, Button, Group, Popover, TextInput, Tooltip } from "@mantine/core";
+import { Link, useParams } from "react-router-dom";
 import { IconExternalLink, IconHome, IconWorld } from "@tabler/icons-react";
 import Breadcrumb from "@/features/page/components/breadcrumbs/breadcrumb.tsx";
-import { useParams } from "react-router-dom";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api-client";
 import { useTranslation } from "react-i18next";
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query.ts";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { extractPageSlugId } from "@/lib";
-import { buildPublicSpaceUrl } from "@/features/page/page.utils.ts";
+import { buildPageUrl, buildPublicSpaceUrl } from "@/features/page/page.utils.ts";
 import { isBetaPublicSpaces } from "@/lib/config.ts";
 
 interface Props {
@@ -35,6 +36,25 @@ export default function PageHeader({ readOnly }: Props) {
     page.permissions?.hasRestriction !== true;
 
   const isSpaceHome = !!page && space?.homePageId === page.id;
+  const [resolveReason, setResolveReason] = useState("");
+  const conflicts = useQuery({
+    queryKey: ["page-conflicts", page?.id],
+    enabled: !!page?.id,
+    queryFn: async () => {
+      const res = await api.post<{
+        conflicts: {
+          id: string;
+          title: string | null;
+          slugId: string;
+          spaceSlug?: string;
+          resolvedOn?: string | null;
+        }[];
+        isOpenConflict: boolean;
+      }>("/pages/conflicts/for-page", { pageId: page!.id });
+      return res.data;
+    },
+  });
+  const openConflict = conflicts.data?.conflicts.find((item) => !item.resolvedOn);
   const owner = useQuery({
     queryKey: ["page-owner", page?.id],
     enabled: !!page?.id,
@@ -60,6 +80,52 @@ export default function PageHeader({ readOnly }: Props) {
             <Badge size="sm" variant="light" style={{ flexShrink: 0 }}>
               {t("Ended")}
             </Badge>
+          )}
+
+          {openConflict && (
+            <Link
+              to={buildPageUrl(
+                openConflict.spaceSlug ?? spaceSlug ?? "",
+                openConflict.slugId,
+                openConflict.title ?? "",
+              )}
+            >
+              <Badge size="sm" variant="light" style={{ flexShrink: 0 }}>
+                {t("Conflict")}
+              </Badge>
+            </Link>
+          )}
+
+          {conflicts.data?.isOpenConflict && page && (
+            <Popover position="bottom" withArrow>
+              <Popover.Target>
+                <Button size="compact-xs" variant="light">
+                  {t("Resolve")}
+                </Button>
+              </Popover.Target>
+              <Popover.Dropdown>
+                <TextInput
+                  label={t("Reason")}
+                  value={resolveReason}
+                  onChange={(event) => setResolveReason(event.currentTarget.value)}
+                />
+                <Button
+                  mt="xs"
+                  size="xs"
+                  disabled={!resolveReason.trim()}
+                  onClick={async () => {
+                    await api.post("/pages/conflicts/resolve", {
+                      pageId: page.id,
+                      reason: resolveReason.trim(),
+                    });
+                    setResolveReason("");
+                    await conflicts.refetch();
+                  }}
+                >
+                  {t("Resolve")}
+                </Button>
+              </Popover.Dropdown>
+            </Popover>
           )}
 
           {owner.data?.owner && (
