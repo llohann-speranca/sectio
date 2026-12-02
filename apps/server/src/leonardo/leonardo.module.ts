@@ -23,6 +23,8 @@ import { SupersedeService } from './supersede/supersede.service';
 import { CurrentController } from './current/current.controller';
 import { OwnerService } from './current/owner.service';
 import { EndedSchedulerService } from './current/ended-scheduler.service';
+import { ConflictController } from './conflict/conflict.controller';
+import { ConflictService } from './conflict/conflict.service';
 
 @Module({
   imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
@@ -33,6 +35,7 @@ import { EndedSchedulerService } from './current/ended-scheduler.service';
     AmendmentController,
     SupersedeController,
     CurrentController,
+    ConflictController,
   ],
   providers: [
     PropertyService,
@@ -49,6 +52,7 @@ import { EndedSchedulerService } from './current/ended-scheduler.service';
     SupersedeService,
     OwnerService,
     EndedSchedulerService,
+    ConflictService,
   ],
   exports: [
     PropertyService,

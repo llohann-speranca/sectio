@@ -178,6 +178,40 @@ relations:
     kind: date
     cardinality: 0..1
     note: the day a Decision was taken
+  contradicts:
+    vocab: sectio:contradicts
+    label: Contradicts
+    kind: object
+    cardinality: many
+    target: any
+    note: >
+      The other page disagrees. Setting this opens a conflict page. The
+      writer does not say which page is right.
+  between:
+    vocab: sectio:between
+    label: Between
+    kind: object
+    cardinality: many
+    target: any
+    note: The two pages a conflict page is about. Written by the conflict transaction.
+  detectedBy:
+    vocab: sectio:detectedBy
+    label: Detected by
+    kind: literal
+    cardinality: 0..1
+    note: declared when a page sets contradicts. keyed is the later comparison.
+  resolvedOn:
+    vocab: sectio:resolvedOn
+    label: Resolved
+    kind: date
+    cardinality: 0..1
+    note: The day a person closed the conflict. Absence means open.
+  resolvedBy:
+    vocab: sectio:resolvedBy
+    label: Resolved by
+    kind: literal
+    cardinality: 0..1
+    note: The workspace user who closed it, or the person who asked an agent to close it.
   externalRefs:
     vocab: sectio:externalRefs
     label: External references

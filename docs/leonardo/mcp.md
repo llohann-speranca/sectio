@@ -17,6 +17,8 @@ Search, query, and `list_pages` leave out a page that has `supersededBy`
 unless `includeSuperseded` is true. They also leave out a page whose
 `actualEndDate` is before today unless `includeEnded` is true.
 
+`resolve_conflict` does not choose which page is right. It records that a person asked to close the conflict. `open_conflict` needs a Conflicts hub in the space. A person creates that hub. The tool does not.
+
 | Tool | What it does |
 | --- | --- |
 | `list_spaces` | Spaces the caller belongs to |
@@ -73,3 +75,6 @@ unless `includeSuperseded` is true. They also leave out a page whose
 | `supersede_page` | Replace a page. Writes both sides (`confirm: true`) |
 | `unsupersede_page` | Clear a supersede link (`confirm: true`) |
 | `get_owner` | The page owner, or the nearest ancestor owner |
+| `list_conflicts` | Open conflict pages in a space, or the conflicts that name one page |
+| `open_conflict` | Record a disagreement and open a conflict page |
+| `resolve_conflict` | Close a conflict when a person asked (`requested_by` and `request`) |

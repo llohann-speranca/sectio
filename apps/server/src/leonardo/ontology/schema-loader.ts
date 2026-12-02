@@ -71,17 +71,15 @@ const SPRINT1_KEYS = new Set([
   'supersedes',
   'supersededBy',
   'externalRefs',
-]);
-
-/** Relations deferred to R6 — declared later. */
-const DEFERRED_KEYS = new Set([
-  'asserts',
   'contradicts',
   'between',
   'detectedBy',
   'resolvedOn',
   'resolvedBy',
 ]);
+
+/** Still deferred. Keyed comparison of asserts is a later step. */
+const DEFERRED_KEYS = new Set(['asserts']);
 
 let cached: SectioSchema | null = null;
 

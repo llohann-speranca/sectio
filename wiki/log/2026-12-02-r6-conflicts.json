@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-02-r6-conflicts",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "A contradiction opens a conflict page, and an agent cannot close one unless a person asked.",
+  "details": [
+    "The Conflicts hub is created by a person. The write refuses when it is missing.",
+    "between, detectedBy, resolvedOn, and resolvedBy are written only by the conflict transaction.",
+    "The nightly asserts comparison is not built.",
+    "Tests: conflict-rules.spec.ts passed, and the parity check still passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/conflict/",
+    "wiki/plans/2026-12-02-r6-conflicts.md"
+  ]
+}

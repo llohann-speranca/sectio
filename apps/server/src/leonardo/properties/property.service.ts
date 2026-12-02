@@ -28,6 +28,8 @@ import { isMondayItemUrl } from '../ontology/ontology';
 import { refuseServerOwnedEdit } from '../supersede/supersede-rules';
 import { isStateKey } from '../current/current-rules';
 import { OwnerService } from '../current/owner.service';
+import { ConflictService } from '../conflict/conflict.service';
+import { asIdList, refuseConflictFieldEdit, sectioId } from '../conflict/conflict-rules';
 
 const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const UUID_RE =
@@ -47,6 +49,7 @@ export class PropertyService {
     private readonly pageHistoryRepo: PageHistoryRepo,
     private readonly owners: OwnerService,
     @Inject(AUDIT_SERVICE) private readonly audit: IAuditService,
+    private readonly conflicts: ConflictService,
   ) {}
 
   async listDefinitions(workspaceId: string): Promise<PropertyDefinition[]> {
@@ -209,6 +212,10 @@ export class PropertyService {
       existing,
       !!opts?.merge,
     );
+    const contradicted = asIdList(validated.contradicts);
+    if (contradicted.length) {
+      await this.conflicts.prepare(user, page, sectioId(validated), contradicted);
+    }
 
     await this.db
       .updateTable('pages')
@@ -234,6 +241,21 @@ export class PropertyService {
       spaceId: page.spaceId,
       changes: { after: { properties: Object.keys(validated) } },
     });
+
+    if (contradicted.length) {
+      await this.conflicts.openDeclared(
+        user,
+        {
+          id: page.id,
+          title: page.title,
+          slugId: page.slugId,
+          spaceId: page.spaceId,
+          workspaceId: page.workspaceId,
+          properties: validated,
+        },
+        contradicted,
+      );
+    }
 
     return { pageId: page.id, properties: validated, definitions };
   }
@@ -288,6 +310,7 @@ export class PropertyService {
     merge: boolean,
   ): PageProperties {
     refuseServerOwnedEdit(incoming, base, merge);
+    refuseConflictFieldEdit(incoming, base, merge);
     const declared = new Map(definitions.map((d) => [d.key, d]));
     const undeclared = Object.keys(incoming).filter((k) => !declared.has(k));
     if (undeclared.length) {
