@@ -35,6 +35,7 @@ export interface IAiSettings {
   access: "all" | "restricted";
   allowedGroups: { id: string; name: string }[];
   allowedUsers: { id: string; name: string; email: string | null; avatarUrl: string | null }[];
+  claude?: { month: string; tokens: number; cap: number };
 }
 
 export interface IAiSettingsInput {
@@ -45,6 +46,7 @@ export interface IAiSettingsInput {
   access?: "all" | "restricted";
   allowedGroupIds?: string[];
   allowedUserIds?: string[];
+  monthlyTokenCap?: number;
 }
 
 async function post<T>(url: string, body?: unknown): Promise<T> {

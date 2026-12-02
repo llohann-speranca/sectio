@@ -11,6 +11,7 @@ import {
   Group,
   PasswordInput,
   Radio,
+  NumberInput,
   Stack,
   Switch,
   Text,
@@ -71,12 +72,14 @@ export default function AiSettings() {
     google: [],
   });
   const [busy, setBusy] = useState(false);
+  const [cap, setCap] = useState<number | string>(200_000);
   const [loadingModels, setLoadingModels] = useState<AiProvider | null>(null);
 
   useEffect(() => {
     if (!data) return;
     setProvider(data.provider);
     setModels(data.models);
+    if (typeof data.claude?.cap === "number") setCap(data.claude.cap);
   }, [data]);
 
   if (!isAdmin) return <Navigate to="/settings/account/profile" replace />;
@@ -116,7 +119,12 @@ export default function AiSettings() {
       if (newKeys[p].trim()) apiKeys[p] = newKeys[p].trim();
     }
     return run(async () => {
-      const result = await updateAiSettings({ provider, models, apiKeys });
+      const result = await updateAiSettings({
+        provider,
+        models,
+        apiKeys,
+        monthlyTokenCap: Number.isFinite(Number(cap)) ? Number(cap) : undefined,
+      });
       setNewKeys({ anthropic: "", openai: "", google: "" });
       return result;
     }, t("Saved"));
@@ -163,6 +171,23 @@ export default function AiSettings() {
           aria-label={t("Enable AI writing assistant")}
         />
       </Group>
+
+      {data?.claude && (
+        <Stack gap={4} mt="md">
+          <Text size="sm">
+            {t("Claude this month")}: {data.claude.tokens.toLocaleString()} /{" "}
+            {data.claude.cap.toLocaleString()} ({data.claude.month})
+          </Text>
+          <NumberInput
+            label={t("Monthly Claude token cap")}
+            min={0}
+            max={100_000_000}
+            value={cap}
+            onChange={setCap}
+            maw={280}
+          />
+        </Stack>
+      )}
 
       <Alert variant="light" mt="lg" icon={<IconInfoCircle size={18} />}>
         {t(

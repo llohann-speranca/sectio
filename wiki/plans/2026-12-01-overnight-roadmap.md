@@ -39,7 +39,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | R5 | Ended pages drop out of default search. Owner inherits. | Search, query, and list_pages exclusion, owner inheritance, and the daily notice are in git. Not in the running image. |
 | R6 | `contradicts` opens a conflict page. An agent cannot resolve one alone. | Opening, the Conflicts list, and the resolve gate are in git. The nightly `asserts` comparison is not built. Not in the running image. |
 | R7 | Default search is kind page and scope own. | Search, query, and suggestions hide decisions, logs, and learned pages unless asked. Not in the running image. The in-editor AI search does not retrieve pages. |
-| R8 | Restore drill recorded. Upstream merge drill written. SSO. | SSO needs Imperial IT. Upstream is fetched and reviewed, not merged. |
+| R8 | Restore drill recorded. Upstream merge drill written. SSO. | The restore script found no dump. The upstream steps are written. Disk health and the Claude token cap are in git. SSO still needs Imperial IT. Not in the running image. |
 | R9 | Skills point at this wiki. Content move is a cutoff decision. | Cutoff not taken, so content is not moved. |
 
 ## Packages and branches
@@ -50,7 +50,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 2. `wp/person-contact` — Person requires email and one external reference.
 3. `wp/cross-space-parent` — a Hub in another space may be `isPartOf` without becoming the sidebar parent. Not deployed.
 4. Ingestion of reviewed parents stays on the live wiki. Deletes wait until the five unique sentences are copied.
-5. R1 phase 2–3, R2, R3 parity, R4 supersede, R5 ended pages, R6 conflicts, and R7 kinds are merged on `leonardo`. R8 and R9 are not finished. The property-definition screen and the API-key audit view named in R3 are not built. The nightly asserts comparison named in R6 is not built.
+5. R1 through R7, and the R8 operations that do not need Imperial, are merged on `leonardo`. R9 is not finished. SSO is not built. The property-definition screen and the API-key audit view named in R3 are not built. The nightly asserts comparison named in R6 is not built.
 6. Upstream `lt4/main` merges last, after the malice review below, and only onto the integration branch once the packages above that are code are merged.
 
 ## Decisions taken
@@ -73,6 +73,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 16. A page whose `actualEndDate` is before today drops out of search, query, and `list_pages` unless `includeEnded` is set. Today is still current. An absent owner comes from the nearest ancestor the caller can read. A property key that names a status, state, or stage is refused. The daily notice runs on the notification queue and writes one inbox row for the user whose email matches the person page.
 17. Setting `contradicts` opens a conflict page under a Conflicts hub a person already created. The page records both sides and does not say which is right. `between`, `detectedBy`, `resolvedOn`, and `resolvedBy` are written only by that transaction. An agent closes a conflict only with `requested_by` and `request`. A person closes it with a reason. The nightly comparison of `asserts` is not built.
 18. Kind stays derived from the class and is not stored. Scope is stored as own or learned, and absent means own. Search, query, and suggestions return ordinary own pages unless `kinds` or `scopes` asks for more. A kind or scope filter already on the request is left to do that narrowing. The page sidebar still shows every class.
+19. The health check reports the wiki disk. At 90 percent full the check fails, which fails the existing uptime probe. Claude calls stop when the workspace has used its monthly token cap. The default cap is 200,000. A missing scope setting uses that default. The restore drill does not touch the live database. There is no dump yet, so nothing was restored. Upstream is still not merged.
 
 ## Tomorrow morning
 

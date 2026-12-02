@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-02-r8-ops",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "The restore drill found no dump. Disk health and a monthly Claude token cap are in git.",
+  "details": [
+    "deploy/restore-drill.sh exited 2: NO_DUMP, no file in /home/leonardo.data/var/leonardo-wiki/backups.",
+    "The live database was not opened.",
+    "docs/leonardo/upstream.md stops before fast-forwarding leonardo.",
+    "Tests: disk-rules.spec.ts, ai-cost.spec.ts, and acl-leak.spec.ts passed."
+  ],
+  "paths": [
+    "deploy/restore-drill.sh",
+    "docs/leonardo/upstream.md",
+    "wiki/plans/2026-12-02-r8-ops.md"
+  ]
+}
