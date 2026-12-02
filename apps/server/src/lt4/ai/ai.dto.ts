@@ -6,8 +6,11 @@ import {
   IsUUID,
   IsIn,
   IsObject,
+  IsInt,
   IsOptional,
   IsString,
+  Max,
+  Min,
   MaxLength,
 } from 'class-validator';
 import { AI_ACTIONS, AI_PROVIDERS, AiAction, AiProvider, MAX_INPUT_CHARS, MAX_PROMPT_CHARS } from './ai.util';
@@ -16,6 +19,13 @@ export class UpdateAiSettingsDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  /** Claude tokens allowed in the calendar month. Absent keeps the default. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(100_000_000)
+  monthlyTokenCap?: number;
 
   @IsOptional()
   @IsIn(AI_PROVIDERS)

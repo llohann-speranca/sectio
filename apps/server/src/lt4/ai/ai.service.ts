@@ -34,6 +34,12 @@ import {
   maskKey,
   SYSTEM_PROMPT,
 } from './ai.util';
+import {
+  capAllows,
+  DEFAULT_MONTHLY_TOKEN_CAP,
+  monthKey,
+  tokensFromUsage,
+} from './ai-cost';
 
 type StoredSettings = {
   provider: AiProvider;
@@ -188,6 +194,7 @@ export class AiService {
       keys,
       keyFromEnv: provider === 'anthropic' && !!process.env.ANTHROPIC_API_KEY?.trim(),
       allowedProviders: [...LEONARDO_ALLOWED_PROVIDERS],
+      claude: await this.claudeUsage(workspace),
     };
   }
 
@@ -302,6 +309,14 @@ export class AiService {
       );
       if (updated) ws = updated as Workspace;
     }
+    if (typeof dto.monthlyTokenCap === 'number') {
+      const updated = await this.workspaceRepo.updateAiSettings(
+        ws.id,
+        'monthlyTokenCap',
+        dto.monthlyTokenCap,
+      );
+      if (updated) ws = updated as Workspace;
+    }
     return this.present(ws, await this.load(workspace.id));
   }
 
@@ -401,12 +416,57 @@ export class AiService {
       );
     }
     this.checkRate(user.id);
+    if (provider === 'anthropic') await this.assertUnderCap(workspace);
     const model = this.modelFor(settings, provider);
 
     return (signal: AbortSignal) =>
       provider === 'anthropic'
-        ? this.streamClaude(key, model, content, signal)
+        ? this.streamClaude(key, model, content, signal, (tokens) =>
+            this.addTokens(workspace.id, tokens),
+          )
         : this.streamAiSdk(provider, key, model, content, signal);
+  }
+
+  private capOf(workspace: Workspace): number {
+    const raw = (workspace.settings as any)?.ai?.monthlyTokenCap;
+    const cap = Number(raw);
+    if (Number.isFinite(cap) && cap >= 0) return Math.floor(cap);
+    return DEFAULT_MONTHLY_TOKEN_CAP;
+  }
+
+  private async claudeUsage(workspace: Workspace) {
+    const row = await this.db
+      .selectFrom('leonardoAiUsage')
+      .select('tokens')
+      .where('workspaceId', '=', workspace.id)
+      .where('month', '=', monthKey())
+      .executeTakeFirst();
+    return {
+      month: monthKey(),
+      tokens: Number(row?.tokens ?? 0),
+      cap: this.capOf(workspace),
+    };
+  }
+
+  private async assertUnderCap(workspace: Workspace) {
+    const usage = await this.claudeUsage(workspace);
+    if (!capAllows(usage.tokens, usage.cap)) {
+      throw new HttpException(
+        'The monthly Claude token cap is reached.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private async addTokens(workspaceId: string, tokens: number) {
+    if (tokens <= 0) return;
+    const month = monthKey();
+    await sql`
+      INSERT INTO leonardo_ai_usage (workspace_id, month, tokens)
+      VALUES (${workspaceId}, ${month}, ${tokens})
+      ON CONFLICT (workspace_id, month)
+      DO UPDATE SET tokens = leonardo_ai_usage.tokens + EXCLUDED.tokens
+    `.execute(this.db);
   }
 
   private async *streamClaude(
@@ -414,6 +474,7 @@ export class AiService {
     model: string,
     content: string,
     signal: AbortSignal,
+    onUsage?: (tokens: number) => Promise<void>,
   ): AsyncGenerator<string> {
     const client = new Anthropic({ apiKey, authToken: null, maxRetries: 1 });
     const useFallback = CLAUDE_FALLBACK_MODELS.has(model);
@@ -436,6 +497,7 @@ export class AiService {
       }
     }
     const final = await stream.finalMessage();
+    if (onUsage) await onUsage(tokensFromUsage(final.usage));
     if (final.stop_reason === 'refusal') {
       throw new Error('The AI declined this request.');
     }

@@ -904,6 +904,12 @@ export interface Lt4ReadConfirmations {
   confirmedAt: Generated<Timestamp>;
 }
 
+export interface LeonardoAiUsage {
+  workspaceId: string;
+  month: string;
+  tokens: Generated<number>;
+}
+
 export interface Lt4AiSettings {
   access: Generated<string>;
   allowedGroupIds: Generated<Json>;
@@ -1019,6 +1025,7 @@ export interface DB {
   lt4JoinCodes: Lt4JoinCodes;
   lt4Roles: Lt4Roles;
   lt4AiSettings: Lt4AiSettings;
+  leonardoAiUsage: LeonardoAiUsage;
   lt4ReadRequests: Lt4ReadRequests;
   lt4Tasks: Lt4Tasks;
   lt4PageViews: Lt4PageViews;

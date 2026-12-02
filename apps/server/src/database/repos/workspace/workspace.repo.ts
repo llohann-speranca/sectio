@@ -194,7 +194,7 @@ export class WorkspaceRepo {
   async updateAiSettings(
     workspaceId: string,
     prefKey: string,
-    prefValue: string | boolean,
+    prefValue: string | boolean | number,
     trx?: KyselyTransaction,
   ) {
     const db = dbOrTx(this.db, trx);
