@@ -162,34 +162,36 @@ export function FullEditor({
           spaceSlug={spaceSlug}
           editable={editable}
         />
-        <PropertyPanel
-          pageId={pageId}
-          editable={editable}
-          onFilterByProperty={(key, value) => {
-            const filters: PropertyFilter[] = Array.isArray(value)
-              ? value.map((v) => ({
-                  key,
-                  op: "contains" as const,
-                  value: String(v),
-                }))
-              : [
-                  {
-                    key,
-                    op: "eq",
-                    value:
-                      typeof value === "boolean" ? value : String(value ?? ""),
-                  },
-                ];
-            setPendingPropertyFilter(filters);
-            searchSpotlight.open();
-          }}
+        <PageByline
+          creator={creator}
+          contributors={contributors}
+          readOnly={!editable}
         />
+        <div className={classes.propertiesSlot}>
+          <PropertyPanel
+            pageId={pageId}
+            editable={editable}
+            onFilterByProperty={(key, value) => {
+              const filters: PropertyFilter[] = Array.isArray(value)
+                ? value.map((v) => ({
+                    key,
+                    op: "contains" as const,
+                    value: String(v),
+                  }))
+                : [
+                    {
+                      key,
+                      op: "eq",
+                      value:
+                        typeof value === "boolean" ? value : String(value ?? ""),
+                    },
+                  ];
+              setPendingPropertyFilter(filters);
+              searchSpotlight.open();
+            }}
+          />
+        </div>
       </div>
-      <PageByline
-        creator={creator}
-        contributors={contributors}
-        readOnly={!editable}
-      />
       <div
         className={clsx(classes.documentBody, classes.documentReveal)}
         onClick={handleImageLink}
@@ -306,6 +308,7 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           </Popover.Dropdown>
         </Popover>
       )}
+      <PageVerificationBadge readOnly={readOnly} />
       <Tooltip label={t("Details")} withArrow openDelay={250}>
         <ActionIcon
           variant="subtle"
@@ -316,8 +319,6 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
           <IconInfoCircle size={20} stroke={1.5} />
         </ActionIcon>
       </Tooltip>
-
-      <PageVerificationBadge readOnly={readOnly} />
     </Group>
   );
 }

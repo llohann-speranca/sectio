@@ -30,6 +30,9 @@ import { isStateKey } from '../current/current-rules';
 import { OwnerService } from '../current/owner.service';
 import { ConflictService } from '../conflict/conflict.service';
 import { asIdList, refuseConflictFieldEdit, sectioId } from '../conflict/conflict-rules';
+import { PageVerificationInvalidationService } from '../../core/page/verification/page-verification-invalidation.service';
+import { executeTx } from '@docmost/db/utils';
+import { isDeepStrictEqual } from 'node:util';
 
 const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const UUID_RE =
@@ -50,6 +53,7 @@ export class PropertyService {
     private readonly owners: OwnerService,
     @Inject(AUDIT_SERVICE) private readonly audit: IAuditService,
     private readonly conflicts: ConflictService,
+    private readonly verification: PageVerificationInvalidationService,
   ) {}
 
   async listDefinitions(workspaceId: string): Promise<PropertyDefinition[]> {
@@ -217,11 +221,37 @@ export class PropertyService {
       await this.conflicts.prepare(user, page, sectioId(validated), contradicted);
     }
 
+    const propertiesChanged = !isDeepStrictEqual(existing, validated);
     await this.db
       .updateTable('pages')
       .set({ properties: validated as any, updatedAt: new Date(), lastUpdatedById: user.id } as any)
       .where('id', '=', page.id)
       .execute();
+
+    if (
+      propertiesChanged &&
+      (await this.verification.clearsVerification(user))
+    ) {
+      const invalidation = await executeTx(this.db, (trx) =>
+        this.verification.invalidateForEdit(
+          {
+            pageId: page.id,
+            userId: user.id,
+            changedAt: null,
+            isMeaningfulChange: () => true,
+            loadPreviousState: async () => page,
+          },
+          trx,
+        ),
+      );
+      if (invalidation) {
+        await this.verification.notifyInvalidated(
+          invalidation,
+          user.id,
+          'content',
+        );
+      }
+    }
 
     // Property-only edits do not change ProseMirror content; force a history
     // snapshot so amendments are visible in the history panel.

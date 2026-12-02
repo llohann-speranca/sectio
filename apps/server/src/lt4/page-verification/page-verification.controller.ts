@@ -107,6 +107,12 @@ export class PageVerificationController {
   }
 
   @HttpCode(HttpStatus.OK)
+  @Post('unverify')
+  unverify(@Body() dto: PageIdDto, @AuthUser() user: User) {
+    return this.service.unverify(dto.pageId, user);
+  }
+
+  @HttpCode(HttpStatus.OK)
   @Post('request')
   request(@Body() dto: PageIdDto, @AuthUser() user: User) {
     return this.service.requestApproval(dto.pageId, user);

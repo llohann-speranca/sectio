@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-02-general-services-verification",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "People and labs sit in General, the platforms root is Services and infrastructure, and only an agent or API write clears verification.",
+  "details": [
+    "Image leonardo-wiki:0.1.0-leonardo.12. A human edit keeps a page verified. The badge toggles. An API or agent write sets it unverified.",
+    "Ingest --place-people, --place-labs, and --rename-services. The Leonardo space is Public.",
+    "Hub id is hub:services-and-infrastructure. Industry Report is part of it."
+  ],
+  "paths": [
+    "deploy/ingest-federated-wiki.py",
+    "wiki/projects/people.md",
+    "wiki/projects/labs.md",
+    "deploy/organization.yaml"
+  ]
+}

@@ -183,7 +183,11 @@ export default function AiSettings() {
             min={0}
             max={100_000_000}
             value={cap}
-            onChange={setCap}
+            onChange={(value) => {
+              if (typeof value === "number" || typeof value === "string") {
+                setCap(value);
+              }
+            }}
             maw={280}
           />
         </Stack>

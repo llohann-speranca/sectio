@@ -11,7 +11,12 @@ describe('PageService', () => {
   let service: PageService;
   const pageRepo = { findById: jest.fn(), updatePage: jest.fn() };
   const watchers = { add: jest.fn().mockResolvedValue(undefined) };
-  const verification = { invalidateForEdit: jest.fn().mockResolvedValue(null) };
+  const verification = {
+    invalidateForEdit: jest.fn().mockResolvedValue(null),
+    clearsVerification: jest.fn(async (user: { authType?: string; apiKey?: unknown }) =>
+      user?.authType === 'api_key' || !!user?.apiKey,
+    ),
+  };
   const trx = {};
   const db = { transaction: () => ({ execute: (fn) => fn(trx) }) };
   const writer = { id: 'writer' } as User;
@@ -103,10 +108,22 @@ describe('PageService', () => {
       stored.id,
       trx,
     );
+    expect(verification.invalidateForEdit).not.toHaveBeenCalled();
+    expect(watchers.add).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears verification when an API client renames the page', async () => {
+    const stale = { ...stored, title: 'Earlier title', contributorIds: [] };
+    const apiUser = { ...writer, authType: 'api_key' } as User;
+    await service.update(
+      stale,
+      { pageId: stored.id, title: stale.title },
+      apiUser,
+    );
+
     expect(verification.invalidateForEdit).toHaveBeenCalledTimes(1);
     const [verificationInput] = verification.invalidateForEdit.mock.calls[0];
     expect(await verificationInput.loadPreviousState()).toMatchObject(stored);
-    expect(watchers.add).toHaveBeenCalledTimes(1);
   });
 
   it('credits a changed icon submitted alongside the existing title', async () => {

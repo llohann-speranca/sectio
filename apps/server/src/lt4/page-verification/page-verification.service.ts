@@ -502,6 +502,40 @@ export class PageVerificationService {
     return this.getInfo(page.id, user);
   }
 
+  /** A person clicks the badge to mark a verified page unverified. */
+  async unverify(pageId: string, user: User) {
+    const page = await this.loadPage(pageId, user);
+    if (!(await this.canEdit(page, user))) {
+      throw new ForbiddenException('Only an editor can mark this page unverified');
+    }
+    const verification = await this.findVerification(page.id);
+    if (!verification) return this.getInfo(page.id, user);
+    const state = verificationState(verification);
+    if (state !== 'verified' && state !== 'approved' && state !== 'expiring') {
+      return this.getInfo(page.id, user);
+    }
+    const now = new Date();
+    await this.db
+      .updateTable('pageVerifications')
+      .set({
+        invalidatedAt: now,
+        invalidatedById: user.id,
+        updatedAt: now,
+        ...(verification.type === 'qms' && {
+          status: 'draft',
+          rejectedAt: null,
+          rejectedById: null,
+          rejectionComment: null,
+          rejectedHistoryId: null,
+        }),
+      })
+      .where('id', '=', verification.id)
+      .execute();
+    this.audit(AuditEvent.PAGE_VERIFICATION_INVALIDATED, page, { source: 'badge' });
+    await this.notifyChanged(page);
+    return this.getInfo(page.id, user);
+  }
+
   /** Freigabe: zur Prüfung einreichen. */
   async requestApproval(pageId: string, user: User) {
     const { page, verification, verifiers, perms } = await this.loadForAction(pageId, user);

@@ -84,7 +84,7 @@ export const setupVerification = (data: {
 export const removeVerification = (pageId: string) =>
   post<{ success: boolean }>("/page-verification/remove", { pageId });
 
-type Action = "verify" | "request" | "withdraw" | "approve";
+type Action = "verify" | "unverify" | "request" | "withdraw" | "approve";
 export const verificationAction = (action: Action, pageId: string) =>
   post<IPageVerificationInfo>(`/page-verification/${action}`, { pageId });
 export const rejectVerification = (pageId: string, comment?: string) =>

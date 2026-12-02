@@ -101,7 +101,7 @@ A page is touched by many chats. That is a property of each write, not of the pa
 
 ## 4. Roots and tree
 
-- **Data Lab roots (provisional):** Data Delivery, Data Development, AI Automation, Platforms and infrastructure. There is no Codebase hub and no Ways-of-Working hub.
+- **Data Lab roots (provisional):** Data Delivery, Data Development, AI Automation, Services and infrastructure. There is no Codebase hub and no Ways-of-Working hub.
 - Each root carries a "what goes here / what does not" paragraph, plus its repo and skill links in `externalRefs`.
 - **Server:** the parent derives from `isPartOf` within the same space (`CROSS_SPACE_PARENT` otherwise). A root must be a Hub (`ROOT_NOT_HUB`). `MISSING_PARENT` returns suggestions.
 - **UI:** a sidebar move sets `isPartOf`.

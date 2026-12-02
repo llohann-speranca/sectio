@@ -37,6 +37,17 @@ export function isSameTitle(
   return normalize(previous) === normalize(next);
 }
 
+const MACHINE_AUTH = new Set(['api_key', 'oauth_access']);
+
+/** API keys and OAuth clients. A browser session is not one of these. */
+export function isMachineAuth(
+  user: { apiKey?: unknown; authType?: string } | null | undefined,
+): boolean {
+  if (!user) return false;
+  if (user.apiKey) return true;
+  return typeof user.authType === 'string' && MACHINE_AUTH.has(user.authType);
+}
+
 export function shouldRecordLegacyBaseline(
   verification: VerificationEditState,
 ): boolean {

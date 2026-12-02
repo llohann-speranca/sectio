@@ -25,9 +25,16 @@ import { OwnerService } from './current/owner.service';
 import { EndedSchedulerService } from './current/ended-scheduler.service';
 import { ConflictController } from './conflict/conflict.controller';
 import { ConflictService } from './conflict/conflict.service';
+import { PageVerificationInvalidationModule } from '../core/page/verification/page-verification-invalidation.module';
 
 @Module({
-  imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
+  imports: [
+    PageAccessModule,
+    TokenModule,
+    EnvironmentModule,
+    SearchModule,
+    PageVerificationInvalidationModule,
+  ],
   controllers: [
     PropertyController,
     AgentController,

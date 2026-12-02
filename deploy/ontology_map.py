@@ -83,7 +83,7 @@ PERSON_NAME_TO_ID = {
     "Llohann": "person:llohann",
 }
 
-PERSON_STEMS = {"llohann"}  # entity pages that are people (agents are Services)
+PERSON_STEMS = {"llohann", "lian", "lisa"}  # people and the two agents
 REFERENCE_ENTITY_STEMS = {"monday-account"}  # an account record, looked up
 
 # Project-page heuristics. Heuristic by design: a human reviews them at the gate and
@@ -226,6 +226,56 @@ def choose_sidebar_parent(
     if (page_type or "") == "Hub":
         return None, False
     return None, True
+
+
+def ingest_gate(props: dict) -> str | None:
+    """Refuse a write the sidebar would show as an empty non-hub.
+
+    ``EMPTY_PROPERTIES`` — no Sectio id. ``ROOT_NOT_HUB`` — not a Hub and no
+    ``isPartOf``. The live writer uses the same rule on ``update_page``.
+    """
+    if not str(props.get("id") or "").strip():
+        return "EMPTY_PROPERTIES"
+    part = props.get("isPartOf")
+    has_parent = isinstance(part, str) and bool(part.strip())
+    if str(props.get("type") or "") != "Hub" and not has_parent:
+        return "ROOT_NOT_HUB"
+    return None
+
+
+def sidebar_moves(
+    current_parent: dict[str, str | None],
+    wanted_parent: dict[str, str],
+) -> list[tuple[str, str]]:
+    """Pages to move so the sidebar matches ``isPartOf``.
+
+    A move onto a missing page, onto itself, or onto a descendant is dropped.
+    """
+    parent: dict[str, str | None] = dict(current_parent)
+    for page_id, dest in wanted_parent.items():
+        if dest and dest != page_id:
+            parent[page_id] = dest
+
+    def ancestor_is(start: str, target: str) -> bool:
+        seen: set[str] = set()
+        cur = parent.get(start)
+        while cur and cur not in seen:
+            if cur == target:
+                return True
+            seen.add(cur)
+            cur = parent.get(cur)
+        return False
+
+    moves: list[tuple[str, str]] = []
+    for page_id, dest in wanted_parent.items():
+        if not dest or dest == page_id:
+            continue
+        if current_parent.get(page_id) == dest:
+            continue
+        if ancestor_is(dest, page_id):
+            continue
+        moves.append((page_id, dest))
+    return moves
 
 
 def type_from_path(rel: str) -> str:

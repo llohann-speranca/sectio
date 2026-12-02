@@ -13,7 +13,7 @@ import {
 } from "@mantine/core";
 import api from "@/lib/api-client";
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query";
-import { queryRequest, QueryJoin, QueryOp } from "./query-request";
+import { queryRequest, QueryDraft, QueryJoin, QueryOp } from "./query-request";
 
 type Hit = {
   id: string;
@@ -61,7 +61,7 @@ export function QueryPage() {
   const [includeLogs, setIncludeLogs] = useState(false);
   const [includeLearned, setIncludeLearned] = useState(false);
 
-  const draft = {
+  const draft: QueryDraft = {
     spaceId: space?.id,
     key,
     op,
@@ -75,13 +75,11 @@ export function QueryPage() {
     includeSuperseded,
     includeEnded,
     kinds: [
-      "page" as const,
+      "page",
       ...(includeDecisions ? (["decision"] as const) : []),
       ...(includeLogs ? (["log"] as const) : []),
     ],
-    scopes: includeLearned
-      ? (["own", "learned"] as const)
-      : (["own"] as const),
+    scopes: includeLearned ? ["own", "learned"] : ["own"],
   };
 
   const loadSaved = useCallback(async () => {

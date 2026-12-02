@@ -1,11 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { KyselyTransaction } from '@docmost/db/types/kysely.types';
+import { sql } from 'kysely';
+import { InjectKysely } from 'nestjs-kysely';
+import { KyselyDB, KyselyTransaction } from '@docmost/db/types/kysely.types';
 import { QueueJob, QueueName } from '../../../integrations/queue/constants';
 import { IVerificationInvalidatedJob } from '../../../integrations/queue/constants/queue.interface';
 import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
 import {
+  isMachineAuth,
   shouldInvalidateVerification,
   shouldRecordLegacyBaseline,
 } from './page-verification-invalidation.utils';
@@ -24,7 +27,32 @@ export class PageVerificationInvalidationService {
     @InjectQueue(QueueName.NOTIFICATION_QUEUE)
     private readonly notificationQueue: Queue,
     private readonly pageHistoryRepo: PageHistoryRepo,
+    @InjectKysely() private readonly db: KyselyDB,
   ) {}
+
+  /**
+   * Agent accounts and API/OAuth clients clear verification.
+   * A human session does not.
+   */
+  async clearsVerification(
+    user: { id?: string; apiKey?: unknown; authType?: string } | null | undefined,
+  ): Promise<boolean> {
+    if (isMachineAuth(user)) return true;
+    if (!user?.id) return false;
+    try {
+      const found = await sql<{ ok: number }>`
+        select 1 as ok from leonardo_agents
+        where user_id = ${user.id}::uuid and retired_at is null
+        limit 1
+      `.execute(this.db);
+      return found.rows.length > 0;
+    } catch (err) {
+      this.logger.warn(
+        `Could not tell whether ${user.id} is an agent: ${err?.['message'] ?? err}`,
+      );
+      return false;
+    }
+  }
 
   async invalidateForEdit(
     input: InvalidateForEditInput,

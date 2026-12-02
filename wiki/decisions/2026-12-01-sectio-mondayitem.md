@@ -1,5 +1,6 @@
 ---
 id: determination:2026-12-01-sectio-mondayitem
+isPartOf: hub:leonardo-wiki
 type: Determination
 title: Add mondayItem to the Sectio schema
 actualStartDate: 2026-12-01

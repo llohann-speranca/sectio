@@ -104,9 +104,24 @@
     opacity: 1;
 }
 
+.propertiesSlot {
+    padding-left: 3rem;
+    padding-right: 3rem;
+
+    @media (max-width: $mantine-breakpoint-sm) {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    @media print {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
 .byline {
     min-height: var(--ai-size-md, 1.75rem);
-    margin-block: -0.5em var(--mantine-spacing-md);
+    margin-block: -0.5em var(--mantine-spacing-xs);
     padding-left: 3rem;
 
     @media (max-width: $mantine-breakpoint-sm) {

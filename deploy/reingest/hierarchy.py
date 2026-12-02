@@ -2,7 +2,7 @@
 """Stage C. Hierarchy: seed the roots, place every target under the narrowest parent.
 
 Seeds the four provisional Data Lab roots (accepted from the Package 3 plan, §4):
-Data Delivery, Data Development, AI Automation, Platforms and infrastructure.
+Data Delivery, Data Development, AI Automation, Services and infrastructure.
 Then places each target under the narrowest Hub / Programme / Project / Service it is
 about. The rule that placed it (`parent_rule`) and its evidence are recorded in
 ``out/manifest.jsonl`` only (never on the page). Inferred parents are listed first in
@@ -50,7 +50,7 @@ ENTITY_ROOT_HINT = {
     "lian": "hub:ai-automation",
     "lisa": "hub:ai-automation",
     "leonardo-brain": "hub:ai-automation",
-    "leonardo-data": "hub:platforms-and-infrastructure",
+    "leonardo-data": "hub:services-and-infrastructure",
     "leonardo-utils": "hub:data-development",
 }
 
@@ -66,7 +66,7 @@ DEFAULT_ROOTS: list[dict[str, Any]] = [
         ),
         "what_does_not": (
             "Dataset product code (Data Development), the pipeline framework (AI "
-            "Automation), and the serving infrastructure (Platforms and infrastructure)."
+            "Automation), and the serving infrastructure (Services and infrastructure)."
         ),
         "repos": [
             "leonardo-eda",
@@ -91,7 +91,7 @@ DEFAULT_ROOTS: list[dict[str, Any]] = [
         ),
         "what_does_not": (
             "Running a dataset release or delivering data (Data Delivery), and serving "
-            "platforms (Platforms and infrastructure)."
+            "platforms (Services and infrastructure)."
         ),
         "repos": [
             "leonardo-core",
@@ -114,14 +114,14 @@ DEFAULT_ROOTS: list[dict[str, Any]] = [
         ),
         "what_does_not": (
             "The datasets those pipelines produce (Data Delivery / Data Development) and "
-            "the hosts they run on (Platforms and infrastructure)."
+            "the hosts they run on (Services and infrastructure)."
         ),
         "repos": ["leonardo-nodes", "leonardo-wiki"],
         "skills": ["hub-ai-automation", "hub-leonardo-nodes"],
     },
     {
-        "id": "hub:platforms-and-infrastructure",
-        "title": "Platforms and infrastructure",
+        "id": "hub:services-and-infrastructure",
+        "title": "Services and infrastructure",
         "absorbs": [],
         "what_goes_here": (
             "What serves people and agents on an ongoing basis: the dashboards, Retriever, "
@@ -929,7 +929,7 @@ def write_proposal(
             f"`{r['parent']}` for now. Decide: keep, demote to Reference, or merge into the roots."
         )
     L += [
-        "- `data-platforms` (Hub) overlaps the root `hub:platforms-and-infrastructure`: merge candidate.",
+        "- `data-platforms` (Hub) overlaps the root `hub:services-and-infrastructure`: merge candidate.",
         (
             "- Labs (`*-lab`, strategy, research) are Programmes under `hub:data-delivery` until the "
             "General organization tree exists (they become Teams there)."

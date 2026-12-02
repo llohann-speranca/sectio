@@ -20,7 +20,7 @@ roots:
     runs (dataset release), data requests and sharing, EDA deliveries, CEO letters, KPI extraction,
     IRP, and the labs whose outputs consume them.'
   what_does_not: Dataset product code (Data Development), the pipeline framework (AI Automation),
-    and the serving infrastructure (Platforms and infrastructure).
+    and the serving infrastructure (Services and infrastructure).
   repos:
   - leonardo-eda
   - leonardo-data-lake
@@ -42,7 +42,7 @@ roots:
   what_goes_here: 'Product code for the LC dataset: consolidation, company matching, the core library,
     the relational database and Megazord ingest.'
   what_does_not: Running a dataset release or delivering data (Data Delivery), and serving platforms
-    (Platforms and infrastructure).
+    (Services and infrastructure).
   repos:
   - leonardo-core
   - leonardo-company-matching
@@ -62,15 +62,15 @@ roots:
   what_goes_here: The auditable pipeline framework (leonardo-nodes), the wiki, and the agents that
     work on them.
   what_does_not: The datasets those pipelines produce (Data Delivery / Data Development) and the hosts
-    they run on (Platforms and infrastructure).
+    they run on (Services and infrastructure).
   repos:
   - leonardo-nodes
   - leonardo-wiki
   skills:
   - hub-ai-automation
   - hub-leonardo-nodes
-- id: hub:platforms-and-infrastructure
-  title: Platforms and infrastructure
+- id: hub:services-and-infrastructure
+  title: Services and infrastructure
   absorbs: []
   what_goes_here: 'What serves people and agents on an ongoing basis: the dashboards, Retriever, annotation
     platform, Caddy front door, embeddings / LLM deployment, auth and the hosts.'

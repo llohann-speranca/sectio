@@ -64,6 +64,7 @@ describe('PersistenceExtension.onStoreDocument', () => {
       {
         invalidateForEdit: jest.fn().mockResolvedValue(null),
         notifyInvalidated: jest.fn().mockResolvedValue(undefined),
+        clearsVerification: jest.fn(async () => false),
       } as any,
       { getPageHistoryInterval: () => 5 * 60_000 } as any,
       { syncPage: jest.fn().mockResolvedValue([]) } as any,
@@ -172,6 +173,7 @@ function setup() {
     {
       invalidateForEdit: jest.fn(async () => null),
       notifyInvalidated: jest.fn(),
+      clearsVerification: jest.fn(async () => false),
     } as any,
     { getPageHistoryInterval: () => 300_000 } as any,
     { syncPage: jest.fn(async () => []) } as any,

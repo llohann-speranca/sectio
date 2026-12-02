@@ -29,8 +29,12 @@ export function AmendmentsPage() {
       });
       setRows(data.items ?? []);
       setError(null);
-    } catch (err: { response?: { data?: { message?: string } }; message?: string }) {
-      setError(err?.response?.data?.message ?? err?.message ?? "List failed");
+    } catch (err: unknown) {
+      const body = err as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      setError(body?.response?.data?.message ?? body?.message ?? "List failed");
     }
   };
 

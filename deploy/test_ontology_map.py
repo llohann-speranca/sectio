@@ -149,6 +149,33 @@ def test_section_directory_is_not_a_parent():
     assert not is_section_folder("leonardo-qualtrix", "")
 
 
+def test_ingest_gate_refuses_empty_and_root_non_hub():
+    from ontology_map import ingest_gate
+
+    assert ingest_gate({}) == "EMPTY_PROPERTIES"
+    assert ingest_gate({"id": "decision:x", "type": "Decision"}) == "ROOT_NOT_HUB"
+    assert (
+        ingest_gate(
+            {
+                "id": "decision:x",
+                "type": "Decision",
+                "isPartOf": "hub:data-architecture",
+            }
+        )
+        is None
+    )
+    assert ingest_gate({"id": "hub:data-lab", "type": "Hub"}) is None
+
+
+def test_sidebar_moves_follow_is_part_of_and_skip_cycles():
+    from ontology_map import sidebar_moves
+
+    current = {"child": "flat", "hub": "flat", "flat": "codebase"}
+    wanted = {"child": "hub", "hub": "flat"}
+    assert sidebar_moves(current, wanted) == [("child", "hub")]
+    assert sidebar_moves({"a": "x", "b": "a"}, {"a": "b", "b": "a"}) == []
+
+
 def test_sidebar_parent_follows_is_part_of():
     index = {"hub:data-lab": "page-data-lab", "hub:leonardo-wiki": "page-wiki"}
     parent, skip = choose_sidebar_parent("hub:data-lab", "Project", index)

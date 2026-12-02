@@ -1,5 +1,6 @@
 import {
   getVerificationStateEnteredAt,
+  isMachineAuth,
   isSameTitle,
   shouldInvalidateVerification,
   shouldRecordLegacyBaseline,
@@ -204,5 +205,19 @@ describe('shouldRecordLegacyBaseline', () => {
     expect(
       shouldRecordLegacyBaseline(expiring({ verifiedHistoryId: 'h1' })),
     ).toBe(false);
+  });
+});
+
+describe('isMachineAuth', () => {
+  it('treats an API key and an OAuth client as a machine', () => {
+    expect(isMachineAuth({ authType: 'api_key' })).toBe(true);
+    expect(isMachineAuth({ authType: 'oauth_access' })).toBe(true);
+    expect(isMachineAuth({ apiKey: { id: 'k' } })).toBe(true);
+  });
+
+  it('treats a browser session as a person', () => {
+    expect(isMachineAuth({ authType: 'access', id: 'u' } as any)).toBe(false);
+    expect(isMachineAuth({ authType: 'collab' })).toBe(false);
+    expect(isMachineAuth(null)).toBe(false);
   });
 });

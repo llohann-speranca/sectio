@@ -81,6 +81,7 @@ function makeService(attachment: unknown = null) {
   };
   const pageVerificationInvalidationService = {
     invalidateForEdit: jest.fn(async () => null),
+    clearsVerification: jest.fn(async () => false),
   };
 
   const service = new PageService(

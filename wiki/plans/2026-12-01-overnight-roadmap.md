@@ -14,7 +14,7 @@ Chat `7a4cd7e9-495a-4b6c-9028-f291b095516a`. Cutoff is not taken. This file is t
 
 A person runs this in the morning on https://wiki.leonardocentre.org. An item fails if the click and the MCP call disagree.
 
-1. Sign in. Data Lab opens. The sidebar shows Data Lab, and under it Data Delivery, Data Development, AI automation, and Platforms and infrastructure.
+1. Sign in. Data Lab opens. The sidebar shows Data Lab, and under it Data Delivery, Data Development, AI automation, and Services and infrastructure.
 2. Open Systems Lab. The page says Walter Lerchner is the owner. Open Walter's page. It has an email and a Monday link, and it does not say he owns the lab.
 3. Search "data" in the UI and with MCP `search_pages`. The same pages come back for the same words.
 4. Class filter: choose Decision. A Hub does not appear.

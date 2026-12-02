@@ -19,7 +19,10 @@ import { AgentService } from '../agents/agent.service';
 import { InjectKysely } from 'nestjs-kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { ONTOLOGY_GLOSSARY_ID } from '../ontology/ontology';
-import { SavedQueryService } from '../query/saved-query.service';
+import {
+  QueryRequest,
+  SavedQueryService,
+} from '../query/saved-query.service';
 import { AmendmentService } from '../amend/amendment.service';
 import { readAmendPolicy, reasonRequired } from '../amend/amend-reason';
 import { propertyFilterListSchema } from '../properties/property-filter.schema';
@@ -94,7 +97,11 @@ export class LeonardoMcpTools {
       },
       async (args) => {
         try {
-          const result = await this.savedQueries.query(user, workspace, args);
+          const result = await this.savedQueries.query(
+            user,
+            workspace,
+            args as QueryRequest,
+          );
           return successText(formatQuery(result), result);
         } catch (err) {
           return errorFromUnknown(err);
