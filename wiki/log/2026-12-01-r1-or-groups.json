@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-01-r1-or-groups",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "Property filters can OR a group or exclude a group. Search, saved queries, and the agent tools take the same clause shape.",
+  "details": [
+    "A list of clauses is AND. { any } is OR. { not } is NOT (AND of the leaves).",
+    "Groups do not nest and hold at most 20 filters.",
+    "Tests: property-filter.builder.spec.ts 11 passed, query-request.test.ts 4 passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/properties/property-filter.builder.ts",
+    "apps/client/src/leonardo/query/query-request.ts",
+    "wiki/plans/2026-12-01-r1-or-groups.md"
+  ]
+}

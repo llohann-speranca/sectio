@@ -20,7 +20,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AuthUser } from '../../common/decorators/auth-user.decorator';
 import { AuthWorkspace } from '../../common/decorators/auth-workspace.decorator';
 import { User, Workspace } from '@docmost/db/types/entity.types';
-import { PropertyFilter } from '../properties/property-filter.types';
+import { PropertyClause } from '../properties/property-filter.types';
 import { SavedQueryService } from './saved-query.service';
 import { QuerySort } from './browse-sort';
 
@@ -32,7 +32,7 @@ class QueryDto {
   @IsOptional()
   @IsArray()
   @IsObject({ each: true })
-  filters?: PropertyFilter[];
+  filters?: PropertyClause[];
 
   @IsOptional()
   @IsObject()

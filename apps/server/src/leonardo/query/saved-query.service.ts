@@ -5,7 +5,7 @@ import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { User, Workspace } from '@docmost/db/types/entity.types';
 import { SearchService } from '../../core/search/search.service';
 import { PropertyService } from '../properties/property.service';
-import { PropertyFilter } from '../properties/property-filter.types';
+import { PropertyClause } from '../properties/property-filter.types';
 import { buildPropertyFilterExpressions } from '../properties/property-filter.builder';
 import {
   LeonardoErrorCode,
@@ -22,7 +22,7 @@ import {
 
 export type QueryRequest = {
   spaceId?: string;
-  filters?: PropertyFilter[];
+  filters?: PropertyClause[];
   sort?: QuerySort;
   columns?: string[];
   limit?: number;
@@ -65,7 +65,7 @@ export class SavedQueryService {
     input: {
       name: string;
       spaceId?: string | null;
-      filters?: PropertyFilter[];
+      filters?: PropertyClause[];
       sort?: QuerySort | null;
       columns?: string[] | null;
       visibility?: SavedQueryVisibility;
@@ -109,7 +109,7 @@ export class SavedQueryService {
     id: string,
     patch: {
       name?: string;
-      filters?: PropertyFilter[];
+      filters?: PropertyClause[];
       sort?: QuerySort | null;
       columns?: string[] | null;
       visibility?: SavedQueryVisibility;
@@ -173,7 +173,7 @@ export class SavedQueryService {
     }
     return this.query(user, workspace, {
       spaceId: row.spaceId ?? undefined,
-      filters: (row.filters ?? []) as PropertyFilter[],
+      filters: (row.filters ?? []) as PropertyClause[],
       sort: (row.sort ?? undefined) as QuerySort | undefined,
       columns: row.columns ?? undefined,
       limit,
@@ -183,7 +183,7 @@ export class SavedQueryService {
 
   private async assertFilters(
     workspaceId: string,
-    filters: PropertyFilter[] | undefined,
+    filters: PropertyClause[] | undefined,
   ) {
     if (!filters?.length) return;
     const definitions = await this.properties.listDefinitions(workspaceId);

@@ -105,13 +105,16 @@ describe('buildPropertyFilterExpressions', () => {
     expect(exprs).toHaveLength(1);
   });
 
-  it('builds exists/missing', () => {
+  it('builds exists/missing on a stored property and refuses them on kind', () => {
     expect(
+      buildPropertyFilterExpressions([{ key: 'tags', op: 'exists' }], defs),
+    ).toHaveLength(1);
+    expect(
+      buildPropertyFilterExpressions([{ key: 'tags', op: 'missing' }], defs),
+    ).toHaveLength(1);
+    expect(() =>
       buildPropertyFilterExpressions([{ key: 'kind', op: 'exists' }], defs),
-    ).toHaveLength(1);
-    expect(
-      buildPropertyFilterExpressions([{ key: 'kind', op: 'missing' }], defs),
-    ).toHaveLength(1);
+    ).toThrow(BadRequestException);
   });
 
   it('builds bool eq', () => {
@@ -121,5 +124,45 @@ describe('buildPropertyFilterExpressions', () => {
         defs,
       ),
     ).toHaveLength(1);
+  });
+
+  it('keeps a list as separate AND clauses and folds any/not into one', () => {
+    expect(
+      buildPropertyFilterExpressions(
+        [
+          { key: 'tags', op: 'contains', value: 'a' },
+          { key: 'flag', op: 'eq', value: true },
+        ],
+        defs,
+      ),
+    ).toHaveLength(2);
+    expect(
+      buildPropertyFilterExpressions(
+        [
+          {
+            any: [
+              { key: 'tags', op: 'contains', value: 'a' },
+              { key: 'flag', op: 'eq', value: true },
+            ],
+          },
+        ],
+        defs,
+      ),
+    ).toHaveLength(1);
+    expect(
+      buildPropertyFilterExpressions(
+        [{ not: [{ key: 'flag', op: 'eq', value: false }] }],
+        defs,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('rejects an empty group', () => {
+    expect(() => buildPropertyFilterExpressions([{ any: [] }], defs)).toThrow(
+      BadRequestException,
+    );
+    expect(() => buildPropertyFilterExpressions([{ not: [] }], defs)).toThrow(
+      BadRequestException,
+    );
   });
 });

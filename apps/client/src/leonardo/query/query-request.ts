@@ -2,44 +2,62 @@ import type { PropertyFilter } from "@/features/search/types/search.types";
 
 export type QueryOp = PropertyFilter["op"];
 
+export type QueryJoin = "all" | "any" | "none";
+
+/** A list is AND. `any` is OR. `not` excludes pages that match every leaf inside it. */
+export type PropertyClause =
+  | PropertyFilter
+  | { any: PropertyFilter[] }
+  | { not: PropertyFilter[] };
+
 export type QueryDraft = {
   spaceId?: string;
   key: string;
   op: QueryOp;
   value: string;
+  alsoKey?: string;
+  alsoOp?: QueryOp;
+  alsoValue?: string;
+  join?: QueryJoin;
   sortKey: string;
   sortDir: "asc" | "desc";
 };
 
+function oneFilter(keyRaw: string, op: QueryOp, value: string): PropertyFilter | null {
+  const key = keyRaw.trim();
+  if (!key) return null;
+  if (op === "exists" || op === "missing") return { key, op };
+  if (op === "in") {
+    return {
+      key,
+      op: "in",
+      value: value
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean),
+    };
+  }
+  if (op === "between") {
+    const [from, to] = value.split(",").map((part) => part.trim());
+    return { key, op: "between", value: { from, to } };
+  }
+  if (op === "eq" && (value === "true" || value === "false")) {
+    return { key, op: "eq", value: value === "true" };
+  }
+  return { key, op: op as "eq" | "neq" | "contains", value };
+}
+
 /** The body POST /pages/query and a saved query both send. */
 export function queryRequest(draft: QueryDraft) {
-  const key = draft.key.trim();
-  const filters: PropertyFilter[] = [];
-  if (key) {
-    if (draft.op === "exists" || draft.op === "missing") {
-      filters.push({ key, op: draft.op });
-    } else if (draft.op === "in") {
-      filters.push({
-        key,
-        op: "in",
-        value: draft.value
-          .split(",")
-          .map((part) => part.trim())
-          .filter(Boolean),
-      });
-    } else if (draft.op === "between") {
-      const [from, to] = draft.value.split(",").map((part) => part.trim());
-      filters.push({ key, op: "between", value: { from, to } });
-    } else if (draft.op === "eq" && (draft.value === "true" || draft.value === "false")) {
-      filters.push({ key, op: "eq", value: draft.value === "true" });
-    } else {
-      filters.push({
-        key,
-        op: draft.op as "eq" | "neq" | "contains",
-        value: draft.value,
-      });
-    }
-  }
+  const leaves = [
+    oneFilter(draft.key, draft.op, draft.value),
+    oneFilter(draft.alsoKey ?? "", draft.alsoOp ?? "eq", draft.alsoValue ?? ""),
+  ].filter((leaf): leaf is PropertyFilter => leaf !== null);
+  const join = draft.join ?? "all";
+  let filters: PropertyClause[];
+  if (join === "any" && leaves.length > 1) filters = [{ any: leaves }];
+  else if (join === "none" && leaves.length > 0) filters = [{ not: leaves }];
+  else filters = leaves;
   return {
     spaceId: draft.spaceId,
     filters,

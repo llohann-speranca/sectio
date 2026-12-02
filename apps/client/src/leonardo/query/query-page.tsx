@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import api from "@/lib/api-client";
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query";
-import { queryRequest, QueryOp } from "./query-request";
+import { queryRequest, QueryJoin, QueryOp } from "./query-request";
 
 type Hit = {
   id: string;
@@ -43,6 +43,10 @@ export function QueryPage() {
   const [key, setKey] = useState("type");
   const [op, setOp] = useState<QueryOp>("eq");
   const [value, setValue] = useState("Hub");
+  const [alsoKey, setAlsoKey] = useState("");
+  const [alsoOp, setAlsoOp] = useState<QueryOp>("eq");
+  const [alsoValue, setAlsoValue] = useState("");
+  const [join, setJoin] = useState<QueryJoin>("all");
   const [sortKey, setSortKey] = useState("updatedAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [name, setName] = useState("");
@@ -56,6 +60,10 @@ export function QueryPage() {
     key,
     op,
     value,
+    alsoKey,
+    alsoOp,
+    alsoValue,
+    join,
     sortKey,
     sortDir,
   };
@@ -151,6 +159,35 @@ export function QueryPage() {
           onChange={(next) => next && setSortDir(next as "asc" | "desc")}
         />
         <Button onClick={() => void run()}>Run</Button>
+      </Group>
+      <Group align="end">
+        <Select
+          label="Match"
+          data={[
+            { value: "all", label: "All of these" },
+            { value: "any", label: "Any of these" },
+            { value: "none", label: "None of these" },
+          ]}
+          value={join}
+          onChange={(next) => next && setJoin(next as QueryJoin)}
+        />
+        <TextInput
+          label="Also"
+          value={alsoKey}
+          onChange={(e) => setAlsoKey(e.currentTarget.value)}
+        />
+        <Select
+          label="Operator"
+          data={OPS}
+          value={alsoOp}
+          onChange={(next) => next && setAlsoOp(next as QueryOp)}
+        />
+        <TextInput
+          label="Value"
+          value={alsoValue}
+          onChange={(e) => setAlsoValue(e.currentTarget.value)}
+          disabled={alsoOp === "exists" || alsoOp === "missing"}
+        />
       </Group>
       <Group align="end">
         <TextInput
