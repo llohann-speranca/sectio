@@ -572,9 +572,14 @@ export class PageService {
     result.items = result.items.map((page: any) => {
       const by = page.properties?.supersededBy;
       const superseded = Array.isArray(by) ? by.length > 0 : Boolean(by);
+      const end = page.properties?.actualEndDate;
+      const ended =
+        typeof end === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(end) &&
+        end < new Date().toISOString().slice(0, 10);
       const rest = { ...page };
       delete rest.properties;
-      return { ...rest, superseded };
+      return { ...rest, superseded, ended };
     });
 
     return result;

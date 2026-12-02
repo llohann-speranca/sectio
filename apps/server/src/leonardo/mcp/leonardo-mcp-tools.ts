@@ -25,6 +25,7 @@ import { readAmendPolicy, reasonRequired } from '../amend/amend-reason';
 import { propertyFilterListSchema } from '../properties/property-filter.schema';
 import { registerPageVerbs } from './page-verb-tools';
 import { registerSupersedeTools } from '../supersede/supersede-mcp';
+import { registerCurrentTools } from '../current/current-mcp';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -84,6 +85,7 @@ export class LeonardoMcpTools {
           limit: z.number().int().min(1).max(100).optional(),
           offset: z.number().int().min(0).optional(),
           includeSuperseded: z.boolean().optional(),
+          includeEnded: z.boolean().optional(),
         }),
         annotations: { readOnlyHint: true },
       },
@@ -226,6 +228,7 @@ export class LeonardoMcpTools {
     this.registerAmendments(server, user, workspace);
     registerPageVerbs(server, caller, this.moduleRef);
     registerSupersedeTools(server, caller, this.moduleRef);
+    registerCurrentTools(server, caller, this.moduleRef);
 
     server.registerTool(
       'get_page',

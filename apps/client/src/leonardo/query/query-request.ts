@@ -22,6 +22,7 @@ export type QueryDraft = {
   sortKey: string;
   sortDir: "asc" | "desc";
   includeSuperseded?: boolean;
+  includeEnded?: boolean;
 };
 
 function oneFilter(keyRaw: string, op: QueryOp, value: string): PropertyFilter | null {
@@ -65,5 +66,6 @@ export function queryRequest(draft: QueryDraft) {
     sort: { key: draft.sortKey || "updatedAt", dir: draft.sortDir },
     limit: 25,
     ...(draft.includeSuperseded ? { includeSuperseded: true } : {}),
+    ...(draft.includeEnded ? { includeEnded: true } : {}),
   };
 }

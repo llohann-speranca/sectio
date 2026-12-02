@@ -62,6 +62,11 @@ export class SearchDTO {
   @IsBoolean()
   includeSuperseded?: boolean;
 
+  /** Leonardo: pages that ended before today stay out unless this is set. */
+  @IsOptional()
+  @IsBoolean()
+  includeEnded?: boolean;
+
   @IsOptional()
   @IsNumber()
   limit?: number;

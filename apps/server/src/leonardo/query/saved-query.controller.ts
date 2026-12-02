@@ -35,6 +35,10 @@ class QueryDto {
   includeSuperseded?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  includeEnded?: boolean;
+
+  @IsOptional()
   @IsArray()
   @IsObject({ each: true })
   filters?: PropertyClause[];

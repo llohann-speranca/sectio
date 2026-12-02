@@ -12,7 +12,8 @@
     overflow-x: hidden;
 }
 
-.node[data-superseded] .text {
+.node[data-superseded] .text,
+.node[data-ended] .text {
     opacity: 0.55;
 }
 
