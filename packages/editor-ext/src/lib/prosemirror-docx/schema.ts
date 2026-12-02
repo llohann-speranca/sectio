@@ -279,6 +279,10 @@ export const defaultAsyncNodes: NodeSerializerAsync = {
     state.text(node.attrs.heading || 'Pages by label');
     state.closeBlock(node);
   },
+  leonardoQueryBlock(state, node) {
+    state.text('Saved query');
+    state.closeBlock(node);
+  },
   pageBreak(state, node) {
     state.closeBlock(node, { pageBreakBefore: true });
   },

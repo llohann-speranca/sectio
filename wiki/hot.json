@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-02T04:25:00Z",
+  "updated": "2026-12-02T04:35:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Add the leonardoQueryBlock editor node that stores a saved query id and loads it under the viewer's access. Morning UAT still needs Llohann: Data Lab clicks, Megazord's hub, the relational database's class, and owners for the five labs. Merge the reviewed lt4/main only after that agreement.",
+  "do_next": "Add OR groups to property filters so a query can match any of several clauses. Morning UAT still needs Llohann: Data Lab clicks, Megazord's hub, the relational database's class, and owners for the five labs. Merge the reviewed lt4/main only after that agreement.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
-    "Query view: wiki/plans/2026-12-01-r1-query-view.md. Not in the running image.",
+    "Query block: wiki/plans/2026-12-01-r1-query-block.md. Not in the running image.",
     "MCP smoke passes on loopback. Cursor must reload to use it.",
     "Ontology glossary is live: https://wiki.leonardocentre.org/s/data-lab/p/V5d272BrYm",
-    "Person contact gate, cross-space Hub link, and saved queries are committed and not in the running image.",
+    "Person contact gate, cross-space Hub link, saved queries, query view, and the query block are committed and not in the running image.",
     "Upstream lt4/main fetched, reviewed, not merged."
   ]
 }

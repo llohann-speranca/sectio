@@ -37,6 +37,7 @@ import {
   Subpages,
   RecentlyUpdated,
   ItemsByLabel,
+  LeonardoQueryBlock,
   Highlight,
   Color,
   Indent,
@@ -142,6 +143,7 @@ export const tiptapExtensions = [
   Subpages,
   RecentlyUpdated,
   ItemsByLabel,
+  LeonardoQueryBlock,
   Columns,
   Column,
   Status,
@@ -187,7 +189,10 @@ export function jsonToText(tiptapJson: JSONContent) {
   // Public search snippets use this stored text before the page is rendered.
   return collapseBlankLines(
     generateText(tiptapJson, templateExtensions, {
-      textSerializers: { itemsByLabel: () => '' },
+      textSerializers: {
+        itemsByLabel: () => '',
+        leonardoQueryBlock: () => '',
+      },
     }),
   );
 }
