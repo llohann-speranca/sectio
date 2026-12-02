@@ -424,6 +424,20 @@ STRUCTURAL_RULES = frozenset(
 REPO_IN_URL = re.compile(r"github\.com/[^/]+/(leonardo-[A-Za-z0-9._-]+)")
 
 
+def lift_to_root(dm: Docmost, page_id: str, move_n: list[int]) -> None:
+    """Make a Hub a root. pages/move with a null parent clears isPartOf."""
+    move_n[0] += 1
+    dm.call(
+        "POST",
+        "pages/move",
+        json={
+            "pageId": page_id,
+            "parentPageId": None,
+            "position": f"b2{move_n[0]:04d}",
+        },
+    )
+
+
 def move_page(dm: Docmost, page_id: str, parent_id: str, move_n: list[int]) -> None:
     move_n[0] += 1
     dm.call(
@@ -554,7 +568,7 @@ TREE_PARENT_OF = {
     "page:data-delivery": "hub:data-delivery",
     "page:development": "hub:data-development",
     "page:ai-automation": "hub:ai-automation",
-    "page:labs-discovery": "hub:data-lab",
+    "page:labs-discovery": "hub:skills",
     "page:data-platforms": "hub:data-platforms",
     "page:lc-ingest": "hub:dataset-release",
     "determination:lc-ingest-name-2026-08-13": "hub:dataset-release",
@@ -1006,6 +1020,19 @@ def _set_type(markdown: str, new_type: str) -> str:
         front += '\nemail: "lian@golden-ratio.it"'
         if not re.search(r"(?m)^externalRefs:", front):
             front += '\nexternalRefs:\n  - "other · lian@golden-ratio.it"'
+    return f"---\n{front}\n---\n" + markdown[match.end() :]
+
+
+def _set_is_part_of(markdown: str, parent_sid: str) -> str:
+    match = FM_RE.match(markdown)
+    if not match:
+        return markdown
+    front = match.group(1)
+    line = f"isPartOf: {yaml_scalar(parent_sid)}"
+    if re.search(r"(?m)^isPartOf:", front):
+        front = re.sub(r"(?m)^isPartOf:.*$", line, front, count=1)
+    else:
+        front = front.rstrip() + "\n" + line
     return f"---\n{front}\n---\n" + markdown[match.end() :]
 
 
@@ -1887,6 +1914,210 @@ def apply_reviews(dm: Docmost, dry_run: bool) -> dict:
     }
 
 
+DATA_LAB_SID = "hub:data-lab"
+STRATEGY_SID = "hub:strategy"
+SKILLS_SID = "hub:skills"
+STRATEGY_REQUEST = "Make new Strategy and Skills subhubs of Data Lab."
+
+
+def _create_hub(
+    mcp: Mcp,
+    *,
+    space_id: str,
+    parent_id: str,
+    sid: str,
+    title: str,
+    body: str,
+) -> str:
+    markdown = (
+        f"---\nid: {yaml_scalar(sid)}\ntype: {yaml_scalar('Hub')}\n"
+        f"title: {yaml_scalar(title)}\n"
+        f"owner: {yaml_scalar('person:llohann')}\n"
+        f"isPartOf: {yaml_scalar(DATA_LAB_SID)}\n---\n\n{body}\n"
+    )
+    result = mcp.call(
+        "create_page",
+        {
+            "spaceId": space_id,
+            "title": title,
+            "markdown": markdown,
+            "parentPageId": parent_id,
+            "requested_by": "l.dallagnol-speranca@imperial.ac.uk",
+            "request": STRATEGY_REQUEST,
+            "reason": f"ingest: {title} hub under Data Lab",
+            "provenance": PROVENANCE,
+        },
+    )
+    page_id = str((result.get("structuredContent") or {}).get("pageId") or "")
+    if not page_id:
+        raise RuntimeError(f"create_page returned no pageId: {result}")
+    return page_id
+
+
+def place_data_lab(dm: Docmost, dry_run: bool) -> dict:
+    """Lift Data Lab to a root. File Strategy, Skills, the discovery tree, and skills."""
+    dm = Docmost.admin()
+    space_id, _slug = ensure_space(dm)
+    row = _db(
+        "SELECT p.id::text, coalesce(p.parent_page_id::text, '') "
+        "FROM pages p WHERE p.deleted_at IS NULL "
+        f"AND p.properties->>'id' = '{DATA_LAB_SID}' LIMIT 1;"
+    ).strip()
+    if not row:
+        return {"errors": ["hub:data-lab is missing"]}
+    data_lab_id, parent_id = row.split("\t", 1)
+    index = load_sectio_index(space_id)
+    skill_docs = [
+        d
+        for d in load_docs()
+        if not d.skip and d.repo == CORTEX and d.rel.parts[:1] == ("skills",)
+    ]
+    plan = {
+        "dry_run": dry_run,
+        "lift_data_lab": bool(parent_id),
+        "create_strategy": STRATEGY_SID not in index,
+        "create_skills": SKILLS_SID not in index,
+        "skills": len(skill_docs),
+        "errors": [],
+    }
+    if dry_run:
+        return plan
+
+    move_n = [0]
+    errors: list[str] = []
+    if parent_id:
+        try:
+            lift_to_root(dm, data_lab_id, move_n)
+        except RuntimeError as exc:
+            return {"errors": [f"lift Data Lab: {exc}"]}
+
+    mcp = Mcp(dm.s)
+
+    def hub_id(sid: str, title: str, body: str) -> str:
+        found = load_sectio_index(space_id).get(sid)
+        if found:
+            return found[0]
+        return _create_hub(
+            mcp,
+            space_id=space_id,
+            parent_id=data_lab_id,
+            sid=sid,
+            title=title,
+            body=body,
+        )
+
+    try:
+        strategy_id = hub_id(
+            STRATEGY_SID,
+            "Strategy",
+            "Strategy of the Data Lab. Research collaborations and "
+            "Strategy 2030 sit here as projects.",
+        )
+        skills_id = hub_id(
+            SKILLS_SID,
+            "Skills",
+            "Skills of the Data Lab, and the labs discovery tree. "
+            "Each skill path starts at the repo name.",
+        )
+    except RuntimeError as exc:
+        return {"errors": [f"hub: {exc}"]}
+
+    index = load_sectio_index(space_id)
+    moved: list[str] = []
+
+    def retype_and_move(
+        sid: str, dest_id: str, parent_sid: str, new_type: str | None
+    ) -> None:
+        page = index.get(sid)
+        if not page:
+            errors.append(f"{sid}: page is missing")
+            return
+        page_id = page[0]
+        if new_type:
+            try:
+                markdown = _set_is_part_of(
+                    _set_type(
+                        _mcp_text(mcp.call("get_page", {"pageId": page_id})),
+                        new_type,
+                    ),
+                    parent_sid,
+                )
+                current_title = _db(
+                    "SELECT title FROM pages WHERE id = "
+                    f"'{page_id}'::uuid AND deleted_at IS NULL;"
+                ).strip()
+                write_page(
+                    mcp,
+                    markdown=markdown,
+                    title=current_title or sid,
+                    space_id=space_id,
+                    page_id=page_id,
+                    parent_page_id=None,
+                )
+            except RuntimeError as exc:
+                errors.append(f"{sid}: {exc}")
+                return
+        try:
+            move_page(dm, page_id, dest_id, move_n)
+            moved.append(sid)
+        except RuntimeError as exc:
+            errors.append(f"{sid}: {exc}")
+
+    retype_and_move("hub:research-collaborations", strategy_id, STRATEGY_SID, "Project")
+    retype_and_move("hub:strategy-2030", strategy_id, STRATEGY_SID, None)
+    retype_and_move("page:labs-discovery", skills_id, SKILLS_SID, None)
+
+    created_skills = 0
+    updated_skills = 0
+    id_to_page = {sid: pair[0] for sid, pair in load_sectio_index(space_id).items()}
+    for doc in skill_docs:
+        sid = str(doc.props.get("id") or "")
+        if not sid:
+            errors.append(f"{doc.rel}: no id")
+            continue
+        md = emit_markdown(doc)
+        existing = id_to_page.get(sid)
+        try:
+            if existing:
+                write_page(
+                    mcp,
+                    markdown=md,
+                    title=doc.title,
+                    space_id=space_id,
+                    page_id=existing,
+                    parent_page_id=None,
+                )
+                move_page(dm, existing, skills_id, move_n)
+                updated_skills += 1
+            else:
+                new_id = write_page(
+                    mcp,
+                    markdown=md,
+                    title=doc.title,
+                    space_id=space_id,
+                    page_id=None,
+                    parent_page_id=skills_id,
+                )
+                id_to_page[sid] = new_id
+                created_skills += 1
+        except RuntimeError as exc:
+            errors.append(f"{sid}: {exc}")
+        done = created_skills + updated_skills
+        if done and done % 25 == 0:
+            print(f"  skills {done}/{len(skill_docs)}", flush=True)
+
+    return {
+        "dry_run": False,
+        "lifted": bool(parent_id),
+        "strategy": strategy_id,
+        "skills": skills_id,
+        "moved": moved,
+        "skills_created": created_skills,
+        "skills_updated": updated_skills,
+        "errors": errors,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rewrite-only", action="store_true")
@@ -1931,6 +2162,11 @@ def main() -> None:
         help="Rename Platforms and infrastructure, and move Industry Report under it.",
     )
     ap.add_argument(
+        "--place-data-lab",
+        action="store_true",
+        help="Make Data Lab a root, and file Strategy, Skills, and the skill pages.",
+    )
+    ap.add_argument(
         "--only",
         default="",
         help="Ingest one page stem through the MCP writer gate.",
@@ -1948,6 +2184,10 @@ def main() -> None:
         return
     if args.rename_services:
         report = rename_services(dm, args.dry_run)
+        print(json.dumps(report, indent=2))
+        return
+    if args.place_data_lab:
+        report = place_data_lab(dm, args.dry_run)
         print(json.dumps(report, indent=2))
         return
     if args.place_labs:

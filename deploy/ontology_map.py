@@ -70,6 +70,7 @@ TYPE_MAP: dict[str, str] = {
     "tree": "Reference",
     "source": "Reference",  # SourceDocument -> Reference; Event if meeting/mail
     "entity": "Service",  # refined: Person | Service | Reference
+    "skill": "Reference",
 }
 
 # Retired catalogs / session files: no page. index and skill-map are replaced by the
@@ -104,7 +105,8 @@ SERVICE_IDS = {
     "data-requests",
     "leonardo-nodes",
 }
-PROGRAMME_IDS = {"strategy-2030", "research-collaborations"}
+# Strategy 2030 and research collaborations are Projects under hub:strategy.
+PROGRAMME_IDS: set[str] = set()
 
 KNOWN_ID_PREFIXES = set(ID_PREFIX.values()) | {
     "determination",
@@ -121,6 +123,8 @@ KNOWN_ID_PREFIXES = set(ID_PREFIX.values()) | {
 DEFAULT_GITHUB_ORG = "ImperialCollegeLondon"
 MONDAY_TENANT = "leonardo-centre"
 
+# A skill page keeps this path. It starts at the repo name, not a home directory.
+SKILL_PATH_RE = re.compile(r"^leonardo-[\w.-]+/\.cursor/skills/.+/SKILL\.md$")
 GIT_PATH_RE = re.compile(
     r"""^(
         (leonardo-[\w.-]+/)?wiki/ |
@@ -485,6 +489,8 @@ def classify_ref(item: str) -> str:
     s = item.strip()
     if not s:
         return "text"
+    if SKILL_PATH_RE.match(s):
+        return "text"
     if s.startswith("chat ·"):
         return "chat"
     if BOX_LIKE_RE.search(s):
@@ -597,20 +603,27 @@ def map_frontmatter(
     fid = str(fm.get("id") or stem)
     if ":" in fid and fid.split(":", 1)[0] in KNOWN_ID_PREFIXES:
         fid = fid.split(":", 1)[1]  # already-prefixed id (v3/v4 pages)
-    out.props["id"] = v4_id(typ, fid)
-    out.props["type"] = typ
+    if t == "skill":
+        if fid.startswith("skill:"):
+            fid = fid.split(":", 1)[1]
+        out.props["id"] = f"skill:{fid}"
+        out.props["type"] = "Reference"
+    else:
+        out.props["id"] = v4_id(typ, fid)
+        out.props["type"] = typ
     if fm.get("title"):
         out.props["title"] = str(fm["title"])
 
     ent = None
     if t == "entity":
         ent = "person" if typ == "Person" else "system" if typ == "Service" else None
-    old_prefix = legacy_prefix(
-        t, source_as_event=typ == "Event" and t == "source", entity=ent
-    )
-    legacy = sectio_id(old_prefix, fid)
-    if legacy != out.props["id"]:
-        out.legacy_id = legacy
+    if t != "skill":
+        old_prefix = legacy_prefix(
+            t, source_as_event=typ == "Event" and t == "source", entity=ent
+        )
+        legacy = sectio_id(old_prefix, fid)
+        if legacy != out.props["id"]:
+            out.legacy_id = legacy
 
     # -- structure (parent is finally decided by the hierarchy stage; this is a hint)
     hub = fm.get("hub") or fm.get("parent") or fm.get("isPartOf")

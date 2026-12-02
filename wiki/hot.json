@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-02T13:20:00Z",
+  "updated": "2026-12-02T14:30:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Until cutoff, change federated markdown and run ingest. Parent research collaborations and the labs-discovery page, which are still under Data Lab. SSO, a real restore, and the lt4 merge still wait on Llohann.",
+  "do_next": "Until cutoff, change federated markdown and run ingest. SSO, a real restore, and the lt4 merge still wait on Llohann.",
   "notes": [
     "Ingest no longer creates projects/concepts/decisions pages. Parent is isPartOf.",
     "Owners: wiki/decisions/2026-12-02-programme-owners.md. Social Impact is Kevin Chuah.",

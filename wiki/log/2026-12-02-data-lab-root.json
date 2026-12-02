@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-02-data-lab-root",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Data Lab is a root. Strategy and Skills sit under it, and every skill path starts at the repo.",
+  "details": [
+    "Research collaborations and Strategy 2030 are Projects under Strategy.",
+    "The labs discovery tree sits under Skills with 131 skill pages.",
+    "Llohann verified the verification badge on image 0.1.0-leonardo.12."
+  ],
+  "paths": [
+    "deploy/ingest-federated-wiki.py",
+    "deploy/ontology_map.py"
+  ]
+}

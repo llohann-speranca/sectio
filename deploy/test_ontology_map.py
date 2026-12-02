@@ -3,7 +3,9 @@
 from ontology_map import (
     box_ref,
     choose_sidebar_parent,
+    classify_project,
     classify_ref,
+    ingest_gate,
     is_section_folder,
     map_frontmatter,
     map_owner,
@@ -150,7 +152,6 @@ def test_section_directory_is_not_a_parent():
 
 
 def test_ingest_gate_refuses_empty_and_root_non_hub():
-    from ontology_map import ingest_gate
 
     assert ingest_gate({}) == "EMPTY_PROPERTIES"
     assert ingest_gate({"id": "decision:x", "type": "Decision"}) == "ROOT_NOT_HUB"
@@ -186,3 +187,32 @@ def test_sidebar_parent_follows_is_part_of():
     assert parent is None and skip
     parent, skip = choose_sidebar_parent(None, "Hub", index)
     assert parent is None and not skip
+
+
+def test_strategy_pages_are_projects():
+    assert classify_project({"id": "strategy-2030"}, "strategy-2030") == (
+        "Project",
+        "project:default",
+    )
+    assert classify_project({"id": "fashion-lab"}, "fashion-lab")[0] == "Programme"
+
+
+def test_skill_page_keeps_a_repo_path():
+    path = "leonardo-internal/.cursor/skills/wiki-day/SKILL.md"
+    assert classify_ref(path) == "text"
+    mapped = map_frontmatter(
+        {
+            "type": "skill",
+            "id": "leonardo-internal/wiki-day",
+            "title": "wiki-day",
+            "isPartOf": "hub:skills",
+            "externalRefs": [path],
+        },
+        repo="leonardo-internal",
+        stem="leonardo-internal--wiki-day",
+        source_path="leonardo-internal/wiki/skills/leonardo-internal--wiki-day.md",
+    )
+    assert mapped.props["id"] == "skill:leonardo-internal/wiki-day"
+    assert mapped.props["type"] == "Reference"
+    assert mapped.props["isPartOf"] == "hub:skills"
+    assert path in mapped.props["externalRefs"]
