@@ -1,4 +1,14 @@
-import { ActionIcon, Group, Menu, Text, ThemeIcon, Tooltip } from "@mantine/core";
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Menu,
+  Modal,
+  Text,
+  TextInput,
+  ThemeIcon,
+  Tooltip,
+} from "@mantine/core";
 import {
   IconArrowRight,
   IconArrowsHorizontal,
@@ -30,6 +40,7 @@ import { useParams } from "react-router-dom";
 import { usePageQuery } from "@/features/page/queries/page-query.ts";
 import { buildPageUrl } from "@/features/page/page.utils.ts";
 import { notifications } from "@mantine/notifications";
+import api from "@/lib/api-client";
 import { getAppUrl } from "@/lib/config.ts";
 import { extractPageSlugId } from "@/lib";
 import { useTreeMutation } from "@/features/page/tree/hooks/use-tree-mutation.ts";
@@ -161,6 +172,8 @@ interface PageActionMenuProps {
 function PageActionMenu({ readOnly }: PageActionMenuProps) {
   const { t } = useTranslation();
   const [, setHistoryModalOpen] = useAtom(historyAtoms);
+  const [reasonOpen, setReasonOpen] = useState(false);
+  const [reason, setReason] = useState("");
   const clipboard = useClipboard({ timeout: 500 });
   const { pageSlug, spaceSlug } = useParams();
   const { data: page, isLoading } = usePageQuery({
@@ -354,6 +367,15 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
 
           {!page?.isBase && (
             <Menu.Item
+              leftSection={<IconMessage size={16} />}
+              onClick={() => setReasonOpen(true)}
+            >
+              {t("Describe change")}
+            </Menu.Item>
+          )}
+
+          {!page?.isBase && (
+            <Menu.Item
               leftSection={<IconPaperclip size={16} />}
               onClick={openAttachmentsModal}
             >
@@ -479,6 +501,47 @@ function PageActionMenu({ readOnly }: PageActionMenuProps) {
           </>
         </Menu.Dropdown>
       </Menu>
+
+      <Modal
+        opened={reasonOpen}
+        onClose={() => setReasonOpen(false)}
+        title={t("Describe change")}
+      >
+        <TextInput
+          label={t("Reason")}
+          value={reason}
+          maxLength={200}
+          onChange={(event) => setReason(event.currentTarget.value)}
+        />
+        <Group justify="flex-end" mt="md">
+          <Button
+            onClick={() => {
+              if (!page?.id || !reason.trim()) return;
+              void api
+                .post("/pages/amend-note", {
+                  pageId: page.id,
+                  reason: reason.trim(),
+                })
+                .then(() => {
+                  setReason("");
+                  setReasonOpen(false);
+                  notifications.show({
+                    message: t("Reason saved for the next version"),
+                  });
+                })
+                .catch((err: { response?: { data?: { message?: string } }; message?: string }) => {
+                  notifications.show({
+                    color: "red",
+                    message:
+                      err?.response?.data?.message ?? err?.message ?? t("Failed"),
+                  });
+                });
+            }}
+          >
+            {t("Save")}
+          </Button>
+        </Group>
+      </Modal>
 
       <ExportModal
         type="page"

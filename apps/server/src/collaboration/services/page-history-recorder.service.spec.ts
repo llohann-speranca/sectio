@@ -14,6 +14,7 @@ describe('PageHistoryRecorderService', () => {
   let watcherService: any;
   let notificationQueue: any;
   let generalQueue: any;
+  let amendNotes: any;
   let service: PageHistoryRecorderService;
 
   const page = (over: any = {}) => ({
@@ -41,6 +42,10 @@ describe('PageHistoryRecorderService', () => {
     };
     notificationQueue = { add: jest.fn().mockResolvedValue(undefined) };
     generalQueue = { add: jest.fn().mockResolvedValue(undefined) };
+    amendNotes = {
+      listPending: jest.fn().mockResolvedValue([]),
+      deleteByIds: jest.fn().mockResolvedValue(undefined),
+    };
     service = new PageHistoryRecorderService(
       historyRepo,
       pageRepo,
@@ -48,6 +53,7 @@ describe('PageHistoryRecorderService', () => {
       watcherService,
       notificationQueue,
       generalQueue,
+      amendNotes,
     );
   });
 
@@ -161,6 +167,42 @@ describe('PageHistoryRecorderService', () => {
       QueueJob.PAGE_BACKLINKS,
       expect.objectContaining({ pageId: 'page-1', workspaceId: 'ws-1' }),
     );
+  });
+
+  it('writes pending notes onto the new version and then clears them', async () => {
+    pageRepo.findById.mockResolvedValue(page({ title: 'New title' }));
+    historyRepo.findPageLastHistory.mockResolvedValue({
+      id: 'last',
+      title: 'Title',
+      content: textDoc('hello'),
+    });
+    amendNotes.listPending.mockResolvedValue([
+      {
+        id: 'n1',
+        userId: 'a',
+        name: 'Walter',
+        reason: 'first',
+        createdAt: '2026-12-02T09:00:00Z',
+      },
+      {
+        id: 'n2',
+        userId: 'b',
+        name: 'Marina',
+        reason: 'second',
+        createdAt: '2026-12-02T10:00:00Z',
+      },
+    ]);
+
+    await service.recordPageHistory('page-1');
+
+    expect(historyRepo.saveHistory).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        reason: 'Walter: first; Marina: second',
+        reasonAuthorId: 'a',
+      }),
+    );
+    expect(amendNotes.deleteByIds).toHaveBeenCalledWith(['n1', 'n2']);
   });
 
   it('inserts a version when only the title changed', async () => {

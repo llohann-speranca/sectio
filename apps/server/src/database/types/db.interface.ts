@@ -16,7 +16,16 @@ export interface SavedQueriesTable {
   updatedAt: Generated<Date>;
 }
 
+export interface PageAmendNotesTable {
+  id: string;
+  pageId: string;
+  userId: string;
+  reason: string;
+  createdAt: Generated<Date>;
+}
+
 export interface DbInterface extends DB {
   pageEmbeddings: PageEmbeddings;
   savedQueries: SavedQueriesTable;
+  pageAmendNotes: PageAmendNotesTable;
 }

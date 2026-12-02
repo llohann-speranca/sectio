@@ -12,6 +12,7 @@ import {
   IconChecklist,
   IconClockExclamation,
   IconFilter,
+  IconMessage,
   IconInbox,
   IconCloudDown,
 } from "@tabler/icons-react";
@@ -94,6 +95,7 @@ export default function GlobalSidebar() {
       : []),
     { label: "Outdated pages", icon: IconClockExclamation, path: "/outdated-pages" },
     { label: "Query", icon: IconFilter, path: "/query" },
+    { label: "Amendments", icon: IconMessage, path: "/amendments" },
     { label: "Assignments", icon: IconInbox, path: "/assignments" },
     { label: "Offline pages", icon: IconCloudDown, path: "/offline" },
   ];

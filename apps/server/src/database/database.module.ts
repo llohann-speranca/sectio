@@ -22,6 +22,7 @@ import { CommentRepo } from './repos/comment/comment.repo';
 import { PageTransclusionsRepo } from './repos/page-transclusions/page-transclusions.repo';
 import { PageTransclusionReferencesRepo } from './repos/page-transclusions/page-transclusion-references.repo';
 import { PageHistoryRepo } from './repos/page/page-history.repo';
+import { AmendNoteRepo } from './repos/page/amend-note.repo';
 import { AttachmentRepo } from './repos/attachment/attachment.repo';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import * as process from 'node:process';
@@ -92,6 +93,7 @@ import { DatabaseModuleOptions } from './database.types';
     PageTransclusionsRepo,
     PageTransclusionReferencesRepo,
     PageHistoryRepo,
+    AmendNoteRepo,
     CommentRepo,
     FavoriteRepo,
     AttachmentRepo,
@@ -118,6 +120,7 @@ import { DatabaseModuleOptions } from './database.types';
     PageTransclusionsRepo,
     PageTransclusionReferencesRepo,
     PageHistoryRepo,
+    AmendNoteRepo,
     CommentRepo,
     FavoriteRepo,
     AttachmentRepo,

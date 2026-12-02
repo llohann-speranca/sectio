@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-02-r2-amendments",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "A reason can be written before a version is cut, and the amendment register hides pages the caller cannot read.",
+  "details": [
+    "Pending notes are joined onto the next history row.",
+    "A contributor has 24 hours to set a reason. Audit permission removes that limit.",
+    "Tests: amend-reason.spec.ts 4 passed, page-history-recorder.service.spec.ts 13 passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/amend/",
+    "wiki/plans/2026-12-02-r2-amendments.md"
+  ]
+}

@@ -36,6 +36,8 @@ export default function HistoryModalBody({ pageId }: Props) {
     [pageHistoryData],
   );
 
+  const activeItem = historyItems.find((item) => item.id === activeHistoryId);
+
   const compareLabel = useMemo(() => {
     if (!comparePair) return null;
     const newerItem = historyItems.find(
@@ -72,6 +74,11 @@ export default function HistoryModalBody({ pageId }: Props) {
           flexDirection: "column",
         }}
       >
+        {activeItem && !comparePair && (
+          <Text size="sm" px="md" pt="xs" c={activeItem.reason ? undefined : "dimmed"}>
+            {activeItem.reason?.trim() || t("no reason")}
+          </Text>
+        )}
         {comparePair && (
           <Group
             justify="space-between"
