@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-02T10:00:00Z",
+  "updated": "2026-12-02T11:30:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Point brain-query and brain-contribute at the Leonardo Wiki MCP, and add the lian MCP config that keeps the key outside git. Do not move wiki markdown. The cutoff is not taken. SSO, a real restore, and the lt4 merge still wait on Llohann. The property-definition admin page, the API-key audit view, the supersede menu, and the nightly asserts comparison are still unbuilt.",
+  "do_next": "Copy the five unique decision sentences onto their parents before any drop. Deploy, SSO, a real restore, and the lt4 merge still wait on Llohann. The property-definition admin page, the API-key audit view, the supersede menu, the leave-page prompt, and the nightly asserts comparison are still unbuilt.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
+    "Skills: wiki/plans/2026-12-02-r9-skills.md. Markdown was not moved. Key stays outside git.",
     "Operations: wiki/plans/2026-12-02-r8-ops.md. Restore found no dump. Not in the running image.",
-    "Kinds: wiki/plans/2026-12-02-r7-kinds.md. Not in the running image.",
     "Upstream steps: docs/leonardo/upstream.md. lt4/main is not merged.",
-    "MCP smoke passes on loopback. Cursor must reload to use it."
+    "MCP smoke passes on loopback against the running image, which does not include R1–R9."
   ]
 }

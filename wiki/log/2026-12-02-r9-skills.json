@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-02-r9-skills",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Brain skills call the wiki MCP. Markdown stays in git. The key stays outside git.",
+  "details": [
+    "brain-query and brain-contribute no longer use /srv/brain-inbox.",
+    "The MCP example config has the loopback URL and no bearer token.",
+    "install_lian_wiki_mcp.py writes only a gitignored config from the key file.",
+    "No wiki markdown was moved."
+  ],
+  "paths": [
+    "wiki/decisions/2026-12-02-wiki-content-not-moved.md",
+    "wiki/plans/2026-12-02-r9-skills.md",
+    "docs/leonardo/mcp.cursor.example.json"
+  ]
+}
