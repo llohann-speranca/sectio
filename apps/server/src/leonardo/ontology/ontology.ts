@@ -203,7 +203,6 @@ export const RETIRED_KEYS = [
   'kind',
   'sources',
   'mondayItem',
-  'scope',
   'conformsTo',
 ] as const;
 

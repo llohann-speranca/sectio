@@ -176,6 +176,10 @@ export function SearchSpotlightFilters({
   const kindEq = kindFilters.find((f) => f.op === "eq");
   const kindLabel =
     kindEq && "value" in kindEq ? String(kindEq.value) : null;
+  const scopeFilters = propertyFilters.filter((f) => f.key === "scope");
+  const scopeEq = scopeFilters.find((f) => f.op === "eq");
+  const scopeLabel =
+    scopeEq && "value" in scopeEq ? String(scopeEq.value) : null;
   const classFilters = propertyFilters.filter((f) => f.key === "type");
   const classEq = classFilters.find((f) => f.op === "eq");
   const classLabel =
@@ -202,6 +206,12 @@ export function SearchSpotlightFilters({
       available: contentType !== "attachment",
     },
     {
+      key: "scope",
+      label: t("Scope", { defaultValue: "Scope" }),
+      icon: IconListDetails,
+      available: contentType !== "attachment",
+    },
+    {
       key: "verification",
       label: t("Verified", { defaultValue: "Verified" }),
       icon: IconShieldCheck,
@@ -216,6 +226,7 @@ export function SearchSpotlightFilters({
       return contentType !== "attachment" && selectedLabelIds.length > 0;
     if (key === "class") return classFilters.length > 0;
     if (key === "kind") return kindFilters.length > 0;
+    if (key === "scope") return scopeFilters.length > 0;
     if (key === "verification") return !!verification;
     return false;
   };
@@ -223,6 +234,13 @@ export function SearchSpotlightFilters({
   const setKindFilters = (next: PropertyFilter[]) => {
     setPropertyFilters((prev) => [
       ...prev.filter((f) => f.key !== "kind"),
+      ...next,
+    ]);
+  };
+
+  const setScopeFilters = (next: PropertyFilter[]) => {
+    setPropertyFilters((prev) => [
+      ...prev.filter((f) => f.key !== "scope"),
       ...next,
     ]);
   };
@@ -518,6 +536,40 @@ export function SearchSpotlightFilters({
                 {kindLabel
                   ? `${t("Kind", { defaultValue: "Kind" })}: ${kindLabel}`
                   : t("Kind", { defaultValue: "Kind" })}
+              </Button>
+            </PropertyFilterMenu>
+          );
+        }
+
+        if (filterKey === "scope") {
+          return (
+            <PropertyFilterMenu
+              key="scope"
+              propertyKey="scope"
+              label={t("Scope", { defaultValue: "Scope" })}
+              value={scopeFilters}
+              onChange={setScopeFilters}
+              optionsOverride={["own", "learned"]}
+              position="bottom-start"
+              width={250}
+              zIndex={getDefaultZIndex("max")}
+              opened={openedFilter === "scope"}
+              onOpenChange={(opened) =>
+                setOpenedFilter(opened ? "scope" : null)
+              }
+            >
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                rightSection={<IconChevronDown size={14} />}
+                leftSection={<IconListDetails size={16} />}
+                className={classes.filterButton}
+                fw={500}
+              >
+                {scopeLabel
+                  ? `${t("Scope", { defaultValue: "Scope" })}: ${scopeLabel}`
+                  : t("Scope", { defaultValue: "Scope" })}
               </Button>
             </PropertyFilterMenu>
           );

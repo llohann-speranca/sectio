@@ -63,6 +63,7 @@ const SPRINT1_KEYS = new Set([
   'altLabel',
   'isPartOf',
   'isAbout',
+  'scope',
   'owner',
   'email',
   'actualStartDate',

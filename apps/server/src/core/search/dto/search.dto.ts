@@ -67,6 +67,18 @@ export class SearchDTO {
   @IsBoolean()
   includeEnded?: boolean;
 
+  /** Leonardo: default is page. Pass decision or log to ask for those. */
+  @IsOptional()
+  @IsArray()
+  @IsIn(['page', 'decision', 'log'], { each: true })
+  kinds?: Array<'page' | 'decision' | 'log'>;
+
+  /** Leonardo: default is own. Pass learned to ask for outside material. */
+  @IsOptional()
+  @IsArray()
+  @IsIn(['own', 'learned'], { each: true })
+  scopes?: Array<'own' | 'learned'>;
+
   @IsOptional()
   @IsNumber()
   limit?: number;

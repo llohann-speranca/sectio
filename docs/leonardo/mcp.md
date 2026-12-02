@@ -15,7 +15,10 @@ tool. `get_attachment` returns the file name and url, not the bytes.
 
 Search, query, and `list_pages` leave out a page that has `supersededBy`
 unless `includeSuperseded` is true. They also leave out a page whose
-`actualEndDate` is before today unless `includeEnded` is true.
+`actualEndDate` is before today unless `includeEnded` is true. A page whose
+class is a decision or a log stays out unless `kinds` asks for it. A page
+with `scope: learned` stays out unless `scopes` asks for it. A page with no
+class counts as an ordinary page. A page with no scope counts as own.
 
 `resolve_conflict` does not choose which page is right. It records that a person asked to close the conflict. `open_conflict` needs a Conflicts hub in the space. A person creates that hub. The tool does not.
 

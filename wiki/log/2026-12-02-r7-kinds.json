@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-02-r7-kinds",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Everyday search returns ordinary own pages, and decisions, logs, and learned pages are asked for.",
+  "details": [
+    "Kind stays derived from the class. Scope is stored, and a missing scope counts as own.",
+    "Suggestions use the same default. The sidebar does not.",
+    "The in-editor AI search does not retrieve pages.",
+    "Tests: kind-scope.spec.ts passed, and the archived-space search tests still passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/kinds/",
+    "wiki/plans/2026-12-02-r7-kinds.md"
+  ]
+}
