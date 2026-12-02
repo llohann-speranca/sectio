@@ -32,7 +32,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | MCP | Smoke exits 0. Read tools return pages. A write without `isPartOf` on a non-hub is refused. | Met for the script. Cursor must be reloaded to use the loopback URL. |
 | Person contact | A Person write without email or an external reference is refused. The six people pages have both. | Gate is in code, not in the running image. Pages are live. |
 | Ingestion | Reviewed parents that do not need a human are in the live tree. Unique sentences from dropped decisions are on the parent before any delete. | Partial. Drops not applied. |
-| R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server and MCP saved queries are in git. The query view UI and OR groups are not. Not in the running image. |
+| R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server, MCP, and the query view are in git. The editor block and OR groups are not. Not in the running image. |
 | R2 | Every agent write in the amendment register has a reason. | Reason is stored on history. Register and UI are not built. |
 | R3 | Parity test passes with written exemptions. | Not started. |
 | R4 | Supersede transaction, search hides superseded pages. | Not started. |

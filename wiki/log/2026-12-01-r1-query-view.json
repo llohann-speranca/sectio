@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-01-r1-query-view",
+  "date": "2026-12-01",
+  "hub": "leonardo-wiki",
+  "summary": "R1 query view calls the same pages/query and saved-queries endpoints as the agent tools. The editor block and the running image do not have it yet.",
+  "details": [
+    "Routes /query and /s/:spaceSlug/query, with a Query item in the sidebar.",
+    "queryRequest() is the body both Run and Save send.",
+    "Tests: apps/client src/leonardo/query/query-request.test.ts, 3 passed."
+  ],
+  "paths": [
+    "apps/client/src/leonardo/query/",
+    "apps/client/src/App.tsx",
+    "wiki/plans/2026-12-01-r1-query-view.md"
+  ]
+}
