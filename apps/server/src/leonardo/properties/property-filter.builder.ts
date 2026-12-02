@@ -4,7 +4,7 @@ import {
   leonardoBadRequest,
 } from '../errors';
 import { PropertyDefinition, PropertyType } from './property.types';
-import { PropertyFilter } from './property-filter.types';
+import { PropertyClause, PropertyFilter } from './property-filter.types';
 import { loadSectioSchema } from '../ontology/schema-loader';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -12,23 +12,47 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Virtual filter keys — derived, never stored on the page. */
 const VIRTUAL_KEYS = new Set(['kind', 'refKind']);
 
+const MAX_CLAUSES = 20;
+
+function isAnyGroup(clause: PropertyClause): clause is { any: PropertyFilter[] } {
+  return 'any' in clause;
+}
+
+function isNotGroup(clause: PropertyClause): clause is { not: PropertyFilter[] } {
+  return 'not' in clause;
+}
+
+function combine(
+  op: 'and' | 'or',
+  parts: Expression<SqlBool>[],
+): Expression<SqlBool> {
+  if (parts.length === 1) return parts[0];
+  const glue = op === 'and' ? sql` AND ` : sql` OR `;
+  return sql<SqlBool>`(${sql.join(parts, glue)})`;
+}
+
 /**
  * Validate filters against workspace property definitions and return
  * Kysely boolean expressions to AND into a pages query.
+ * A clause may be one filter, `{ any: [...] }` (OR), or `{ not: [...] }`.
  */
 export function buildPropertyFilterExpressions(
-  filters: PropertyFilter[] | undefined,
+  filters: PropertyClause[] | undefined,
   definitions: PropertyDefinition[],
 ): Expression<SqlBool>[] {
   if (!filters?.length) return [];
+  if (filters.length > MAX_CLAUSES) {
+    throw leonardoBadRequest(
+      LeonardoErrorCode.INVALID_FILTER_VALUE,
+      `At most ${MAX_CLAUSES} filter clauses`,
+      { count: filters.length },
+    );
+  }
   const declared = new Map(definitions.map((d) => [d.key, d]));
   const out: Expression<SqlBool>[] = [];
 
-  for (const filter of filters) {
-    if (VIRTUAL_KEYS.has(filter.key)) {
-      out.push(buildVirtual(filter));
-      continue;
-    }
+  const leaf = (filter: PropertyFilter): Expression<SqlBool> => {
+    if (VIRTUAL_KEYS.has(filter.key)) return buildVirtual(filter);
     const def = declared.get(filter.key);
     if (!def) {
       throw leonardoBadRequest(
@@ -40,7 +64,40 @@ export function buildPropertyFilterExpressions(
         },
       );
     }
-    out.push(buildOne(filter, def));
+    return buildOne(filter, def);
+  };
+
+  const group = (items: PropertyFilter[], op: 'and' | 'or') => {
+    if (!Array.isArray(items) || items.length === 0 || items.length > MAX_CLAUSES) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.INVALID_FILTER_VALUE,
+        'A filter group needs between 1 and 20 filters',
+        { count: Array.isArray(items) ? items.length : 0 },
+      );
+    }
+    for (const item of items) {
+      if (!item || typeof item !== 'object' || !('key' in item)) {
+        throw leonardoBadRequest(
+          LeonardoErrorCode.INVALID_FILTER_VALUE,
+          'A filter group contains only single filters',
+          {},
+        );
+      }
+    }
+    return combine(op, items.map(leaf));
+  };
+
+  for (const clause of filters) {
+    if (isAnyGroup(clause)) {
+      out.push(group(clause.any, 'or'));
+      continue;
+    }
+    if (isNotGroup(clause)) {
+      const inner = group(clause.not, 'and');
+      out.push(sql<SqlBool>`NOT (${inner})`);
+      continue;
+    }
+    out.push(leaf(clause));
   }
   return out;
 }

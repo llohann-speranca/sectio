@@ -32,7 +32,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | MCP | Smoke exits 0. Read tools return pages. A write without `isPartOf` on a non-hub is refused. | Met for the script. Cursor must be reloaded to use the loopback URL. |
 | Person contact | A Person write without email or an external reference is refused. The six people pages have both. | Gate is in code, not in the running image. Pages are live. |
 | Ingestion | Reviewed parents that do not need a human are in the live tree. Unique sentences from dropped decisions are on the parent before any delete. | Partial. Drops not applied. |
-| R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server, MCP, query view, and the editor block are in git. OR groups are not. Not in the running image. |
+| R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server, MCP, query view, editor block, and OR groups are in git. Not in the running image. |
 | R2 | Every agent write in the amendment register has a reason. | Reason is stored on history. Register and UI are not built. |
 | R3 | Parity test passes with written exemptions. | Not started. |
 | R4 | Supersede transaction, search hides superseded pages. | Not started. |
@@ -66,6 +66,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 9. Upstream is not merged and not run. The fetched `lt4/main` is eight commits (v1.13.0 and v1.14.0): LT4-Docs client, Android packaging, and `.lt4docs` base export/import. The new server export/import has no `eval`, no shell, and no live network call. The only `base64 -d` is the Android workflow writing a keystore from a GitHub secret. That workflow is not run here.
 10. `origin/main` is the old Docmost history. Integration stays on `leonardo` until these packages merge. Upstream is not pulled onto `origin/main` tonight.
 11. A saved-query block stores only the query id. Each reader loads rows under their own access. A public share drops the block. Markdown export says "Saved query" and does not include the rows or the id.
+12. A filter list is AND. `{ any: [...] }` is OR of single filters. `{ not: [...] }` excludes a page that matches every filter in the group. Groups do not nest.
 
 ## Tomorrow morning
 

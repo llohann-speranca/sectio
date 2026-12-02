@@ -10,7 +10,7 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
-import { PropertyFilter } from '../../../leonardo/properties/property-filter.types';
+import { PropertyClause } from '../../../leonardo/properties/property-filter.types';
 
 export const SEARCH_QUERY_MAX_LENGTH = 200;
 
@@ -37,11 +37,11 @@ export class SearchDTO {
   @IsUUID('all', { each: true })
   labelIds?: string[];
 
-  /** Leonardo: property filters (AND). */
+  /** Leonardo: property filters. A list is AND. A clause may be `{ any }` or `{ not }`. */
   @IsOptional()
   @IsArray()
   @IsObject({ each: true })
-  filters?: PropertyFilter[];
+  filters?: PropertyClause[];
 
   /** Leonardo: LT4 page-verification state filter. */
   @IsOptional()

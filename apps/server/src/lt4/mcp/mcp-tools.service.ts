@@ -11,6 +11,7 @@ import { SpaceMemberService } from '../../core/space/services/space-member.servi
 import { EnvironmentService } from '../../integrations/environment/environment.service';
 import { PropertyService } from '../../leonardo/properties/property.service';
 import { LeonardoMcpTools } from '../../leonardo/mcp/leonardo-mcp-tools';
+import { propertyFilterListSchema } from '../../leonardo/properties/property-filter.schema';
 import { errorFromUnknown, successText } from '../../leonardo/mcp/tool-result';
 import { LT4_MCP_VERSION } from './mcp.constants';
 
@@ -90,30 +91,14 @@ export class McpToolsService implements OnModuleInit {
         title: 'Search pages',
         description:
           'Full-text search over pages the user can read. Returns page ids, titles and matching snippets. ' +
-          'Optional property filters (AND) and verification state. Supports limit + cursor pagination.',
+          'Optional property filters and verification state. A list of filters is AND. A filter may be { any: [...] } or { not: [...] }. Supports limit + cursor pagination.',
         inputSchema: z.object({
           query: z.string().max(200).optional(),
           spaceId: z.string().uuid().optional(),
           titleOnly: z.boolean().optional(),
           limit: z.number().int().min(1).max(100).optional(),
           cursor: z.string().optional(),
-          filters: z
-            .array(
-              z.object({
-                key: z.string(),
-                op: z.enum([
-                  'eq',
-                  'neq',
-                  'in',
-                  'contains',
-                  'between',
-                  'exists',
-                  'missing',
-                ]),
-                value: z.any().optional(),
-              }),
-            )
-            .optional(),
+          filters: propertyFilterListSchema.optional(),
           verification: z
             .enum(['verified', 'unverified', 'expired'])
             .optional(),

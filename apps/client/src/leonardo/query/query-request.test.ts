@@ -26,6 +26,28 @@ describe("queryRequest", () => {
     ).toEqual([{ key: "type", op: "exists" }]);
   });
 
+  it("ORs two filters and can negate the set", () => {
+    expect(
+      queryRequest({
+        ...base,
+        alsoKey: "status",
+        alsoOp: "eq",
+        alsoValue: "Done",
+        join: "any",
+      }).filters,
+    ).toEqual([
+      {
+        any: [
+          { key: "type", op: "eq", value: "Hub" },
+          { key: "status", op: "eq", value: "Done" },
+        ],
+      },
+    ]);
+    expect(queryRequest({ ...base, join: "none" }).filters).toEqual([
+      { not: [{ key: "type", op: "eq", value: "Hub" }] },
+    ]);
+  });
+
   it("splits a comma list and treats true as a boolean", () => {
     expect(queryRequest({ ...base, op: "in", value: "Hub, Project" }).filters).toEqual([
       { key: "type", op: "in", value: ["Hub", "Project"] },

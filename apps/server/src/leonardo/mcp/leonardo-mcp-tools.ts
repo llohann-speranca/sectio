@@ -20,6 +20,7 @@ import { InjectKysely } from 'nestjs-kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { ONTOLOGY_GLOSSARY_ID } from '../ontology/ontology';
 import { SavedQueryService } from '../query/saved-query.service';
+import { propertyFilterListSchema } from '../properties/property-filter.schema';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -57,23 +58,7 @@ export class LeonardoMcpTools {
     user: User,
     workspace: Workspace,
   ) {
-    const filterSchema = z
-      .array(
-        z.object({
-          key: z.string(),
-          op: z.enum([
-            'eq',
-            'neq',
-            'in',
-            'contains',
-            'between',
-            'exists',
-            'missing',
-          ]),
-          value: z.any().optional(),
-        }),
-      )
-      .optional();
+    const filterSchema = propertyFilterListSchema.optional();
 
     server.registerTool(
       'query_pages',
