@@ -41,6 +41,7 @@ export function buildTree(pages: IPage[]): SpaceTreeNode[] {
       parentPageId: page.parentPageId,
       isBase: page.isBase,
       canEdit: page.canEdit ?? page.permissions?.canEdit,
+      superseded: page.superseded,
       children: [],
     };
   });

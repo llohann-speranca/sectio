@@ -35,7 +35,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server, MCP, query view, editor block, and OR groups are in git. Not in the running image. |
 | R2 | Every agent write in the amendment register has a reason. | Register, note, 24-hour edit, and the Describe change button are in git. The leave-page prompt is not. Not in the running image. |
 | R3 | Parity test passes with written exemptions. | Parity test passes (4 tests). Not in the running image. `restore_version` and `get_attachment_text` have no server route, so they are not tools. The property-definition admin page and the API-key audit view are not built. |
-| R4 | Supersede transaction, search hides superseded pages. | Not started. |
+| R4 | Supersede transaction, search hides superseded pages. | Transaction, search, query, and list_pages exclusion are in git. Not in the running image. The page menu that opens a pre-filled successor is not built. |
 | R5 | Ended pages drop out of default search. Owner inherits. | Not started. |
 | R6 | `contradicts` opens a conflict page. An agent cannot resolve one alone. | Not started. |
 | R7 | Default search is kind page and scope own. | Not started. Kind is already derived for classes. |
@@ -50,7 +50,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 2. `wp/person-contact` — Person requires email and one external reference.
 3. `wp/cross-space-parent` — a Hub in another space may be `isPartOf` without becoming the sidebar parent. Not deployed.
 4. Ingestion of reviewed parents stays on the live wiki. Deletes wait until the five unique sentences are copied.
-5. R1 phase 2–3, R2, and R3 parity are merged on `leonardo`. R4–R7 are not started. The property-definition screen and the API-key audit view named in R3 are not built.
+5. R1 phase 2–3, R2, R3 parity, and R4 supersede are merged on `leonardo`. R5–R7 are not started. The property-definition screen and the API-key audit view named in R3 are not built.
 6. Upstream `lt4/main` merges last, after the malice review below, and only onto the integration branch once the packages above that are code are merged.
 
 ## Decisions taken
@@ -69,6 +69,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 12. A filter list is AND. `{ any: [...] }` is OR of single filters. `{ not: [...] }` excludes a page that matches every filter in the group. Groups do not nest.
 13. A reason is written onto the next version, not into the page. A contributor can change it for 24 hours. Someone who can read the audit log can change it later. The register omits a page the caller cannot read. The default policy still requires a reason from an agent.
 14. Agent page verbs call the existing controllers. A new POST fails the parity test until it has a tool or a written exemption. `trash_page` never deletes permanently. `move_page` takes the fractional position from a sibling. `restore_version` and `get_attachment_text` wait until a route exists. Destructive and access tools need a write key, `confirm: true`, and an audit line with the API key id.
+15. `supersededBy` and `supersedes` are written only by the supersede transaction. A hub or a page with no parent cannot be superseded. A second successor is refused. Search, query, and `list_pages` hide a superseded page unless `includeSuperseded` is set. A chain entry the caller cannot read is titled "restricted page". Unsupersede clears the link and leaves `actualEndDate`.
 
 ## Tomorrow morning
 

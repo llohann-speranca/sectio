@@ -168,6 +168,8 @@ export const AuditEvent = {
 
   // Leonardo: agent tool calls that change access or remove something
   AGENT_TOOL: 'agent.tool',
+  PAGE_SUPERSEDED: 'page.superseded',
+  PAGE_UNSUPERSEDED: 'page.unsuperseded',
 } as const;
 
 export type AuditEventType = (typeof AuditEvent)[keyof typeof AuditEvent];

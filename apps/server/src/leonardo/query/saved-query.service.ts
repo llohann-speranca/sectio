@@ -27,6 +27,7 @@ export type QueryRequest = {
   columns?: string[];
   limit?: number;
   offset?: number;
+  includeSuperseded?: boolean;
 };
 
 @Injectable()
@@ -49,6 +50,7 @@ export class SavedQueryService {
         sort: req.sort,
         limit,
         offset,
+        includeSuperseded: req.includeSuperseded,
       },
       { userId: user.id, workspaceId: workspace.id },
     );

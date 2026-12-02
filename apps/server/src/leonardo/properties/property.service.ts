@@ -25,6 +25,7 @@ import {
 } from './property.types';
 import { emitFrontmatter, parseFrontmatter } from './frontmatter';
 import { isMondayItemUrl } from '../ontology/ontology';
+import { refuseServerOwnedEdit } from '../supersede/supersede-rules';
 
 const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const UUID_RE =
@@ -188,10 +189,11 @@ export class PropertyService {
     await this.pageAccess.validateCanEdit(page, user);
 
     const definitions = await this.listDefinitions(page.workspaceId);
+    const existing = ((page as any).properties ?? {}) as PageProperties;
     const validated = this.validateAgainstSchema(
       incoming,
       definitions,
-      opts?.merge ? (((page as any).properties ?? {}) as PageProperties) : {},
+      existing,
       !!opts?.merge,
     );
 
@@ -272,6 +274,7 @@ export class PropertyService {
     base: PageProperties,
     merge: boolean,
   ): PageProperties {
+    refuseServerOwnedEdit(incoming, base, merge);
     const declared = new Map(definitions.map((d) => [d.key, d]));
     const undeclared = Object.keys(incoming).filter((k) => !declared.has(k));
     if (undeclared.length) {

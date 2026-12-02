@@ -160,6 +160,11 @@ export class SearchService {
         ),
       )
       .where('deletedAt', 'is', null)
+      .$if(searchParams.includeSuperseded !== true, (qb) =>
+        qb.where(
+          sql<boolean>`coalesce(pages.properties->>'supersededBy', '') = ''`,
+        ),
+      )
       .$if(browseByFilters, (qb) => {
         const order = resolveBrowseSort(searchParams.sort, definitions);
         if (order.kind === 'column') return qb.orderBy(order.column, order.dir);

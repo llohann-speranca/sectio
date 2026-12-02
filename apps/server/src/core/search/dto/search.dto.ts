@@ -57,6 +57,11 @@ export class SearchDTO {
   @IsBoolean()
   includeArchived?: boolean;
 
+  /** Leonardo: superseded pages stay out unless this is set. */
+  @IsOptional()
+  @IsBoolean()
+  includeSuperseded?: boolean;
+
   @IsOptional()
   @IsNumber()
   limit?: number;

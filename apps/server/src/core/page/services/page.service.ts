@@ -487,6 +487,7 @@ export class PageService {
         'isBase',
         'updatedAt',
         'deletedAt',
+        'properties',
       ])
       .select((eb) => this.pageRepo.withHasChildren(eb))
       .where('deletedAt', 'is', null)
@@ -567,6 +568,14 @@ export class PageService {
         }
       }
     }
+
+    result.items = result.items.map((page: any) => {
+      const by = page.properties?.supersededBy;
+      const superseded = Array.isArray(by) ? by.length > 0 : Boolean(by);
+      const rest = { ...page };
+      delete rest.properties;
+      return { ...rest, superseded };
+    });
 
     return result;
   }

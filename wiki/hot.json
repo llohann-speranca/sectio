@@ -1,9 +1,10 @@
 {
-  "updated": "2026-12-02T05:40:00Z",
+  "updated": "2026-12-02T06:20:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Implement R4 supersede as one transaction, with supersede_page, unsupersede_page, and get_supersession_chain, and hide superseded pages from default search. The property-definition admin page and the API-key audit view named in R3 are still unbuilt. Morning UAT still needs Llohann: Data Lab clicks, Megazord's hub, the relational database's class, and owners for the five labs. Merge the reviewed lt4/main only after that agreement.",
+  "do_next": "Implement R5 so default search drops pages whose actualEndDate is before today, and an absent owner is inherited from the nearest ancestor. The property-definition admin page, the API-key audit view, and the supersede page-menu action are still unbuilt. Morning UAT still needs Llohann: Data Lab clicks, Megazord's hub, the relational database's class, and owners for the five labs. Merge the reviewed lt4/main only after that agreement.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
+    "Supersede: wiki/plans/2026-12-02-r4-supersede.md. Not in the running image.",
     "Parity: wiki/plans/2026-12-02-r3-parity.md. Not in the running image.",
     "Amendments: wiki/plans/2026-12-02-r2-amendments.md. Not in the running image.",
     "R1 query view, query block, and OR groups are committed and not in the running image.",

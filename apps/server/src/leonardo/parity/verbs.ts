@@ -11,6 +11,7 @@ export const SURFACE_FILES = [
   'leonardo/query/saved-query.controller.ts',
   'leonardo/amend/amendment.controller.ts',
   'leonardo/properties/property.controller.ts',
+  'leonardo/supersede/supersede.controller.ts',
 ];
 
 const page = 'core/page/page.controller.ts';
@@ -21,6 +22,7 @@ const access = 'lt4/page-permission/page-permission.controller.ts';
 const query = 'leonardo/query/saved-query.controller.ts';
 const amend = 'leonardo/amend/amendment.controller.ts';
 const props = 'leonardo/properties/property.controller.ts';
+const supersede = 'leonardo/supersede/supersede.controller.ts';
 
 function tool(agent: string, file: string, path: string): VerbEntry {
   return { verb: agent, agent, ui: `${file}#${path}` };
@@ -169,6 +171,10 @@ export const VERBS: VerbEntry[] = [
   ),
   tool('get_properties', props, 'leonardo/properties/get'),
   tool('set_properties', props, 'leonardo/properties/set'),
+
+  tool('supersede_page', supersede, 'pages/supersede'),
+  tool('unsupersede_page', supersede, 'pages/unsupersede'),
+  tool('get_supersession_chain', supersede, 'pages/supersession-chain'),
 
   {
     verb: 'get_tree',
