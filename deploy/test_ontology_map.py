@@ -2,7 +2,9 @@
 
 from ontology_map import (
     box_ref,
+    choose_sidebar_parent,
     classify_ref,
+    is_section_folder,
     map_frontmatter,
     map_owner,
     monday_item_urls,
@@ -138,3 +140,22 @@ def test_classify_ref():
     assert classify_ref("https://x.org/a") == "url"
     assert classify_ref("leonardo-core/wiki/a.md") == "git-path"
     assert box_ref("Leonardo Data/Data/x.parquet").startswith("box · ")
+
+
+def test_section_directory_is_not_a_parent():
+    assert is_section_folder("projects", "")
+    assert is_section_folder("Projects", None)
+    assert not is_section_folder("projects", "hub:leonardo-qualtrix")
+    assert not is_section_folder("leonardo-qualtrix", "")
+
+
+def test_sidebar_parent_follows_is_part_of():
+    index = {"hub:data-lab": "page-data-lab", "hub:leonardo-wiki": "page-wiki"}
+    parent, skip = choose_sidebar_parent("hub:data-lab", "Project", index)
+    assert parent == "page-data-lab" and not skip
+    parent, skip = choose_sidebar_parent("project:data-lab", "Hub", index)
+    assert parent == "page-data-lab" and not skip
+    parent, skip = choose_sidebar_parent("hub:missing", "Project", index)
+    assert parent is None and skip
+    parent, skip = choose_sidebar_parent(None, "Hub", index)
+    assert parent is None and not skip

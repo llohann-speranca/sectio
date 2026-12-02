@@ -1,9 +1,9 @@
 {
-  "updated": "2026-12-02T12:20:00Z",
+  "updated": "2026-12-02T12:40:00Z",
   "hub": "leonardo-wiki",
   "do_next": "Copy the five unique decision sentences onto their parents before any drop. Deploy, SSO, a real restore, and the lt4 merge still wait on Llohann. The property-definition admin page, the API-key audit view, the supersede menu, the leave-page prompt, and the nightly asserts comparison are still unbuilt.",
   "notes": [
-    "Sidebar: empty projects/concepts/decisions folders were trashed. Pages sit on federated-wiki.",
+    "Ingest no longer creates projects/concepts/decisions pages. Parent is isPartOf.",
     "Owners: wiki/decisions/2026-12-02-programme-owners.md. Social Impact still needs which Kevin.",
     "Operations: wiki/plans/2026-12-02-r8-ops.md. Restore found no dump. Not in the running image.",
     "Upstream steps: docs/leonardo/upstream.md. lt4/main is not merged.",

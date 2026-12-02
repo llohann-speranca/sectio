@@ -5,11 +5,10 @@
 # ///
 """Ingest leonardo-*/wiki/**/*.md into Docmost Data Lab using the Sectio ontology map.
 
-READ-ONLY on federated source wikis. Creates under space slug `data-lab`:
-  hub:leonardo-codebase (must exist or created with human request) →
-  System page per repo → section → page
-
-Body [[wikilinks]] become Docmost internal links (/s/data-lab/p/<slugId>).
+READ-ONLY on federated source wikis. Creates under space slug `data-lab`.
+The sidebar parent is the page named by `isPartOf`. A directory such as
+`wiki/projects/` is not a page. Body [[wikilinks]] become Docmost internal
+links (/s/data-lab/p/<slugId>).
 """
 
 from __future__ import annotations
@@ -24,8 +23,11 @@ from pathlib import Path
 
 import requests
 import yaml
-
-from ontology_map import map_frontmatter, repo_system_page
+from ontology_map import (
+    choose_sidebar_parent,
+    is_section_folder,
+    map_frontmatter,
+)
 
 CODEBASE = Path("/home/leonardo.data/leonardo/codebase")
 CFG = Path("/home/leonardo.data/leonardo/config/leonardo-wiki")
@@ -33,9 +35,6 @@ BASE = "http://127.0.0.1:3200"
 CORTEX = "leonardo-internal"
 SPACE_NAME = "Data Lab"
 SPACE_SLUG = "data-lab"
-ROOT_TITLE = "federated-wiki"
-CODEBASE_HUB_ID = "hub:leonardo-codebase"
-CODEBASE_HUB_TITLE = "leonardo-codebase"
 
 FM_RE = re.compile(r"\A---\n(.*?)\n---\n?", re.DOTALL)
 H1_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
@@ -110,9 +109,6 @@ class Docmost:
         raise RuntimeError(f"{method} {path} rate limited")
 
 
-NO_FOLDERS = False  # set from --no-folders in main()
-
-
 def load_docs() -> list[Doc]:
     docs: list[Doc] = []
     for wiki in sorted(CODEBASE.glob("leonardo-*/wiki")):
@@ -173,11 +169,6 @@ def emit_markdown(doc: Doc) -> str:
             lines.append(f"{k}: {v}")
     lines.append("---")
     lines.append("")
-    if not NO_FOLDERS:  # v4 pages never carry git paths
-        lines.append(
-            f"> Ingest copy of `{doc.source}`. Git markdown remains SoT until cutover."
-        )
-        lines.append("")
     for section in doc.body_sections:
         lines.append(section)
         lines.append("")
@@ -255,35 +246,57 @@ def load_sectio_index(space_id: str) -> dict[str, tuple[str, str]]:
     return out
 
 
-def ensure_child(
-    dm: Docmost,
+def load_placements(
     space_id: str,
-    parent_id: str | None,
-    title: str,
-    markdown: str | None = None,
-) -> dict:
-    # Try to find existing child by title via sidebar
-    result = dm.call(
-        "POST",
-        "pages/sidebar-pages",
-        json={"spaceId": space_id, **({"pageId": parent_id} if parent_id else {})},
+) -> dict[str, tuple[str, str, str, str]]:
+    """page id → (parent id, parent title, parent sectio id, grandparent id)."""
+    rows = _db(
+        "SELECT p.id::text, "
+        "coalesce(par.id::text, ''), "
+        "coalesce(par.title, ''), "
+        "coalesce(par.properties->>'id', ''), "
+        "coalesce(par.parent_page_id::text, '') "
+        "FROM pages p "
+        "LEFT JOIN pages par ON par.id = p.parent_page_id AND par.deleted_at IS NULL "
+        f"WHERE p.space_id = '{space_id}'::uuid AND p.deleted_at IS NULL;"
     )
-    for item in result.get("items") or []:
-        if (item.get("title") or "") == title:
-            return item
-    payload: dict = {
-        "spaceId": space_id,
-        "title": title,
-    }
-    if markdown:
-        payload["content"] = markdown
-        payload["format"] = "markdown"
-    if parent_id:
-        payload["parentPageId"] = parent_id
-    else:
-        payload["requestedBy"] = "l.dallagnol-speranca@imperial.ac.uk"
-        payload["request"] = f"Federated wiki UAT ingest hub: {title}"
-    return dm.call("POST", "pages/create", json=payload)
+    out: dict[str, tuple[str, str, str, str]] = {}
+    for line in rows.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        if len(parts) >= 5 and parts[0]:
+            out[parts[0]] = (parts[1], parts[2], parts[3], parts[4])
+    return out
+
+
+def lift_off_section_folder(
+    dm: Docmost,
+    page_id: str,
+    wanted_parent: str | None,
+    placement: tuple[str, str, str, str] | None,
+    move_n: list[int],
+) -> bool:
+    """Move a page whose sidebar parent is an empty section directory."""
+    if not placement:
+        return False
+    _parent_id, title, sectio_id, grandparent = placement
+    if not is_section_folder(title, sectio_id):
+        return False
+    target = wanted_parent or grandparent or None
+    if not target or target == page_id:
+        return False
+    move_n[0] += 1
+    dm.call(
+        "POST",
+        "pages/move",
+        json={
+            "pageId": page_id,
+            "parentPageId": target,
+            "position": f"a9{move_n[0]:03d}",
+        },
+    )
+    return True
 
 
 def main() -> None:
@@ -292,11 +305,9 @@ def main() -> None:
     ap.add_argument(
         "--no-folders",
         action="store_true",
-        help="No folder scaffolds, System repo pages or git-path notes; parent follows isPartOf",
+        help="Accepted for old commands. Section directories are never pages.",
     )
     args = ap.parse_args()
-    global NO_FOLDERS
-    NO_FOLDERS = args.no_folders
     dm = Docmost()
     if args.rewrite_only:
         print("rewrite-only: use second-pass logic via full ingest for now")
@@ -310,98 +321,38 @@ def main() -> None:
         f"loaded {len(docs)} md ({len(active)} active, {len(skipped)} skipped) → {SPACE_NAME}"
     )
 
-    repo_hubs: dict[str, str] = {}
-    root_id = None
-    if not args.no_folders:
-        # Legacy folder scaffold path (pre Package 3). Prefer --no-folders.
-        hub_md = (
-            "---\n"
-            f"id: {CODEBASE_HUB_ID}\n"
-            "type: Hub\n"
-            f"title: {CODEBASE_HUB_TITLE}\n"
-            "externalRefs:\n"
-            "  - https://github.com/lsperanca-imperial\n"
-            "---\n\n"
-            "Legacy Codebase hub. Package 3 drops System pages; repos are links.\n"
-        )
-        codebase_hub = ensure_child(dm, space_id, None, CODEBASE_HUB_TITLE, hub_md)
-        print(f"codebase hub {codebase_hub['id']}")
-
-        root = ensure_child(dm, space_id, codebase_hub["id"], ROOT_TITLE)
-        root_id = root["id"]
-
-        repos = sorted({d.repo for d in active}, key=lambda r: (r != CORTEX, r))
-        for repo in repos:
-            props = repo_system_page(repo)
-            if not props:
-                print(f"skip System page for {repo} (links only)")
-                continue
-            md_lines = ["---"]
-            for k, v in props.items():
-                if isinstance(v, list):
-                    md_lines.append(f"{k}:")
-                    for item in v:
-                        md_lines.append(f"  - {item}")
-                else:
-                    md_lines.append(f"{k}: {v}")
-            md_lines.extend(["---", "", f"System page for git repo `{repo}`."])
-            hub = ensure_child(dm, space_id, root_id, repo, "\n".join(md_lines))
-            repo_hubs[repo] = hub["id"]
-            print(f"system {repo} -> {hub['id']}")
-    else:
-        print("--no-folders: skipping Codebase/System scaffolds and section folders")
-
-    section_ids: dict[tuple[str, str], str] = {}
     by_stem: dict[str, list[Doc]] = {}
     created = 0
     updated = 0
+    lifted = 0
     reports: list[str] = []
     sectio_index = load_sectio_index(space_id)
+    placements = load_placements(space_id)
+    move_n = [0]
     print(f"existing sectio ids in space: {len(sectio_index)}")
+    if args.no_folders:
+        print("--no-folders is the only ingest path")
+    print("section directories are not pages; parent follows isPartOf")
 
     for d in sorted(active, key=lambda x: (x.repo != CORTEX, x.repo, x.rel.as_posix())):
         reports.extend(f"{d.source}: {r}" for r in d.reports)
-        parent = None
-        if not args.no_folders:
-            parent = repo_hubs.get(d.repo) or root_id
-            if parent and len(d.rel.parts) > 1:
-                section = d.rel.parts[0]
-                key = (d.repo, section)
-                if key not in section_ids:
-                    sec = ensure_child(dm, space_id, parent, section)
-                    section_ids[key] = sec["id"]
-                parent = section_ids[key]
-        else:
-            # Resolve parent from isPartOf when the parent page already exists.
-            # Exact id first, then same key under any prefix.
-            part = d.props.get("isPartOf")
-            if isinstance(part, str):
-                if part in sectio_index:
-                    parent = sectio_index[part][0]
-                else:
-                    tail = part.split(":", 1)[-1]
-                    hit = next(
-                        (
-                            v
-                            for k, v in sectio_index.items()
-                            if k.split(":", 1)[-1] == tail
-                        ),
-                        None,
-                    )
-                    parent = hit[0] if hit else None
-            if (
-                not parent
-                and d.props.get("type") != "Hub"
-                and not (d.props.get("id") and d.props["id"] in sectio_index)
-            ):
-                reports.append(
-                    f"{d.source}: skipped create, parent {part!r} not in the space "
-                    "(use deploy/reingest/apply.py for tree-ordered upserts)"
-                )
-                continue
-        md = emit_markdown(d)
+        id_to_page = {sid: pair[0] for sid, pair in sectio_index.items()}
+        parent, waiting = choose_sidebar_parent(
+            d.props.get("isPartOf")
+            if isinstance(d.props.get("isPartOf"), str)
+            else None,
+            str(d.props.get("type") or ""),
+            id_to_page,
+        )
         sectio_id = str(d.props.get("id") or "")
         existing = sectio_index.get(sectio_id) if sectio_id else None
+        if waiting and not existing:
+            reports.append(
+                f"{d.source}: skipped create, parent {d.props.get('isPartOf')!r} "
+                "not in the space (use deploy/reingest/apply.py for tree-ordered upserts)"
+            )
+            continue
+        md = emit_markdown(d)
         if existing:
             page_id, slug_id = existing
             dm.call(
@@ -416,21 +367,23 @@ def main() -> None:
                     "reason": "ingest: sectio re-map upsert",
                 },
             )
+            if lift_off_section_folder(
+                dm, page_id, parent, placements.get(page_id), move_n
+            ):
+                lifted += 1
             d.page_id = page_id
             d.slug_id = slug_id
             updated += 1
         else:
-            page = dm.call(
-                "POST",
-                "pages/create",
-                json={
-                    "spaceId": space_id,
-                    "parentPageId": parent,
-                    "title": d.title,
-                    "content": md,
-                    "format": "markdown",
-                },
-            )
+            payload: dict = {
+                "spaceId": space_id,
+                "title": d.title,
+                "content": md,
+                "format": "markdown",
+            }
+            if parent:
+                payload["parentPageId"] = parent
+            page = dm.call("POST", "pages/create", json=payload)
             d.page_id = page["id"]
             d.slug_id = page.get("slugId")
             if sectio_id:
@@ -470,7 +423,7 @@ def main() -> None:
             return f"[[{target}{anchor}]]"  # keep visible, do not italicise
 
         new_body = WIKILINK_RE.sub(repl, d.body)
-        if new_body != d.body:
+        if new_body != d.body and d.page_id:
             d.body = new_body
             md = emit_markdown(d)
             dm.call(
@@ -488,13 +441,13 @@ def main() -> None:
     report = {
         "pages_created": created,
         "pages_updated": updated,
+        "pages_lifted_off_section_folders": lifted,
         "skipped": len(skipped),
-        "repos": len(repos),
+        "repos": len({d.repo for d in active}),
         "links_resolved": resolved,
         "links_unresolved": unresolved,
         "unresolved_samples": unresolved_links[:40],
         "map_reports_sample": reports[:40],
-        "root_page_id": root_id,
         "space": SPACE_SLUG,
         "browse": f"https://wiki.leonardocentre.org/s/{SPACE_SLUG}",
     }

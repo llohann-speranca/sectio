@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-02-ingest-no-section-folders",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Federated ingest no longer creates a page for a wiki directory such as projects.",
+  "details": [
+    "The sidebar parent is the page named by isPartOf.",
+    "A non-hub whose parent is not in the space yet is not filed under a directory page.",
+    "A later ingest moves a page off an empty section folder onto that parent, or onto the folder's parent."
+  ],
+  "paths": [
+    "deploy/ingest-federated-wiki.py",
+    "deploy/ontology_map.py",
+    "deploy/test_ontology_map.py"
+  ]
+}

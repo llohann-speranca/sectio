@@ -175,6 +175,59 @@ def norm_key(value: str) -> str:
 # --------------------------------------------------------------------- type mapping
 
 
+SECTION_FOLDER_TITLES = frozenset(
+    {
+        "projects",
+        "concepts",
+        "decisions",
+        "sources",
+        "ideas",
+        "notes",
+        "days",
+        "entities",
+        "trees",
+        "plans",
+        "contributions",
+    }
+)
+
+
+def is_section_folder(title: str | None, sectio_id: str | None = None) -> bool:
+    """A wiki directory name with no Sectio id is a folder scaffold, not a page."""
+    if (sectio_id or "").strip():
+        return False
+    return (title or "").strip().lower() in SECTION_FOLDER_TITLES
+
+
+def choose_sidebar_parent(
+    is_part_of: str | None,
+    page_type: str | None,
+    index: dict[str, str],
+) -> tuple[str | None, bool]:
+    """Parent page id from ``isPartOf``. Never a ``projects`` (or other section) page.
+
+    Returns ``(parent_id, skip)``. ``skip`` means a non-hub whose parent is not
+    in the space yet, so it must not be created under a directory folder.
+    A hub with no resolved parent is ``(None, False)`` and may be a root.
+    """
+    parent_id = None
+    if isinstance(is_part_of, str) and is_part_of.strip():
+        key = is_part_of.strip()
+        if key in index:
+            parent_id = index[key]
+        else:
+            tail = key.split(":", 1)[-1]
+            parent_id = next(
+                (pid for sid, pid in index.items() if sid.split(":", 1)[-1] == tail),
+                None,
+            )
+    if parent_id:
+        return parent_id, False
+    if (page_type or "") == "Hub":
+        return None, False
+    return None, True
+
+
 def type_from_path(rel: str) -> str:
     """Infer the federated `type:` from the file location when frontmatter is missing."""
     parts = rel.replace("\\", "/").split("/")
