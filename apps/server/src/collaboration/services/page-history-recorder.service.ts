@@ -12,6 +12,8 @@ import {
   extractInternalLinkSlugIds,
 } from '../../common/helpers/prosemirror/utils';
 import { PageHistoryRepo } from '@docmost/db/repos/page/page-history.repo';
+import { AmendNoteRepo } from '@docmost/db/repos/page/amend-note.repo';
+import { joinAmendNotes } from '../../leonardo/amend/amend-reason';
 import { PageRepo } from '@docmost/db/repos/page/page.repo';
 import { CollabHistoryService } from './collab-history.service';
 import { WatcherService } from '../../core/watcher/watcher.service';
@@ -30,6 +32,7 @@ export class PageHistoryRecorderService {
     private readonly watcherService: WatcherService,
     @InjectQueue(QueueName.NOTIFICATION_QUEUE) private notificationQueue: Queue,
     @InjectQueue(QueueName.GENERAL_QUEUE) private generalQueue: Queue,
+    private readonly amendNotes: AmendNoteRepo,
   ) {}
 
   // Returns the id of the version holding the page's current title and content.
@@ -83,9 +86,17 @@ export class PageHistoryRecorderService {
         page.workspaceId,
       );
 
+      const pending = await this.amendNotes.listPending(pageId);
+      const joined = joinAmendNotes(pending);
       const saved = await this.pageHistoryRepo.saveHistory(page, {
         contributorIds,
+        ...(joined
+          ? { reason: joined.reason, reasonAuthorId: joined.authorId }
+          : {}),
       });
+      if (joined) {
+        await this.amendNotes.deleteByIds(pending.map((note) => note.id));
+      }
       historyId = saved.id;
       this.logger.debug(`History created for page: ${pageId}`);
     } catch (err) {

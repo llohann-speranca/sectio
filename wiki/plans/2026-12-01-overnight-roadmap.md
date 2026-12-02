@@ -33,7 +33,7 @@ Met means tested on this host tonight. Not met means the package is not done.
 | Person contact | A Person write without email or an external reference is refused. The six people pages have both. | Gate is in code, not in the running image. Pages are live. |
 | Ingestion | Reviewed parents that do not need a human are in the live tree. Unique sentences from dropped decisions are on the parent before any delete. | Partial. Drops not applied. |
 | R1 phase 2–3 | Saved queries, query view, OR groups. Same results in UI and MCP. | Server, MCP, query view, editor block, and OR groups are in git. Not in the running image. |
-| R2 | Every agent write in the amendment register has a reason. | Reason is stored on history. Register and UI are not built. |
+| R2 | Every agent write in the amendment register has a reason. | Register, note, 24-hour edit, and the Describe change button are in git. The leave-page prompt is not. Not in the running image. |
 | R3 | Parity test passes with written exemptions. | Not started. |
 | R4 | Supersede transaction, search hides superseded pages. | Not started. |
 | R5 | Ended pages drop out of default search. Owner inherits. | Not started. |
@@ -67,6 +67,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 10. `origin/main` is the old Docmost history. Integration stays on `leonardo` until these packages merge. Upstream is not pulled onto `origin/main` tonight.
 11. A saved-query block stores only the query id. Each reader loads rows under their own access. A public share drops the block. Markdown export says "Saved query" and does not include the rows or the id.
 12. A filter list is AND. `{ any: [...] }` is OR of single filters. `{ not: [...] }` excludes a page that matches every filter in the group. Groups do not nest.
+13. A reason is written onto the next version, not into the page. A contributor can change it for 24 hours. Someone who can read the audit log can change it later. The register omits a page the caller cannot read. The default policy still requires a reason from an agent.
 
 ## Tomorrow morning
 

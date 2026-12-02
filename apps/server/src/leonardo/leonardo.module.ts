@@ -16,10 +16,17 @@ import { AgentController } from './agents/agent.controller';
 import { SearchModule } from '../core/search/search.module';
 import { SavedQueryService } from './query/saved-query.service';
 import { SavedQueryController } from './query/saved-query.controller';
+import { AmendmentController } from './amend/amendment.controller';
+import { AmendmentService } from './amend/amendment.service';
 
 @Module({
   imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
-  controllers: [PropertyController, AgentController, SavedQueryController],
+  controllers: [
+    PropertyController,
+    AgentController,
+    SavedQueryController,
+    AmendmentController,
+  ],
   providers: [
     PropertyService,
     HubGateService,
@@ -31,6 +38,7 @@ import { SavedQueryController } from './query/saved-query.controller';
     LeonardoMcpTools,
     AgentService,
     SavedQueryService,
+    AmendmentService,
   ],
   exports: [
     PropertyService,
@@ -42,6 +50,7 @@ import { SavedQueryController } from './query/saved-query.controller';
     AgentService,
     GlossaryService,
     SavedQueryService,
+    AmendmentService,
   ],
 })
 export class LeonardoModule {}

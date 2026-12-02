@@ -93,6 +93,9 @@ const HistoryItem = memo(function HistoryItem({
         className={classes.historyButton}
       >
         <Text size="sm">{date}</Text>
+        <Text size="xs" c="dimmed" lineClamp={2}>
+          {historyItem.reason?.trim() ? historyItem.reason : t("no reason")}
+        </Text>
 
         <Group gap={6} wrap="nowrap" mt={4}>
           {hasContributors ? (

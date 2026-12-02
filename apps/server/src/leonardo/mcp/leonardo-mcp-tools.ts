@@ -20,6 +20,8 @@ import { InjectKysely } from 'nestjs-kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
 import { ONTOLOGY_GLOSSARY_ID } from '../ontology/ontology';
 import { SavedQueryService } from '../query/saved-query.service';
+import { AmendmentService } from '../amend/amendment.service';
+import { readAmendPolicy, reasonRequired } from '../amend/amend-reason';
 import { propertyFilterListSchema } from '../properties/property-filter.schema';
 
 export type LeonardoMcpCaller = {
@@ -50,6 +52,7 @@ export class LeonardoMcpTools {
     private readonly agents: AgentService,
     private readonly treeSync: TreeSyncService,
     private readonly savedQueries: SavedQueryService,
+    private readonly amendments: AmendmentService,
     @InjectKysely() private readonly db: KyselyDB,
   ) {}
 
@@ -147,6 +150,65 @@ export class LeonardoMcpTools {
     );
   }
 
+  private registerAmendments(
+    server: McpServer,
+    user: User,
+    workspace: Workspace,
+  ) {
+    server.registerTool(
+      'list_amendments',
+      {
+        title: 'Amendment register',
+        description:
+          'Lists versions with their reasons. A page the caller cannot read is left out. Reasons are not part of the page body.',
+        inputSchema: z.object({
+          spaceId: z.string().uuid().optional(),
+          pageId: z.string().optional(),
+          userId: z.string().uuid().optional(),
+          from: z.string().optional(),
+          to: z.string().optional(),
+          hasReason: z.boolean().optional(),
+          offset: z.number().int().min(0).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        }),
+        annotations: { readOnlyHint: true },
+      },
+      async (args) => {
+        try {
+          const result = await this.amendments.list(user, workspace.id, args);
+          return successText(JSON.stringify(result.items, null, 2), result);
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+
+    server.registerTool(
+      'set_version_reason',
+      {
+        title: 'Set version reason',
+        description:
+          'Sets the reason on one version. A contributor can do this within 24 hours. Someone who can read the audit log can do it later.',
+        inputSchema: z.object({
+          historyId: z.string().uuid(),
+          reason: z.string().min(1).max(200),
+        }),
+      },
+      async ({ historyId, reason }) => {
+        try {
+          const result = await this.amendments.setHistoryReason(
+            user,
+            historyId,
+            reason,
+          );
+          return successText(`Reason set on ${historyId}.`, result);
+        } catch (err) {
+          return errorFromUnknown(err);
+        }
+      },
+    );
+  }
+
   private ensurePages() {
     if (!this.pages) {
       this.pages = this.moduleRef.get(PageController, { strict: false });
@@ -158,6 +220,7 @@ export class LeonardoMcpTools {
     this.ensurePages();
     const { user, workspace } = caller;
     this.registerSavedQueries(server, user, workspace);
+    this.registerAmendments(server, user, workspace);
 
     server.registerTool(
       'get_page',
@@ -248,20 +311,12 @@ export class LeonardoMcpTools {
       },
       async ({ pageId, limit }) => {
         try {
-          const rows = await this.db
-            .selectFrom('pageHistory')
-            .select([
-              'id',
-              'createdAt',
-              'reason',
-              'provenance',
-              'lastUpdatedById',
-            ])
-            .where('pageId', '=', pageId)
-            .orderBy('createdAt', 'desc')
-            .limit(limit ?? 20)
-            .execute();
-          return successText(JSON.stringify(rows, null, 2), { items: rows });
+          const result = await this.amendments.historyForPage(
+            user,
+            pageId,
+            limit ?? 20,
+          );
+          return successText(JSON.stringify(result.items, null, 2), result);
         } catch (err) {
           return errorFromUnknown(err);
         }
@@ -682,10 +737,11 @@ export class LeonardoMcpTools {
         );
       }
     }
-    if (isAgent && !reason?.trim()) {
+    const policy = readAmendPolicy(caller.workspace.settings);
+    if (reasonRequired(policy, isAgent) && !reason?.trim()) {
       throw leonardoBadRequest(
         LeonardoErrorCode.REASON_REQUIRED,
-        'Agent writes require a reason',
+        'This write needs a reason',
       );
     }
     if (isAgent && !provenance?.conversationId) {

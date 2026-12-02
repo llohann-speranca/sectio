@@ -37,6 +37,11 @@ const AgentsPage = lazyWithPrefetch(() =>
 const QueryPage = lazyWithPrefetch(() =>
   import("@/leonardo/query/query-page").then((m) => ({ default: m.QueryPage })),
 );
+const AmendmentsPage = lazyWithPrefetch(() =>
+  import("@/leonardo/amend/amendments-page").then((m) => ({
+    default: m.AmendmentsPage,
+  })),
+);
 const AnnouncementSettings = lazyWithPrefetch(
   () => import("@/lt4/announcement/pages/announcement-settings"),
 );
@@ -191,6 +196,8 @@ export default function App() {
           <Route path={"/tasks"} element={<TasksPage />} />
           <Route path={"/outdated-pages"} element={<StalePagesPage />} />
           <Route path={"/query"} element={<QueryPage />} />
+          <Route path={"/amendments"} element={<AmendmentsPage />} />
+          <Route path={"/s/:spaceSlug/amendments"} element={<AmendmentsPage />} />
           <Route path={"/s/:spaceSlug/query"} element={<QueryPage />} />
           <Route path={"/assignments"} element={<AssignmentsPage />} />
           <Route path={"/templates/:templateId"} element={<TemplateEditorPage />} />
