@@ -25,6 +25,8 @@ describe("queryRequest", () => {
     expect(queryRequest({ ...base, includeSuperseded: true }).includeSuperseded).toBe(
       true,
     );
+    expect(queryRequest(base).includeEnded).toBeUndefined();
+    expect(queryRequest({ ...base, includeEnded: true }).includeEnded).toBe(true);
   });
 
   it("sends exists without a value", () => {

@@ -14,7 +14,8 @@ history row. `get_version` reads one row. There is no `get_attachment_text`
 tool. `get_attachment` returns the file name and url, not the bytes.
 
 Search, query, and `list_pages` leave out a page that has `supersededBy`
-unless `includeSuperseded` is true.
+unless `includeSuperseded` is true. They also leave out a page whose
+`actualEndDate` is before today unless `includeEnded` is true.
 
 | Tool | What it does |
 | --- | --- |
@@ -71,3 +72,4 @@ unless `includeSuperseded` is true.
 | `get_supersession_chain` | Oldest page first. A hidden page is titled "restricted page" |
 | `supersede_page` | Replace a page. Writes both sides (`confirm: true`) |
 | `unsupersede_page` | Clear a supersede link (`confirm: true`) |
+| `get_owner` | The page owner, or the nearest ancestor owner |

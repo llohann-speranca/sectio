@@ -56,6 +56,7 @@ export function QueryPage() {
   const [saved, setSaved] = useState<Saved[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [includeSuperseded, setIncludeSuperseded] = useState(false);
+  const [includeEnded, setIncludeEnded] = useState(false);
 
   const draft = {
     spaceId: space?.id,
@@ -69,6 +70,7 @@ export function QueryPage() {
     sortKey,
     sortDir,
     includeSuperseded,
+    includeEnded,
   };
 
   const loadSaved = useCallback(async () => {
@@ -166,6 +168,12 @@ export function QueryPage() {
           label="Include superseded"
           checked={includeSuperseded}
           onChange={(event) => setIncludeSuperseded(event.currentTarget.checked)}
+          mb={8}
+        />
+        <Checkbox
+          label="Include ended"
+          checked={includeEnded}
+          onChange={(event) => setIncludeEnded(event.currentTarget.checked)}
           mb={8}
         />
       </Group>

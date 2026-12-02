@@ -103,6 +103,7 @@ export class McpToolsService implements OnModuleInit {
             .enum(['verified', 'unverified', 'expired'])
             .optional(),
           includeSuperseded: z.boolean().optional(),
+          includeEnded: z.boolean().optional(),
         }),
         annotations: { readOnlyHint: true },
       },
@@ -113,6 +114,7 @@ export class McpToolsService implements OnModuleInit {
         filters,
         verification,
         includeSuperseded,
+        includeEnded,
         limit,
         cursor,
       }) =>
@@ -126,6 +128,7 @@ export class McpToolsService implements OnModuleInit {
               filters,
               verification,
               includeSuperseded,
+              includeEnded,
               cursor,
               limit: pageLimit,
             } as any,
@@ -174,10 +177,11 @@ export class McpToolsService implements OnModuleInit {
           limit: z.number().int().min(1).max(100).optional(),
           cursor: z.string().optional(),
           includeSuperseded: z.boolean().optional(),
+          includeEnded: z.boolean().optional(),
         }),
         annotations: { readOnlyHint: true },
       },
-      async ({ spaceId, parentPageId, limit, cursor, includeSuperseded }) =>
+      async ({ spaceId, parentPageId, limit, cursor, includeSuperseded, includeEnded }) =>
         this.run(async () => {
           if (!spaceId && !parentPageId) {
             throw new Error('Pass spaceId or parentPageId.');
@@ -188,7 +192,9 @@ export class McpToolsService implements OnModuleInit {
             user,
           );
           const items: any[] = (result?.items ?? []).filter(
-            (page) => includeSuperseded || page.superseded !== true,
+            (page) =>
+              (includeSuperseded || page.superseded !== true) &&
+              (includeEnded || page.ended !== true),
           );
           const nextCursor = result?.nextCursor ?? null;
           if (!items.length) {

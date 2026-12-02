@@ -34,6 +34,7 @@ export interface IPage {
   };
   properties?: Record<string, unknown>;
   superseded?: boolean;
+  ended?: boolean;
 }
 
 export interface IContributor {

@@ -72,6 +72,10 @@ export class NotificationProcessor
         await this.runVerificationReconcile();
         return;
       }
+      if (job.name === QueueJob.PAGE_ENDED_SCAN) {
+        await this.runEndedScan();
+        return;
+      }
 
       const workspaceId = await this.resolveWorkspaceId(job);
       if (!workspaceId) {
@@ -276,6 +280,24 @@ export class NotificationProcessor
       return;
     }
     await scheduler.reconcile();
+  }
+
+  private async runEndedScan(): Promise<void> {
+    let mod: { EndedSchedulerService?: unknown };
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('../../leonardo/current/ended-scheduler.service');
+    } catch {
+      this.logger.debug('PAGE_ENDED_SCAN fired but the scanner is not bundled');
+      return;
+    }
+    const scannerClass = mod.EndedSchedulerService as
+      | (new (...args: unknown[]) => { scan(): Promise<number> })
+      | undefined;
+    if (!scannerClass) return;
+    const scanner = this.moduleRef.get(scannerClass, { strict: false });
+    if (!scanner) return;
+    await scanner.scan();
   }
 
   private async getWorkspaceUrl(workspaceId: string): Promise<string> {

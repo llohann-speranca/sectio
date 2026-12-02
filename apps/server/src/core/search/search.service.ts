@@ -165,6 +165,11 @@ export class SearchService {
           sql<boolean>`coalesce(pages.properties->>'supersededBy', '') = ''`,
         ),
       )
+      .$if(searchParams.includeEnded !== true, (qb) =>
+        qb.where(
+          sql<boolean>`coalesce(pages.properties->>'actualEndDate', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' OR pages.properties->>'actualEndDate' >= ${new Date().toISOString().slice(0, 10)}`,
+        ),
+      )
       .$if(browseByFilters, (qb) => {
         const order = resolveBrowseSort(searchParams.sort, definitions);
         if (order.kind === 'column') return qb.orderBy(order.column, order.dir);

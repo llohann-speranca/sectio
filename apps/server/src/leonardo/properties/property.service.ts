@@ -26,6 +26,8 @@ import {
 import { emitFrontmatter, parseFrontmatter } from './frontmatter';
 import { isMondayItemUrl } from '../ontology/ontology';
 import { refuseServerOwnedEdit } from '../supersede/supersede-rules';
+import { isStateKey } from '../current/current-rules';
+import { OwnerService } from '../current/owner.service';
 
 const KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const UUID_RE =
@@ -43,6 +45,7 @@ export class PropertyService {
     private readonly pageAccess: PageAccessService,
     private readonly workspaceAbility: WorkspaceAbilityFactory,
     private readonly pageHistoryRepo: PageHistoryRepo,
+    private readonly owners: OwnerService,
     @Inject(AUDIT_SERVICE) private readonly audit: IAuditService,
   ) {}
 
@@ -71,6 +74,13 @@ export class PropertyService {
   ) {
     this.assertAdmin(user, workspace);
     const key = input.key.trim();
+    if (isStateKey(key)) {
+      throw leonardoBadRequest(
+        LeonardoErrorCode.STATE_KEY_REFUSED,
+        'A property key cannot name a status, state, or stage. Dates and the class carry that.',
+        { key },
+      );
+    }
     if (!KEY_RE.test(key)) {
       throw leonardoBadRequest(
         LeonardoErrorCode.INVALID_PROPERTY_VALUE,
@@ -171,10 +181,13 @@ export class PropertyService {
     if (!page) throw new NotFoundException('Page not found');
     await this.pageAccess.validateCanView(page, user);
     const definitions = await this.listDefinitions(page.workspaceId);
+    const effective = await this.owners.getOwner(user, page.id);
     return {
       pageId: page.id,
       properties: ((page as any).properties ?? {}) as PageProperties,
       definitions,
+      owner: effective.owner,
+      ownerInheritedFrom: effective.ownerInheritedFrom,
     };
   }
 

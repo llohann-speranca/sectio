@@ -136,6 +136,7 @@ export function SpaceTreeRow({
       to={pageUrl}
       className={classes.node}
       data-superseded={node.superseded || undefined}
+      data-ended={node.ended || undefined}
       tabIndex={tabIndex}
       {...treeItemProps}
       onPointerDown={(event) => {

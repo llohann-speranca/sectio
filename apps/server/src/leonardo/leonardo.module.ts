@@ -20,6 +20,9 @@ import { AmendmentController } from './amend/amendment.controller';
 import { AmendmentService } from './amend/amendment.service';
 import { SupersedeController } from './supersede/supersede.controller';
 import { SupersedeService } from './supersede/supersede.service';
+import { CurrentController } from './current/current.controller';
+import { OwnerService } from './current/owner.service';
+import { EndedSchedulerService } from './current/ended-scheduler.service';
 
 @Module({
   imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
@@ -29,6 +32,7 @@ import { SupersedeService } from './supersede/supersede.service';
     SavedQueryController,
     AmendmentController,
     SupersedeController,
+    CurrentController,
   ],
   providers: [
     PropertyService,
@@ -43,6 +47,8 @@ import { SupersedeService } from './supersede/supersede.service';
     SavedQueryService,
     AmendmentService,
     SupersedeService,
+    OwnerService,
+    EndedSchedulerService,
   ],
   exports: [
     PropertyService,
@@ -56,6 +62,7 @@ import { SupersedeService } from './supersede/supersede.service';
     SavedQueryService,
     AmendmentService,
     SupersedeService,
+    OwnerService,
   ],
 })
 export class LeonardoModule {}
