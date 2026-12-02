@@ -28,8 +28,8 @@ The source for who is a person is the [Leonardo Centre people page](https://www.
 | Chemical | Noah Maurer (`person:noah-maurer`) |
 | Country | Ibrat Djabbarov (`person:ibrat-djabbarov`) |
 | Leadership | Frank Brueck (`person:frank-brueck`) |
-| Social Impact | Kevin |
+| Social Impact | Kevin Chuah (`person:kevin-chuah`) |
 
-Social Impact stays without an owner field. The people page lists no Kevin.
+Kevin Chuah is not on the centre people list. Llohann named him, and his Imperial profile is https://profiles.imperial.ac.uk/k.chuah.
 
 Llohann owns the Caddy page (`person:llohann`) and maintains it. The system stays co-owned: Walter owns the CML door, Llohann owns the Leonardo siblings.

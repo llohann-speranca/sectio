@@ -59,7 +59,7 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 2. Cursor on this host uses `http://127.0.0.1:3200/mcp` instead of the public wiki URL. The public URL still serves everyone else.
 3. The smoke test does not rewrite the Data Lab hub. A random search hit that fails `ROOT_NOT_HUB` counts as the writer gate working.
 4. Megazord and the relational database are not moved. Their pages say Data Delivery. The accepted roots say Data Development.
-5. Llohann named the programme owners. Business Impact is Mojtaba Nouri, Chemical is Noah Maurer, Country is Ibrat Djabbarov, and Leadership is Frank Brueck. Social Impact is Kevin. The Imperial people page lists no Kevin, so that owner is not written yet.
+5. Llohann named the programme owners. Business Impact is Mojtaba Nouri, Chemical is Noah Maurer, Country is Ibrat Djabbarov, Leadership is Frank Brueck, and Social Impact is Kevin Chuah. Kevin Chuah is not on the centre people list. Llohann named him.
 6. Llohann owns the Caddy page and maintains it. The system stays co-owned. The owner field is `person:llohann`.
 7. `hub:data-lab` stays in the Data Lab space. Moving it to General needs a deploy of the cross-space rule and a membership the agent does not have.
 8. Decision pages that only repeat their parent are not deleted. Five sentences exist only on those pages.
@@ -82,7 +82,6 @@ Needs Llohann. Do not guess.
 
 - Reload Cursor so the wiki MCP uses loopback.
 - Choose Megazord's hub and the relational database's class and parent.
-- Confirm which Kevin owns Social Impact. The Imperial people page lists no Kevin.
 - Say whether Data Lab the hub moves to General.
 - Run the UAT clicks above.
 - Decide the cutoff. Until then, do not archive markdown.
