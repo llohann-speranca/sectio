@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-02T11:30:00Z",
+  "updated": "2026-12-02T12:10:00Z",
   "hub": "leonardo-wiki",
   "do_next": "Copy the five unique decision sentences onto their parents before any drop. Deploy, SSO, a real restore, and the lt4 merge still wait on Llohann. The property-definition admin page, the API-key audit view, the supersede menu, the leave-page prompt, and the nightly asserts comparison are still unbuilt.",
   "notes": [
     "Plan: wiki/plans/2026-12-01-overnight-roadmap.md",
-    "Skills: wiki/plans/2026-12-02-r9-skills.md. Markdown was not moved. Key stays outside git.",
+    "Owners: wiki/decisions/2026-12-02-programme-owners.md. Social Impact still needs which Kevin.",
     "Operations: wiki/plans/2026-12-02-r8-ops.md. Restore found no dump. Not in the running image.",
     "Upstream steps: docs/leonardo/upstream.md. lt4/main is not merged.",
     "MCP smoke passes on loopback against the running image, which does not include R1–R9."

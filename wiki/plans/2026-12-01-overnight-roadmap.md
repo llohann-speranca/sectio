@@ -59,8 +59,8 @@ Each package is a branch off `leonardo`, one commit per step. `leonardo` receive
 2. Cursor on this host uses `http://127.0.0.1:3200/mcp` instead of the public wiki URL. The public URL still serves everyone else.
 3. The smoke test does not rewrite the Data Lab hub. A random search hit that fails `ROOT_NOT_HUB` counts as the writer gate working.
 4. Megazord and the relational database are not moved. Their pages say Data Delivery. The accepted roots say Data Development.
-5. Programme owners are not invented. Business Impact, Chemical, Country, Leadership, and Social Impact stay without an owner.
-6. Caddy stays co-owned in prose. The owner field still points at the joined id that is not a person page. One field cannot hold two people.
+5. Llohann named the programme owners. Business Impact is Mojtaba Nouri, Chemical is Noah Maurer, Country is Ibrat Djabbarov, and Leadership is Frank Brueck. Social Impact is Kevin. The Imperial people page lists no Kevin, so that owner is not written yet.
+6. Llohann owns the Caddy page and maintains it. The system stays co-owned. The owner field is `person:llohann`.
 7. `hub:data-lab` stays in the Data Lab space. Moving it to General needs a deploy of the cross-space rule and a membership the agent does not have.
 8. Decision pages that only repeat their parent are not deleted. Five sentences exist only on those pages.
 9. Upstream is not merged and not run. The fetched `lt4/main` is eight commits (v1.13.0 and v1.14.0): LT4-Docs client, Android packaging, and `.lt4docs` base export/import. The new server export/import has no `eval`, no shell, and no live network call. The only `base64 -d` is the Android workflow writing a keystore from a GitHub secret. That workflow is not run here.
@@ -82,8 +82,7 @@ Needs Llohann. Do not guess.
 
 - Reload Cursor so the wiki MCP uses loopback.
 - Choose Megazord's hub and the relational database's class and parent.
-- Name owners for Business Impact, Chemical, Country, Leadership, and Social Impact.
-- Say how Caddy's two owners should be stored.
+- Confirm which Kevin owns Social Impact. The Imperial people page lists no Kevin.
 - Say whether Data Lab the hub moves to General.
 - Run the UAT clicks above.
 - Decide the cutoff. Until then, do not archive markdown.
