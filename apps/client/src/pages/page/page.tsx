@@ -5,6 +5,7 @@ import { PagesByLabelContext } from "@/features/editor/components/pages-by-label
 import { TitleEditor } from "@/features/editor/title-editor";
 import HistoryModal from "@/features/page-history/components/history-modal";
 import PageHeader from "@/features/page/components/header/page-header.tsx";
+import { SupersessionBanner } from "@/features/page/components/header/supersession-banner.tsx";
 import { extractPageSlugId } from "@/lib";
 import { useGetSpaceBySlugQuery } from "@/features/space/queries/space-query.ts";
 import SpaceArchivedNotice from "@/features/space/components/space-archived-notice.tsx";
@@ -141,6 +142,7 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
           withAppName={false}
         />
         <MemoizedPageHeader readOnly={!canEdit} />
+        <SupersessionBanner page={page} />
         <div
           style={{
             flex: 1,
@@ -198,6 +200,7 @@ function PageContent({ pageSlug }: { pageSlug: string | undefined }) {
           />
 
           <MemoizedPageHeader readOnly={!canEdit} />
+          <SupersessionBanner page={page} />
 
           <PageCover
             key={`cover-${page.id}`}

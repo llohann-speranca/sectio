@@ -20,6 +20,13 @@ describe("queryRequest", () => {
     });
   });
 
+  it("asks for superseded pages only when the toggle is on", () => {
+    expect(queryRequest(base).includeSuperseded).toBeUndefined();
+    expect(queryRequest({ ...base, includeSuperseded: true }).includeSuperseded).toBe(
+      true,
+    );
+  });
+
   it("sends exists without a value", () => {
     expect(
       queryRequest({ ...base, op: "exists", value: "" }).filters,

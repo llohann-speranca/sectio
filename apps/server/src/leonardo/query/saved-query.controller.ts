@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   IsArray,
+  IsBoolean,
   IsIn,
   IsNumber,
   IsObject,
@@ -28,6 +29,10 @@ class QueryDto {
   @IsOptional()
   @IsUUID()
   spaceId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  includeSuperseded?: boolean;
 
   @IsOptional()
   @IsArray()

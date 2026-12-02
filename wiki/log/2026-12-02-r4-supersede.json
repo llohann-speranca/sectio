@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-02-r4-supersede",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "A page can name one successor. The link is one transaction, and superseded pages stay out of default search.",
+  "details": [
+    "supersededBy and supersedes are written only by the supersede transaction.",
+    "A second claim is refused after the old page row is locked.",
+    "The chain titles a page the caller cannot read as restricted page.",
+    "Tests: supersede-rules.spec.ts passed, parity.spec.ts still passed."
+  ],
+  "paths": [
+    "apps/server/src/leonardo/supersede/",
+    "wiki/plans/2026-12-02-r4-supersede.md"
+  ]
+}

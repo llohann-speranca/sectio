@@ -18,6 +18,8 @@ import { SavedQueryService } from './query/saved-query.service';
 import { SavedQueryController } from './query/saved-query.controller';
 import { AmendmentController } from './amend/amendment.controller';
 import { AmendmentService } from './amend/amendment.service';
+import { SupersedeController } from './supersede/supersede.controller';
+import { SupersedeService } from './supersede/supersede.service';
 
 @Module({
   imports: [PageAccessModule, TokenModule, EnvironmentModule, SearchModule],
@@ -26,6 +28,7 @@ import { AmendmentService } from './amend/amendment.service';
     AgentController,
     SavedQueryController,
     AmendmentController,
+    SupersedeController,
   ],
   providers: [
     PropertyService,
@@ -39,6 +42,7 @@ import { AmendmentService } from './amend/amendment.service';
     AgentService,
     SavedQueryService,
     AmendmentService,
+    SupersedeService,
   ],
   exports: [
     PropertyService,
@@ -51,6 +55,7 @@ import { AmendmentService } from './amend/amendment.service';
     GlossaryService,
     SavedQueryService,
     AmendmentService,
+    SupersedeService,
   ],
 })
 export class LeonardoModule {}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Button,
+  Checkbox,
   Group,
   Select,
   Stack,
@@ -54,6 +55,7 @@ export function QueryPage() {
   const [hits, setHits] = useState<Hit[]>([]);
   const [saved, setSaved] = useState<Saved[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [includeSuperseded, setIncludeSuperseded] = useState(false);
 
   const draft = {
     spaceId: space?.id,
@@ -66,6 +68,7 @@ export function QueryPage() {
     join,
     sortKey,
     sortDir,
+    includeSuperseded,
   };
 
   const loadSaved = useCallback(async () => {
@@ -159,6 +162,12 @@ export function QueryPage() {
           onChange={(next) => next && setSortDir(next as "asc" | "desc")}
         />
         <Button onClick={() => void run()}>Run</Button>
+        <Checkbox
+          label="Include superseded"
+          checked={includeSuperseded}
+          onChange={(event) => setIncludeSuperseded(event.currentTarget.checked)}
+          mb={8}
+        />
       </Group>
       <Group align="end">
         <Select

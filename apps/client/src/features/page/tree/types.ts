@@ -10,5 +10,6 @@ export type SpaceTreeNode = {
   hasChildren: boolean;
   isBase?: boolean;
   canEdit?: boolean;
+  superseded?: boolean;
   children: SpaceTreeNode[];
 };

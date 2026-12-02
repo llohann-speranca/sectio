@@ -32,6 +32,8 @@ export interface IPage {
     canEdit: boolean;
     hasRestriction: boolean;
   };
+  properties?: Record<string, unknown>;
+  superseded?: boolean;
 }
 
 export interface IContributor {

@@ -24,6 +24,7 @@ import { AmendmentService } from '../amend/amendment.service';
 import { readAmendPolicy, reasonRequired } from '../amend/amend-reason';
 import { propertyFilterListSchema } from '../properties/property-filter.schema';
 import { registerPageVerbs } from './page-verb-tools';
+import { registerSupersedeTools } from '../supersede/supersede-mcp';
 
 export type LeonardoMcpCaller = {
   user: User;
@@ -69,7 +70,7 @@ export class LeonardoMcpTools {
       {
         title: 'Query pages',
         description:
-          'Lists pages by property filters. Uses the same access check as search. Empty filters are refused by search unless another browse filter is set; pass at least one filter.',
+          'Lists pages by property filters. Superseded pages are left out unless includeSuperseded is true. Uses the same access check as search.',
         inputSchema: z.object({
           spaceId: z.string().uuid().optional(),
           filters: filterSchema,
@@ -82,6 +83,7 @@ export class LeonardoMcpTools {
           columns: z.array(z.string()).max(20).optional(),
           limit: z.number().int().min(1).max(100).optional(),
           offset: z.number().int().min(0).optional(),
+          includeSuperseded: z.boolean().optional(),
         }),
         annotations: { readOnlyHint: true },
       },
@@ -223,6 +225,7 @@ export class LeonardoMcpTools {
     this.registerSavedQueries(server, user, workspace);
     this.registerAmendments(server, user, workspace);
     registerPageVerbs(server, caller, this.moduleRef);
+    registerSupersedeTools(server, caller, this.moduleRef);
 
     server.registerTool(
       'get_page',

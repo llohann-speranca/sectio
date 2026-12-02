@@ -135,6 +135,7 @@ export function SpaceTreeRow({
       ref={rowRef as React.Ref<HTMLAnchorElement>}
       to={pageUrl}
       className={classes.node}
+      data-superseded={node.superseded || undefined}
       tabIndex={tabIndex}
       {...treeItemProps}
       onPointerDown={(event) => {

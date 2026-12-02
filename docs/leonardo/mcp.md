@@ -13,6 +13,9 @@ There is no `restore_version` tool. The server has no route that restores a
 history row. `get_version` reads one row. There is no `get_attachment_text`
 tool. `get_attachment` returns the file name and url, not the bytes.
 
+Search, query, and `list_pages` leave out a page that has `supersededBy`
+unless `includeSuperseded` is true.
+
 | Tool | What it does |
 | --- | --- |
 | `list_spaces` | Spaces the caller belongs to |
@@ -65,3 +68,6 @@ tool. `get_attachment` returns the file name and url, not the bytes.
 | `create_saved_query` | Save a property query |
 | `update_saved_query` | Update a saved query the caller owns |
 | `delete_saved_query` | Delete a saved query (`confirm: true`) |
+| `get_supersession_chain` | Oldest page first. A hidden page is titled "restricted page" |
+| `supersede_page` | Replace a page. Writes both sides (`confirm: true`) |
+| `unsupersede_page` | Clear a supersede link (`confirm: true`) |
