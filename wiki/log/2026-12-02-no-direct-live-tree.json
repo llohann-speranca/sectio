@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-02-no-direct-live-tree",
+  "date": "2026-12-02",
+  "hub": "leonardo-wiki",
+  "summary": "Until cutoff, live-tree edits go through federated markdown and the ingest script.",
+  "details": [
+    "No MCP, REST, or SQL writes to pages until the cutoff.",
+    "Owners, person pages, and the empty-folder removal already on the live tree stay."
+  ],
+  "paths": [
+    "wiki/decisions/2026-12-02-no-direct-live-tree.md"
+  ]
+}
