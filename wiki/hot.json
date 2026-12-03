@@ -1,12 +1,11 @@
 {
-  "updated": "2026-12-02T14:30:00Z",
+  "updated": "2026-12-03T17:40:00Z",
   "hub": "leonardo-wiki",
-  "do_next": "Until cutoff, change federated markdown and run ingest. SSO, a real restore, and the lt4 merge still wait on Llohann.",
+  "do_next": "When asked, run a full ingest, then review every isPartOf and change the ingest until the parents are right.",
   "notes": [
-    "Ingest no longer creates projects/concepts/decisions pages. Parent is isPartOf.",
-    "Owners: wiki/decisions/2026-12-02-programme-owners.md. Social Impact is Kevin Chuah.",
-    "Operations: wiki/plans/2026-12-02-r8-ops.md. Restore found no dump. Not in the running image.",
-    "Upstream steps: docs/leonardo/upstream.md. lt4/main is not merged.",
-    "MCP smoke passes on loopback against the running image, which does not include R1–R9."
+    "Data Lab is the only root in the Data Lab space. The leonardo-codebase shell is trashed.",
+    "lt4/main through client 0.3.3 is on leonardo. The running image was not rebuilt.",
+    "Cutoff is not taken. deploy/cutoff.py lists what remains.",
+    "Extended Team is under Strategy and Structure. Sanjali and Bharat sit there."
   ]
 }

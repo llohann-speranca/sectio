@@ -1,0 +1,12 @@
+{
+  "id": "2026-12-03-drop-codebase-shell",
+  "date": "2026-12-03",
+  "hub": "leonardo-wiki",
+  "summary": "Trashed the empty leonardo-codebase shell and both empty federated-wiki pages. Data Lab is the only Data Lab root.",
+  "details": [
+    "hub:leonardo-codebase was the first ingest's directory scaffold. The ontology already called it legacy. Its only live child was an empty federated-wiki page.",
+    "A second empty federated-wiki page was a root of its own. Neither page had source markdown.",
+    "deploy/drop-legacy-shells.py trashed them. It refuses if a shell still has a live child outside the shell."
+  ],
+  "paths": ["deploy/drop-legacy-shells.py"]
+}
