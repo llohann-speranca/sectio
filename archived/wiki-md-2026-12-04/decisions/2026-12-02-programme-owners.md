@@ -1,5 +1,6 @@
 ---
 id: decision:2026-12-02-programme-owners
+isPartOf: service:leonardo-wiki
 type: Decision
 title: Programme owners and the Caddy page
 decidedOn: 2026-12-02
@@ -15,7 +16,6 @@ externalRefs:
   - https://www.imperial.ac.uk/business-school/faculty-research/research-centres/leonardo-centre-business-society/people/
   - chat · cursor · 7a4cd7e9-495a-4b6c-9028-f291b095516a · 2026-12-02 · session 7a4cd7e9-495a-4b6c-9028-f291b095516a · title "Programme owners"
 ---
-
 # Programme owners and the Caddy page
 
 The source for who is a person is the [Leonardo Centre people page](https://www.imperial.ac.uk/business-school/faculty-research/research-centres/leonardo-centre-business-society/people/).

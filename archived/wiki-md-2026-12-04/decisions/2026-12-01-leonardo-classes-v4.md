@@ -1,5 +1,6 @@
 ---
 id: decision:2026-12-01-leonardo-classes-v4
+isPartOf: service:leonardo-wiki
 type: Decision
 title: Leonardo classes v4
 decidedOn: 2026-12-01
@@ -11,7 +12,6 @@ externalRefs:
 supersedes:
   - determination:2026-12-01-sectio-mondayitem
 ---
-
 # Leonardo classes v4
 
 The vendored Sectio schema is a Leonardo deployment profile. Class names are the words a person uses to file a page. gist names (`KnowledgeConcept`, `System`, `Determination`, `SourceDocument`) are retired.

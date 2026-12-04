@@ -1,3 +1,9 @@
+---
+type: plan
+id: roadmap
+isPartOf: service:leonardo-wiki
+---
+
 # Leonardo Wiki roadmap
 
 Copied from the v1 build plan. Update in place as items ship.

@@ -1,11 +1,10 @@
 {
-  "updated": "2026-12-03T17:40:00Z",
+  "updated": "2026-12-04T16:12:58+01:00",
   "hub": "leonardo-wiki",
-  "do_next": "When asked, run a full ingest, then review every isPartOf and change the ingest until the parents are right.",
+  "do_next": "After-cutoff live isPartOf parent review (move pages live). Ask before rebuild/roll.",
   "notes": [
-    "Data Lab is the only root in the Data Lab space. The leonardo-codebase shell is trashed.",
-    "lt4/main through client 0.3.3 is on leonardo. The running image was not rebuilt.",
-    "Cutoff is not taken. deploy/cutoff.py lists what remains.",
-    "Extended Team is under Strategy and Structure. Sanjali and Bharat sit there."
+    "Cutoff taken 2026-12-04. Markdown archived under archived/wiki-md-2026-12-04/.",
+    "Running image still 0.1.0-leonardo.12; rebuild/roll separate.",
+    "Backup dump and Imperial SSO still open."
   ]
 }

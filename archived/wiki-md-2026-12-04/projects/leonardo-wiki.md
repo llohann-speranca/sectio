@@ -24,11 +24,13 @@ Parent routing: cortex [[ai-automation]] (knowledge-database lane).
 
 ## Next agent action
 
-1. Ensure docker access for `leonardo.data` (or run `deploy/build.sh` + `deploy/up.sh` as a docker-group user).
-2. Set `ANTHROPIC_API_KEY` in `/home/leonardo.data/leonardo/config/leonardo-wiki/leonardo-wiki.env`.
-3. Bootstrap admin + `lian` API key (`deploy/bootstrap-admin.md`).
-4. Re-measure ACL cache lag (`deploy/acl-measure.md`).
-5. Enable Cloudflare Access + Caddy snippet `wiki.leonardocentre.org`, then flip `sites.json` wiki.enabled.
+The instance is up. Loopback `http://127.0.0.1:3200` answers, and the live hub is [Leonardo Wiki](https://wiki.leonardocentre.org/s/data-lab/p/MkUzWiX5Vx) (`01a230ff-e725-745e-8b4a-6df9aedaac6e`) under `hub:ai-automation` in Data Lab. The running image is `leonardo-wiki:0.1.0-leonardo.12`, built 2 December 2026. `leonardo` has moved on (R1–R9 are in that image; the 3 December upstream merge and the project-page helper are not).
+
+**Cutoff taken 2026-12-04.** Live wiki is SoT. Federated markdown archived under `archived/wiki-md-2026-12-04/`.
+
+1. Rebuild and roll (`deploy/build.sh`, then `deploy/up.sh`) so loopback serves the current tree, including the MCP helper that tells an agent to register this page in `AGENTS.md`. Ask first. Recreating the container takes the wiki down briefly.
+2. After-cutoff parent review: read every `isPartOf` and move wrong parents **live**. Checklist archive: `archived/wiki-md-2026-12-04/plans/2026-12-03-cutoff-checklist.md`.
+3. Still open: a real backup (the restore drill found no dump), Imperial sign-in.
 
 ## Ops
 

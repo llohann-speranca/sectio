@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-04-wiki-md-cutoff-taken",
+  "date": "2026-12-04",
+  "hub": "leonardo-wiki",
+  "summary": "Cutoff taken for leonardo-wiki lobe: wiki/**/*.md moved to archived/wiki-md-2026-12-04/; AGENTS.md and cutoff checklist updated.",
+  "notes": [
+    "deploy/cutoff.py now reports cutoff taken.",
+    "Post-cutoff work: live parent review.",
+    "Chat 4bdcc786-8dbf-4b6d-a32e-4def6852be0a."
+  ],
+  "paths": [
+    "archived/wiki-md-2026-12-04/",
+    "AGENTS.md",
+    "deploy/cutoff.py"
+  ]
+}
