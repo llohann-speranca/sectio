@@ -1,9 +1,10 @@
 // Generate the Ontology glossary markdown from schema.yaml.
 import { ONTOLOGY_GLOSSARY_ID } from './ontology';
-import { loadSectioSchema } from './schema-loader';
+import { loadSectioSchema, schemaSourceLabel } from './schema-loader';
 
 export function glossaryMarkdown(): string {
   const schema = loadSectioSchema();
+  const source = schemaSourceLabel();
   const lines: string[] = [
     '---',
     `id: ${ONTOLOGY_GLOSSARY_ID}`,
@@ -13,7 +14,7 @@ export function glossaryMarkdown(): string {
     '',
     '# Ontology glossary',
     '',
-    'Generated from `docs/leonardo/schema.yaml`. Do not edit by hand.',
+    `Generated from \`${source}\`. Do not edit by hand.`,
     '',
     '## Classes',
     '',

@@ -1,0 +1,76 @@
+# Sectio — GR brain. Own project and image, beside deploy/docker-compose.yml.
+# Secrets: /home/golden-ratio/golden-ratio-data/sectio-deploy/sectio.env
+# Data:    /home/golden-ratio/golden-ratio-data/sectio-deploy/data
+#
+# The runtime image does not copy docs/. The profile is bind-mounted and
+# selected with SECTIO_SCHEMA_PATH (schema-loader checks that env first).
+#
+#   ./deploy/sectio/build.sh
+#   ./deploy/sectio/up.sh
+
+name: sectio
+
+services:
+  sectio:
+    image: sectio:${VERSION:-0.1.0-sectio.1}
+    pull_policy: never
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      labels:
+        org.opencontainers.image.source: "https://github.com/llohann-speranca/sectio"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    env_file:
+      - ${SECTIO_ENV_FILE:-/home/golden-ratio/golden-ratio-data/sectio-deploy/sectio.env}
+    environment:
+      APP_URL: ${APP_URL:-http://127.0.0.1:3210}
+      APP_SECRET: ${APP_SECRET}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sectio}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-sectio}
+      REDIS_URL: redis://redis:6379
+      PORT: "3000"
+      DISABLE_TELEMETRY: "true"
+      # A tailnet-only brain must not serve public share links.
+      LEONARDO_DISABLE_PUBLIC_SHARES: "true"
+      LEONARDO_DISABLE_WEBHOOKS: "true"
+      LEONARDO_DISABLE_INTEGRATIONS: "true"
+      SECTIO_SCHEMA_PATH: ${SECTIO_SCHEMA_PATH:-/app/config/schema.yaml}
+    ports:
+      - "127.0.0.1:3210:3000"
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:-/home/golden-ratio/golden-ratio-data/sectio-deploy/data}/storage:/app/data/storage
+      - ${SECTIO_SCHEMA_FILE:-../../docs/sectio/schema.yaml}:/app/config/schema.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sectio}
+      POSTGRES_USER: ${POSTGRES_USER:-sectio}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Loopback only. 5443 is this instance; 5442 is Leonardo.
+      - "127.0.0.1:5443:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sectio} -d ${POSTGRES_DB:-sectio}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:-/home/golden-ratio/golden-ratio-data/sectio-deploy/data}/db:/var/lib/postgresql
+
+  redis:
+    image: redis:8.2.3-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    restart: unless-stopped
+    volumes:
+      - ${DATA_DIR:-/home/golden-ratio/golden-ratio-data/sectio-deploy/data}/redis:/data
