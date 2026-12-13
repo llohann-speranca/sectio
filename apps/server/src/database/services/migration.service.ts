@@ -19,6 +19,10 @@ export class MigrationService {
         path,
         migrationFolder: path.join(__dirname, '..', 'migrations'),
       }),
+      // Docmost, LT4, and Leonardo timestamps interleave. A database that
+      // already applied a later migration must still boot when an earlier
+      // one arrives, instead of process.exit(1).
+      allowUnorderedMigrations: true,
     });
 
     const { error, results } = await migrator.migrateToLatest();

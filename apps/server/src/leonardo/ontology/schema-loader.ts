@@ -1,6 +1,6 @@
 // Load the vendored Sectio schema into typed catalogues.
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 export type SchemaCardinality = '1' | 'many' | '0..1' | '0..many' | '2..many';
@@ -83,10 +83,15 @@ const SPRINT1_KEYS = new Set([
 const DEFERRED_KEYS = new Set(['asserts']);
 
 let cached: SectioSchema | null = null;
+/** File that produced `cached`. Null when the cache came from a raw string. */
+let cachedPath: string | null = null;
 
 export function schemaPath(): string {
-  // Prefer the copy shipped next to this module (works in dist/), then repo docs.
+  // Prepend only. The Leonardo candidate order stays so a fork override
+  // cannot hide a newer vendored schema when the override file is missing.
+  const override = process.env.SECTIO_SCHEMA_PATH?.trim();
   const candidates = [
+    ...(override ? [override] : []),
     join(__dirname, 'schema.yaml'),
     join(process.cwd(), 'docs/leonardo/schema.yaml'),
     join(process.cwd(), '../../docs/leonardo/schema.yaml'),
@@ -103,9 +108,27 @@ export function schemaPath(): string {
   return candidates[0];
 }
 
+/** Repo-relative label for whichever file `schemaPath` actually loaded. */
+export function schemaSourceLabel(): string {
+  return displaySchemaPath(cachedPath ?? schemaPath());
+}
+
+function displaySchemaPath(resolved: string): string {
+  const normalized = resolved.replace(/\\/g, '/');
+  const docsAt = normalized.lastIndexOf('/docs/');
+  if (docsAt >= 0) return normalized.slice(docsAt + 1);
+  if (normalized.startsWith('docs/')) return normalized;
+  if (isAbsolute(resolved)) {
+    const rel = relative(process.cwd(), resolved).replace(/\\/g, '/');
+    if (rel && !rel.startsWith('..')) return rel;
+  }
+  return normalized;
+}
+
 export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): SectioSchema {
   if (!raw && cached) return cached;
-  const text = raw ?? readFileSync(schemaPath(), 'utf8');
+  const fromPath = raw ? null : schemaPath();
+  const text = raw ?? readFileSync(fromPath as string, 'utf8');
   const doc = parseYaml(text) as any;
   const types: SchemaType[] = Object.entries(doc.types ?? {}).map(
     ([name, v]: [string, any]) => ({
@@ -158,12 +181,14 @@ export function loadSectioSchema(raw?: string, opts?: { cache?: boolean }): Sect
   };
   if (!raw || opts?.cache) {
     cached = schema;
+    cachedPath = fromPath;
   }
   return schema;
 }
 
 export function clearSchemaCache() {
   cached = null;
+  cachedPath = null;
 }
 
 /** Test helper: parse and pin a schema as the process cache. */

@@ -20,6 +20,7 @@ import {
   type PropertyDefinition,
 } from "@/leonardo/properties/property-service";
 import { RefChip } from "@/leonardo/properties/ref-chip";
+import { classSelectData } from "@/leonardo/properties/class-options";
 import { kindOfClient } from "@/leonardo/properties/kind-of";
 
 type Props = {
@@ -27,20 +28,6 @@ type Props = {
   editable: boolean;
   onFilterByProperty?: (key: string, value: unknown) => void;
 };
-
-const TYPE_OPTIONS = [
-  "Event",
-  "Decision",
-  "Person",
-  "Team",
-  "Task",
-  "Project",
-  "Programme",
-  "Service",
-  "Hub",
-  "Proposal",
-  "Reference",
-].map((t) => ({ value: t, label: t }));
 
 export function PropertyPanel({ pageId, editable, onFilterByProperty }: Props) {
   const { t } = useTranslation();
@@ -177,7 +164,7 @@ function PropertyRow({
       <Select
         size="xs"
         label="Class"
-        data={TYPE_OPTIONS}
+        data={classSelectData(def.options)}
         value={value == null || value === "" ? null : String(value)}
         disabled={!editable}
         searchable

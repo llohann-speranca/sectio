@@ -24,6 +24,8 @@ const migrator = new Migrator({
     path,
     migrationFolder,
   }),
+  // Same reason as MigrationService: upstream timestamps are not a total order.
+  allowUnorderedMigrations: true,
 });
 
 run(db, migrator, migrationFolder);
