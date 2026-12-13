@@ -2,8 +2,10 @@
 # Secrets: /home/golden-ratio/golden-ratio-data/sectio-deploy/sectio.env
 # Data:    /home/golden-ratio/golden-ratio-data/sectio-deploy/data
 #
-# The runtime image does not copy docs/. The profile is bind-mounted and
-# selected with SECTIO_SCHEMA_PATH (schema-loader checks that env first).
+# The runtime image does not copy docs/. This profile is Leonardo's, baked into
+# the image: nest-cli copies apps/server/src/leonardo/ontology/schema.yaml into
+# dist/leonardo/ontology/. A fork profile is opt-in, never the default — mount it
+# and point SECTIO_SCHEMA_FILE and SECTIO_SCHEMA_PATH at it.
 #
 #   ./deploy/sectio/build.sh
 #   ./deploy/sectio/up.sh
@@ -37,13 +39,13 @@ services:
       LEONARDO_DISABLE_PUBLIC_SHARES: "true"
       LEONARDO_DISABLE_WEBHOOKS: "true"
       LEONARDO_DISABLE_INTEGRATIONS: "true"
-      SECTIO_SCHEMA_PATH: ${SECTIO_SCHEMA_PATH:-/app/config/schema.yaml}
+      # Leonardo's profile, shipped in the image. Override only to deploy a fork profile.
+      SECTIO_SCHEMA_PATH: ${SECTIO_SCHEMA_PATH:-/app/apps/server/dist/leonardo/ontology/schema.yaml}
     ports:
       - "127.0.0.1:3210:3000"
     restart: unless-stopped
     volumes:
       - ${DATA_DIR:-/home/golden-ratio/golden-ratio-data/sectio-deploy/data}/storage:/app/data/storage
-      - ${SECTIO_SCHEMA_FILE:-../../docs/sectio/schema.yaml}:/app/config/schema.yaml:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
       interval: 15s
